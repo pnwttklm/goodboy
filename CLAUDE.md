@@ -152,3 +152,18 @@ Given the competition's own AI-log + `[MANUAL]`-commit requirements, these task-
 files (`tasks/todo.md`, `tasks/lessons.md`, `tasks/status.md`) double as the transparent
 Dev Log the judges look for — keep them current and commit them with the code.
 
+
+## Auto AI logging (Claude Code)
+`.claude/settings.json` hooks run `scripts/save-ai-log.mjs` automatically: every reply updates
+`ai-logs/claude-<kit|personal>-<MMDD>-<NN>.md` (Markdown, ABSK/token-like strings redacted),
+and session end commits + pushes `ai-logs/` only. `/export` is then optional for Claude Code.
+Codex users still save their logs manually (see Git procedure §3). Don't break or bypass the hook.
+
+## Stack and game checklist
+- TypeScript + Vite + Three.js. Source in `src/`, entry `src/main.ts`. `npm run dev`;
+  `npm run build` → `dist/` (`base: './'` for itch.io). Run the build before committing.
+- Controls: **keyboard first** (WASD/arrows + Space/E), **touch second**. No mouse-only actions.
+- Audio starts after first user input (Web Audio / HTMLAudio).
+- MVG checklist: menu · objective on screen · core loop · feedback · win/lose + restart
+  without reload · 3D scene · audio · no console errors (verify in browser).
+- Design docs: `game-design.md`, `game-mechanic.md`, `storyline.md`, `items-brainstorm.md`.
