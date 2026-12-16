@@ -1,3 +1,7 @@
+> **Status (17 Dec): not used in the final game.** A teammate's map scenes on `main`
+> (`Bangkok_Master_WIP.blend` and related) were chosen instead. This branch is kept, not
+> merged, as a record of the AI workflow: requirements, prompts, AI logs, and renders.
+
 ## 🟢 Active
 (none — run complete, awaiting Alpha)
 
