@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Good Boy - Map Viewer</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#111;font:12px/1.4 ui-monospace,monospace;color:#eee}
+  canvas{display:block}
+  #hud{position:fixed;top:8px;left:8px;background:#000a;padding:8px;border-radius:6px;display:flex;flex-direction:column;gap:6px;max-width:360px}
+  #hud .row{display:flex;gap:4px;flex-wrap:wrap}
+  #hud button,#hud select{font:inherit;background:#222;color:#eee;border:1px solid #555;border-radius:4px;padding:2px 6px;cursor:pointer}
+  #hud button.on{background:#2563eb}
+  #perf{white-space:pre;color:#9f9}
+  #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  #labels div{position:absolute;transform:translate(-50%,-100%);background:#000b;color:#fd0;padding:0 4px;border-radius:3px;font-size:11px;white-space:nowrap}
+  #help{color:#aaa}
+</style>
+</head>
+<body>
+<div id="labels"></div>
+<div id="hud">
+  <div class="row"><select id="scene"></select></div>
+  <div class="row" id="cams"></div>
+  <div class="row"><button id="nav">Nav (N)</button><button id="anch">Anchors (L)</button></div>
+  <div id="perf"></div>
+  <div id="help">Walk: click canvas, WASD + mouse, Shift fast. 1-5 cams, C cycles CCTV.</div>
+</div>
+<script type="module" src="/src/map/viewer.ts"></script>
+</body>
+</html>
