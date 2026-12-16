@@ -14,7 +14,10 @@ re-reading large files, no redundant reruns. Token efficiency is judged.
 ## Context
 - `storyline.md` = story for the 4 scenes. `game-design.md` = pillars only. Skip
   `game-mechanic.md` unless needed.
-- `preview.png` = target art style.
+- Art style is **realistic** (requirements §5) — the airport `.blend` is the style anchor.
+  `preview.png` is NOT the style reference anymore.
+- A previous run was stopped early. `tools/blender/inspect.py` and `export_glb.py` and
+  `tasks/status.md` are left from it — review and reuse them if sound; don't redo work.
 - `incoming/map/The_Great_Escape_Airport.blend` = teammate's terminal. Do not modify it.
   Blender: `/Applications/Blender.app/Contents/MacOS/Blender -b --disable-autoexec <file>
   --python <script> -- <args>`. Put Blender scripts in `tools/blender/`. It has 6,381

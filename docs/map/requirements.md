@@ -110,18 +110,28 @@ lighting only (e.g. airport: normal → gas-cloud haze).
 ## 5. Art direction
 
 - One consistent look across all four scenes (judged: Visuals & Audio Cohesion 15%).
-  Default: the warm, chunky low-poly toon look of `preview.png` — flat shading, saturated
-  warm palette, soft ambient + one directional light, light fog for depth.
-- The airport terminal's realistic materials must be **remapped at load time** to the
-  shared toon palette (non-destructive; a viewer toggle shows original vs remapped).
-- Palette and lighting values defined once in `src/map/style.ts` and reused by every scene.
-- Each scene gets a distinct key colour/time of day so players recognise progress:
-  airport cool daylight, Yaowarat warm late afternoon + neon, river dusk, hospital night.
+  **Style: realistic** (Alpha's decision, 16 Dec). The style anchor is the teammate's
+  airport `.blend` — keep its materials as-is (architectural concrete, polished limestone,
+  glass curtain wall, brushed steel) and match the other three scenes to it.
+  `preview.png` is no longer the style reference.
+- Rendering: PBR `MeshStandardMaterial`/`MeshPhysicalMaterial` with realistic roughness/
+  metalness, `RoomEnvironment` (built into three.js, no download) or a generated
+  environment map for reflections, one shadow-casting directional sun, ACES filmic tone
+  mapping, sRGB output, subtle distance fog. Glass, water and wet asphalt use proper
+  reflectance. Optional: SSAO via `postprocessing` only if it stays within the perf budget.
+- Surface detail without image downloads: procedural canvas/noise textures generated at
+  load (asphalt, concrete, tiles, water normals) and real-world proportions (lane widths,
+  kerb heights, door sizes, shophouse floor heights).
+- Material library and lighting presets defined once in `src/map/style.ts` and reused by
+  every scene.
+- Each scene gets a distinct time of day so players recognise progress: airport bright
+  daylight, Yaowarat late afternoon into neon dusk, river golden-hour dusk, hospital night
+  with floodlights.
 
 ## 6. Tripo asset list
 
 `docs/map/tripo-assets.md`: every prop that should become a Tripo model, with prompt
-(written in the shared style), tier (basic / +texture / HD), estimated credits, and the
+(written for a realistic PBR look matching the terminal), tier (basic / +texture / HD), estimated credits, and the
 prop factory id it replaces. **Cap: 800 credits total** across all four scenes (team has
 ~3,200). Prioritise hero props (river boat, delivery truck, food cart, tuk-tuk/motorbike,
 hospital gate barricade, Yaowarat sign cluster).
@@ -158,7 +168,6 @@ hospital gate barricade, Yaowarat sign cluster).
 
 ## 10. Open decisions for Alpha
 
-- Art style: low-poly toon (`preview.png`) vs the airport `.blend`'s realistic look.
-  Default chosen: toon, with terminal materials remapped. Reversible via the viewer toggle.
+- ~~Art style~~ — decided: realistic, matching the airport `.blend` (16 Dec).
 - `storyline.md` vs `game-design.md` characters (Mochi/Krit vs Mango/Pim). Map follows
   `storyline.md`; geometry is character-agnostic, so a rename doesn't affect it.
