@@ -51,3 +51,4 @@ node_modules
 build-out
 .npm-cache
 *.blend1
+__pycache__/
