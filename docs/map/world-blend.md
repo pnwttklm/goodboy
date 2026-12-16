@@ -61,7 +61,9 @@ Hospital street X[-138,-110] Y[-60,60].
 `backdrop.py` · `anchors.py` · `cameras.py` · `lighting.py`. Entry: `tools/blender/build_world.py`.
 
 ## 5. Triangle counts / render times
-(filled after build)
+P0 build (instances counted per object): airport 572,524 (terminal 6,379 objs) · highway 4,068 · yaowarat 5,352 ·
+river 1,512 · hospital 1,788 · backdrop 13,272. Overview 960x540 EEVEE 16 spl: ~3.4 s (first run 7.8 s).
+Anchors: 85 (airport 21, yaowarat 27, river 15, hospital 22). Duplicate anchor names are prefixed `<area>_`.
 
 ## 6. Regenerate
 1. `node tools/blender/world/export_layouts.mjs`
