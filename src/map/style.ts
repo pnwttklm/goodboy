@@ -115,7 +115,7 @@ const LIB: Record<string, () => THREE.Material> = {
   rubber: () => std('#17181a', 0.95),
   glass: () => new THREE.MeshPhysicalMaterial({ color: '#9fc4d4', roughness: 0.04, metalness: 0, transmission: 0, transparent: true, opacity: 0.35, envMapIntensity: 1.5, side: THREE.DoubleSide, userData: { noShadow: true } }),
   glass_dark: () => new THREE.MeshPhysicalMaterial({ color: '#1c2a33', roughness: 0.05, metalness: 0.2, transparent: true, opacity: 0.7, envMapIntensity: 1.5, userData: { noShadow: true } }),
-  water: () => new THREE.MeshPhysicalMaterial({ color: '#2f5b66', roughness: 0.08, metalness: 0.1, normalMap: waterNormal(), normalScale: new THREE.Vector2(0.5, 0.5), clearcoat: 1, transparent: true, opacity: 0.92, envMapIntensity: 1.8, userData: { noShadow: true } }),
+  water: () => new THREE.MeshPhysicalMaterial({ color: '#0f3a44', roughness: 0.12, metalness: 0.35, normalMap: waterNormal(), normalScale: new THREE.Vector2(1.4, 1.4), clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.95, envMapIntensity: 3.2, userData: { noShadow: true } }),
   grass: () => std('#ffffff', 1, 0, noiseTex('#4d6b3a', 9000, 31)),
   leaf: () => std('#3f6a35', 0.9),
   bark: () => std('#4a3a2c', 0.95),
@@ -169,8 +169,8 @@ interface Preset {
 export const PRESETS: Record<string, Preset> = {
   airport: { top: '#5f9fdc', bottom: '#d6e6f2', fog: '#cfe0ee', fogNear: 120, fogFar: 520, sun: '#fff3dc', sunI: 3.4, sunDir: [60, 100, 40], env: 0.7, exposure: 1.0, hemi: 0.3, shadow: 130 },
   yaowarat: { top: '#38284f', bottom: '#e8905a', fog: '#b4694f', fogNear: 30, fogFar: 200, sun: '#ff9a5a', sunI: 1.8, sunDir: [-50, 28, 30], env: 0.4, exposure: 1.0, hemi: 0.25, shadow: 80 },
-  river: { top: '#4f4373', bottom: '#f4b36a', fog: '#d9a074', fogNear: 40, fogFar: 320, sun: '#ffb966', sunI: 2.6, sunDir: [-80, 22, -30], env: 0.45, exposure: 1.0, hemi: 0.25, shadow: 130 },
-  hospital: { top: '#03060c', bottom: '#1a2233', fog: '#0b101b', fogNear: 30, fogFar: 170, sun: '#8fa8ff', sunI: 0.55, sunDir: [30, 70, -40], env: 0.18, exposure: 1.15, hemi: 0.15, shadow: 70 },
+  river: { top: '#4f4373', bottom: '#f4b36a', fog: '#c98f78', fogNear: 150, fogFar: 900, sun: '#ffb966', sunI: 2.6, sunDir: [-80, 22, -30], env: 0.45, exposure: 1.0, hemi: 0.25, shadow: 130 },
+  hospital: { top: '#0a1226', bottom: '#2a3b5c', fog: '#1a263d', fogNear: 40, fogFar: 220, sun: '#8fb0ff', sunI: 1.6, sunDir: [30, 70, -40], env: 0.45, exposure: 1.3, hemi: 0.9, shadow: 70 },
 };
 
 const envCache = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();

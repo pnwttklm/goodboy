@@ -52,8 +52,8 @@ const hash = (n: number) => { const s = Math.sin(n * 12.9898) * 43758.5453; retu
 /** Shophouse + fascia sign, blade signs, canopy. p.floors,width,depth,seed,mat. Front = +z. */
 function house(g: G, p: Params) {
   const f = p.floors ?? 3, w = p.width ?? 4.5, d = p.depth ?? 14, fh = 3.6, s = p.seed ?? 0;
-  const walls = ['plaster', 'plaster_teal', 'plaster_pink'];
-  const wall = p.mat ?? walls[Math.floor(hash(s + 1) * 3)];
+  const walls = ['plaster', 'plaster_teal', 'plaster_pink', 'paint_yellow', 'paint_green', 'paint_pink', 'brick'];
+  const wall = p.mat ?? walls[Math.floor(hash(s + 1) * walls.length)];
   B(g, wall, w, f * fh, d, 0, 0);
   B(g, 'dark_concrete', w + 0.3, 0.4, d + 0.3, 0, f * fh);
   B(g, 'dark_steel', w * 0.85, 2.5, 0.1, 0, 0, d / 2 + 0.03);               // shutter
@@ -63,7 +63,9 @@ function house(g: G, p: Params) {
     B(g, 'glass_dark', w * 0.55, 1.7, 0.06, 0, i * fh + 0.7, d / 2 + 0.03);
     B(g, 'dark_steel', w * 0.7, 1.0, 0.06, 0, i * fh + 0.15, d / 2 + 0.65);
   }
-  const a = B(g, 'fabric_stripe', w * 0.9, 0.05, 1.0, 0, 3.35, d / 2 + 0.5); a.rotation.x = 0.2; // canopy above reach
+  const aw = ['fabric_stripe', 'fabric_red', 'paint_green', 'paint_yellow'];
+  B(g, ['neon_red', 'neon_pink', 'neon_cyan', 'neon_yellow'][Math.floor(hash(s + 4) * 4)], w * 0.9, 0.08, 0.06, 0, 2.3, d / 2 + 0.12); // neon strip
+  const a = B(g, aw[Math.floor(hash(s + 6) * 4)], w * 0.9, 0.05, 1.0, 0, 3.35, d / 2 + 0.5); a.rotation.x = 0.2; // canopy above reach
   // dense vertical blade signs (neon, x-facing), high enough to clear everyone
   const n = 1 + Math.floor(hash(s + 3) * 2.99);
   for (let k = 0; k < n; k++) {

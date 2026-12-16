@@ -75,7 +75,7 @@ props.push(prop('crate', [49.5, 0, -40], { size: 0.8 }), prop('crate', [-49.5, 0
 W(-40, -10, -1.5, -10, 3.5, 'hospital_wall', 0.5); W(1.5, -10, 40, -10, 3.5, 'hospital_wall', 0.5);   // south, entrance gap
 W(-40, -62, -30.6, -62, 3.5, 'hospital_wall', 0.5); W(-29.4, -62, 40, -62, 3.5, 'hospital_wall', 0.5); // north, service door gap
 W(-40, -62, -40, -10, 3.5, 'hospital_wall', 0.5); W(40, -62, 40, -10, 3.5, 'hospital_wall', 0.5);
-zones.push(slab(-41, -63, 41, -9, 'dark_concrete', 3.7, 0.3));                                          // roof (top 3.7)
+props.push(prop('box', [0, 3.4, -36], { name: 'roof_main', size: [82, 0.3, 54], mat: 'dark_concrete' })); // roof (top 3.7); named => unmerged, hidden in top/orbit
 for (let x = -36; x <= 36; x += 6) if (Math.abs(x) > 3) zones.push({ pos: [x, 1.6, -9.7], size: [1.8, 1.1, 0.06], mat: 'glass_dark' });
 for (let z = -58; z <= -14; z += 8) for (const sx of [-40.28, 40.28]) zones.push({ pos: [sx, 1.6, z], size: [0.06, 1.1, 1.8], mat: 'glass_dark' });
 props.push(prop('door', [0, 0, -10.1], { name: 'entrance_door', w: 2.8, h: 2.8 }));
@@ -117,8 +117,8 @@ props.push(prop('lamppost', [-27, 0, 30], { h: 6 }, Math.PI / 2), prop('lamppost
 const def: SceneDef = scene('hospital', 'Hospital', 'hospital', {
   zones, props, colliders,
   lights: [
-    { type: 'spot', pos: [-10, 7, 54], target: [0, 0, 46], color: '#fff2d6', intensity: 120, distance: 40 },   // gate floodlight
-    { type: 'spot', pos: [0, 9, 30], target: [0, 0, 15], color: '#e6f0ff', intensity: 140, distance: 50 },     // courtyard
+    { type: 'spot', pos: [-10, 7, 54], target: [0, 0, 46], color: '#fff2d6', intensity: 700, distance: 60 },   // gate floodlight
+    { type: 'spot', pos: [0, 9, 30], target: [0, 0, 15], color: '#e6f0ff', intensity: 1000, distance: 70 },     // courtyard
     { type: 'spot', pos: [0, 5, -3], target: [0, 0, -10], color: '#fff2d6', intensity: 80, distance: 25 },     // entrance
     { type: 'point', pos: [0, 2.9, -16], color: '#cfe8ff', intensity: 25, distance: 18 },                       // lobby
     { type: 'point', pos: [27, 2.8, -23], color: '#dfffe8', intensity: 30, distance: 16 },                      // lab

@@ -46,7 +46,7 @@ mk('river_ladder', (g) => {
 
 /** Ferry. Origin hull centre, +z bow, waterline y=0, deck top y=1.0, hull 5.4 x 24. East (+x) rail open at z[-1.5,1.5]. */
 mk('river_boat', (g, p) => {
-  const hull = p.color ?? '#2d4f86', W = 5.4, L = 24;
+  const hull = p.color ?? '#e9e4d2', W = 5.4, L = 24;
   B(g, hull, W, 1.4, L, 0, -0.5); B(g, 'paint_white', W + 0.02, 0.2, L + 0.02, 0, 0.5); B(g, 'paint_red', W + 0.03, 0.12, L + 0.03, 0, -0.1);
   const bow = new THREE.Mesh(new THREE.ConeGeometry(W / 2 * 1.42, 3, 4), getMat(hull));
   bow.rotation.set(Math.PI / 2, Math.PI / 4, 0); bow.scale.set(1, 1, 0.28); bow.position.set(0, 0.2, L / 2 + 1.5); g.add(bow);

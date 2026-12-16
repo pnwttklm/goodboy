@@ -40,7 +40,8 @@ function buildNav() {
   navGroup = new THREE.Group();
   for (const n of handle.navRegions) {
     const { x0, z0, x1, z1 } = n.rect;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ color: NAV_COL[n.tag], transparent: true, opacity: 0.35, depthWrite: false, fog: false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), new THREE.MeshBasicMaterial({ color: NAV_COL[n.tag], transparent: true, opacity: 0.6, depthWrite: false, fog: false, toneMapped: false }));
+    m.renderOrder = 2;
     m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2, n.y + 0.06, (z0 + z1) / 2);
     navGroup.add(m);
   }
@@ -73,6 +74,22 @@ function syncButtons() {
   $('nav').classList.toggle('on', showNav); $('anch').classList.toggle('on', showAnch);
 }
 
+/** Overview modes (orbit/top): hide roofs (userData.roof or object name 'roof*'), add fill light, push fog out. */
+let fill: THREE.Light[] = [];
+let fogSaved: { near: number; far: number } | null = null;
+function setOverview(on: boolean) {
+  fill.forEach((l) => scene.remove(l)); fill = [];
+  const fog = scene.fog as THREE.Fog | null;
+  if (fog) {
+    if (on && !fogSaved) fogSaved = { near: fog.near, far: fog.far };
+    if (on) { fog.near = 1e4; fog.far = 2e4; }
+    else if (fogSaved) { fog.near = fogSaved.near; fog.far = fogSaved.far; fogSaved = null; }
+  }
+  if (on) { fill = [new THREE.AmbientLight('#ffffff', 1.2), new THREE.HemisphereLight('#dfe8ff', '#8a8f99', 2.2)]; scene.add(...fill); }
+  handle?.root.traverse((o) => { if (o.userData.roof || /^roof/.test(o.name)) o.visible = !on; });
+  for (const [k, o] of Object.entries(handle?.objects ?? {})) if (/^roof/.test(k)) o.visible = !on;
+}
+
 function setCamera(m: Mode) {
   if (!handle) return;
   if (document.pointerLockElement) document.exitPointerLock();
@@ -98,6 +115,7 @@ function setCamera(m: Mode) {
     camera.position.set(sp[0], EYE[m]!, sp[2]);
     yaw = handle.spawns[0]?.rot ?? 0; pitch = 0; controls.enabled = false;
   }
+  setOverview(m === 'orbit' || m === 'top');
   mode = m;
   if (m !== 'cctv') $('perf').dataset.cam = '';
   syncButtons();
@@ -109,6 +127,7 @@ async function load(id: string) {
   handle = await buildScene(id, scene);
   bounds.setFromObject(handle.root);
   if (bounds.isEmpty()) bounds.set(new THREE.Vector3(-20, 0, -20), new THREE.Vector3(20, 5, 20));
+  fogSaved = null; fill = [];
   applyStyle(renderer, scene, handle.preset, bounds.getCenter(new THREE.Vector3()));
   ($('scene') as HTMLSelectElement).value = id;
   buildNav(); buildLabels();

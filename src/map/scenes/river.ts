@@ -10,12 +10,12 @@ const PI = Math.PI;
 const zones = [
   // riverbed + water (visual extends past nav so the ends vanish into fog)
   slab(-75, -400, 75, 400, 'dark_concrete', -3, 1),
-  box([0, -0.5, 0], [150, 1, 800], 'water', { tile: 20 }),
+  box([0, -0.5, 0], [150, 1, 800], 'water', { tile: 8 }),
   // banks + quays (top y=1.5)
-  slab(80, -400, 320, 400, 'dark_concrete', Q - 0.04, 1.5),
-  slab(-320, -400, -80, 400, 'dark_concrete', Q - 0.04, 1.5),
-  slab(80, -20, 110, 20, 'concrete', Q, 1.5),
-  slab(-110, -20, -80, 20, 'concrete', Q, 1.5),
+  slab(80, -400, 320, 400, 'concrete', Q - 0.04, 1.5),
+  slab(-320, -400, -80, 400, 'concrete', Q - 0.04, 1.5),
+  slab(80, -20, 110, 20, 'limestone', Q, 1.5),
+  slab(-110, -20, -80, 20, 'limestone', Q, 1.5),
   // sea walls under the water line either side of the gangway slot
   box([77.5, -0.25, 0], [5, 3.5, 240], 'dark_concrete'),
   box([-77.5, -0.25, 0], [5, 3.5, 240], 'dark_concrete'),

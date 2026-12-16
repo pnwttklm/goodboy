@@ -14,8 +14,9 @@ const lights: LightDef[] = [];
 const H = 10.8;
 
 // ---------- ground ----------
-zones.push(slab(-66, -52, 66, 52, 'dark_concrete', -0.7, 0.3));
-zones.push(slab(-60, -7, 60, 7, 'asphalt', -0.4, 0.3));
+zones.push(slab(-66, -52, 66, 52, 'dark_tiles', -0.7, 0.3));
+zones.push(slab(-60, -7, 60, 7, 'wet_asphalt', -0.4, 0.3));
+for (const z of [-6.85, 6.85]) zones.push(box([0, -0.2, z], [120, 0.4, 0.3], 'paint_yellow')); // kerb edge stripe
 
 // footpaths with real depressions (holes 1.2 x 1.2, floor 0.5 deep)
 const HOLES: Record<string, [number, number]> = { hole_1: [-32, 9.5], hole_2: [5, 8.5], hole_3: [38, 9.5], hole_4: [-8, -9] };
@@ -23,12 +24,12 @@ function footpath(a: number, b: number, holes: [number, number][]) {
   const hs = [...holes].sort((p, q) => p[0] - q[0]); let px = -60;
   for (const [hx, hz] of hs) {
     const x0 = hx - 0.6, x1 = hx + 0.6, z0 = hz - 0.6, z1 = hz + 0.6;
-    zones.push(slab(px, a, x0, b, 'concrete', 0, 0.6));
-    zones.push(slab(x0, a, x1, z0, 'concrete', 0, 0.6), slab(x0, z1, x1, b, 'concrete', 0, 0.6));
+    zones.push(slab(px, a, x0, b, 'tiles', 0, 0.6));
+    zones.push(slab(x0, a, x1, z0, 'tiles', 0, 0.6), slab(x0, z1, x1, b, 'tiles', 0, 0.6));
     zones.push(slab(x0, z0, x1, z1, 'rubber', -0.5, 0.1));                         // dark pit floor
     px = x1;
   }
-  zones.push(slab(px, a, 60, b, 'concrete', 0, 0.6));
+  zones.push(slab(px, a, 60, b, 'tiles', 0, 0.6));
 }
 footpath(-11, -7, [HOLES.hole_4]);
 footpath(7, 11, [HOLES.hole_1, HOLES.hole_2, HOLES.hole_3]);
@@ -41,8 +42,8 @@ for (const [n, [x, z]] of Object.entries(HOLES)) {
 
 // road markings
 for (let x = -58; x < 58; x += 4) {
-  zones.push(box([x, -0.39, 0], [2, 0.02, 0.12], 'road_yellow'));
-  zones.push(box([x, -0.39, -3.5], [1.5, 0.02, 0.1], 'road_line'), box([x, -0.39, 3.5], [1.5, 0.02, 0.1], 'road_line'));
+  zones.push(box([x, -0.385, 0], [2.4, 0.03, 0.2], 'road_yellow'));
+  zones.push(box([x, -0.385, -3.5], [2, 0.03, 0.16], 'road_line'), box([x, -0.385, 3.5], [2, 0.03, 0.16], 'road_line'));
 }
 // kerb drop markers
 for (const [n, x] of [['kerb_drop_1', -15], ['kerb_drop_2', 28]] as const) {
@@ -65,7 +66,7 @@ function row(side: 'n' | 's', x0: number, x1: number, special?: string) {
   if (special === 'gold') props.push(prop('yw_gold', [(x0 + x1) / 2, 0, zc], {}, rot));
   else {
     const n = Math.max(1, Math.round((x1 - x0) / 4.5)), w = (x1 - x0) / n;
-    for (let i = 0; i < n; i++) props.push(prop('yw_house', [x0 + w * (i + 0.5), 0, zc], { width: w - 0.02, floors: 3 + (seed % 3 === 0 ? 1 : 0), seed: seed++ }, rot));
+    for (let i = 0; i < n; i++) props.push(prop('yw_house', [x0 + w * (i + 0.5), 0, zc], { width: w - 0.02, floors: 3 + (seed % 3 === 0 ? 1 : 0) + (seed % 5 === 0 ? 1 : 0), seed: seed++ }, rot));
   }
   const zf = side === 'n' ? -11 : 11, zb = side === 'n' ? -25 : 25;
   colliders.push(colBox([(x0 + x1) / 2, H / 2, (zf + zb) / 2], [x1 - x0, H, 14], 0, 'shophouse'));
@@ -74,7 +75,8 @@ row('n', -60, ALLEYS.a1[0]); row('n', ALLEYS.a1[1], -5); row('n', -5, 5, 'gold')
 row('s', -60, ALLEYS.a2[0]); row('s', ALLEYS.a2[1], 60);
 
 // back blocks (solid mass behind the rows; alleys run between them)
-function block(x0: number, z0: number, z1: number, x1: number, mat = 'dark_concrete') {
+function block(x0: number, z0: number, z1: number, x1: number, mat?: string) {
+  mat ??= ['plaster_teal', 'plaster_pink', 'plaster', 'brick'][Math.abs(Math.round(x0 + z0)) % 4];
   const b = box([(x0 + x1) / 2, H / 2, (z0 + z1) / 2], [x1 - x0, H, Math.abs(z1 - z0)], mat);
   zones.push(b); colliders.push(colBox(b.pos, b.size, 0, 'block'));
 }
@@ -180,6 +182,10 @@ lights.push(
   { type: 'point', pos: [0, 3.2, -9], color: '#ffc34d', intensity: 60, distance: 16 },
   { type: 'point', pos: [-35, 4.5, 0], color: '#ff3d9a', intensity: 90, distance: 28 },
   { type: 'point', pos: [30, 4.5, 0], color: '#38e8ff', intensity: 90, distance: 28 },
+  { type: 'point', pos: [-12, 3.5, -9], color: '#ff2a2a', intensity: 70, distance: 20 },
+  { type: 'point', pos: [14, 3.5, 9], color: '#ff3d9a', intensity: 70, distance: 20 },
+  { type: 'point', pos: [48, 4, -9], color: '#38e8ff', intensity: 70, distance: 22 },
+  { type: 'point', pos: [-50, 4, 9], color: '#ffd23a', intensity: 60, distance: 22 },
   { type: 'point', pos: [-4.5, 2.3, 9], color: '#ffb060', intensity: 25, distance: 9 },
   { type: 'point', pos: [27, 2.6, -45], color: '#ffd9a0', intensity: 18, distance: 10 },
 );
