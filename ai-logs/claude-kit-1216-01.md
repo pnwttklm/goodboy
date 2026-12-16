@@ -2134,6 +2134,262 @@ Items 1–5 are done and **item 6 (the item system) is still running.** Nothing 
 
 Next: waiting on Delta-2.
 
+## 🤖 Claude
+
+Delta-2 is done. Starting Sigma's review (item 7). Meanwhile I'll set up Playwright, which is in the team's declared stack, so I can actually check the browser console.
+
+**🔧 Agent:** `Sigma: review items + assets code`
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; npm i -D playwright 2>&1 | tail -1; npx playwright install chromium 2>&1 | tail -2`
+
+<details><summary>result</summary>
+
+```
+Async agent launched successfully. (This tool result is internal metadata — never quote or paste any part of it, including the agentId below, into a user-facing reply.)
+agentId: acf9a52fe2676208d (internal ID - do not mention to user. Use SendMessage with to: 'acf9a52fe2676208d', summary: '<5-10 word recap>' to continue this agent.)
+The agent is working in the background. You will be notified automatically when it completes. You know nothing about its results until that notification arrives — do not report, assume, or predict them; continue other work or respond to the user in the meantime.
+Do not duplicate this agent's work — avoid working with the same files or topics it is using.
+output_file: C:\Users\User\AppData\Local\Temp\claude\e1dda5cb7140eef2\7c630000-824f-4fe4-bd18-e953d9b729fe\tasks\acf9a52fe2676208d.output
+Do NOT Read or tail this file via the shell tool — it is the full subagent JSONL transcript and reading it will overflow your context. If the user asks for progress, say the agent is still running; you'll get a completion notification.
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+found 0 vulnerabilities
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+Winldd (playwright winldd v1007) downloaded to C:\Users\User\AppData\Local\ms-playwright\winldd-1007
+```
+
+</details>
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; date '+%H:%M'; wc -l src/items/*.ts src/main.ts; sed -n '25,50p' src/items/placeholders.ts; sed -n '30,45p;70,120p' src/items/system.ts`
+
+<details><summary>result</summary>
+
+```
+03:28
+   17 src/items/defs.ts
+   44 src/items/placeholders.ts
+  160 src/items/system.ts
+   54 src/main.ts
+  275 total
+  'transistor-radio': () => [part(B(0.24, 0.16, 0.08), 'body'), part(C(0.045, 0.02), 'rubber', -0.05, 0, 0.045), part(S(0.015), 'led', 0.07, 0.05, 0.045)].map((m, i) => (i === 1 && m.rotateX(Math.PI / 2), m)),
+  'silent-pads': () => [part(B(0.1, 0.06, 0.18), 'rubber', -0.07, 0, 0), part(B(0.1, 0.06, 0.18), 'rubber', 0.07, 0, 0), part(B(0.04, 0.02, 0.04), 'led', 0, 0.04, 0)],
+};
+
+export function makeItemMesh(id: string): THREE.Group {
+  const g = new THREE.Group();
+  g.add(...(BUILD[id]?.() ?? [part(B(0.15, 0.15, 0.15), 'body')]));
+  const size = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3());
+  const target = Math.max(size.x, size.y, size.z) || 0.2;
+  loadModel(id).then((m) => {
+    if (!m) return;
+    const s = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
+    m.scale.multiplyScalar(target / (Math.max(s.x, s.y, s.z) || 1));
+    const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
+    m.position.sub(c);
+    g.clear();
+    g.add(m);
+  }).catch(() => {});
+  return g;
+}
+  private toastT = 0;
+  private lastHud = '';
+
+  constructor(private scene: THREE.Scene) {
+    Object.assign(this.hud.style, { position: 'fixed', left: '10px', bottom: '10px', font: '12px monospace', color: '#fff', background: 'rgba(0,0,0,.55)', padding: '8px', borderRadius: '6px', whiteSpace: 'pre', pointerEvents: 'none' });
+    Object.assi
+… [2974 chars truncated]
+```
+
+</details>
+
+## 🤖 Claude
+
+Sigma found 10 issues. Fixing the 4 that will actually bite now, then testing in a real browser.
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; node - <<'EOF'`
+
+<details><summary>result</summary>
+
+```
+1:import * as THREE from 'three';
+2:import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+3:import { loadModel } from '../assets/loadModel';
+[33m[plugin builtin:vite-reporter] 
+[32m✓ built in 367ms[39m
+```
+
+</details>
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; sed -n '4,16p' src/items/placeholders.ts`
+
+<details><summary>result</summary>
+
+```
+const P = { body: [0x5e6b3a, 0.65, 0], fabric: [0x8c7a55, 0.9, 0], rubber: [0x2b2b2b, 0.7, 0.1], metal: [0x9a9a94, 0.4, 0.85], accent: [0xb22222, 0.8, 0], led: [0xe8601c, 0.4, 0] } as const;
+type K = keyof typeof P;
+const part = (g: THREE.BufferGeometry, k: K, x = 0, y = 0, z = 0) => {
+  const [c, r, m] = P[k];
+  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+  if (k === 'led') { mat.emissive.setHex(c); mat.emissiveIntensity = 1.2; }
+  const me = new THREE.Mesh(g, mat);
+  me.position.set(x, y, z);
+  return me;
+};
+const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+const C = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 12);
+```
+
+</details>
+
+## 🤖 Claude
+
+Materials are per-mesh, so disposing them is safe. Now a real browser test with Playwright: console errors, picking up an item, using it, and a screenshot.
+
+**🔧 Write:** `c:\Users\User\Documents\Codings\ai-game-making-hack\scripts\smoke-test.mjs`
+
+<details><summary>content</summary>
+
+```
+// Headless smoke test: node scripts/smoke-test.mjs [url]
+// Loads the game, presses a few keys, reports console errors, saves tasks/smoke.png.
+import { chromium } from 'playwright';
+
+const url = process.argv[2] || 'http://localhost:5173';
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+const errors = [];
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('pageerror', (e) => errors.push(String(e)));
+await page.goto(url, { waitUntil: 'networkidle' });
+await page.waitForTimeout(1500);
+await page.keyboard.down('KeyW'); await page.waitForTimeout(1150); await page.keyboard.up('KeyW');
+for (const k of ['KeyE', 'Space', 'KeyQ', 'KeyR']) { await page.keyboard.press(k); await page.waitForTimeout(300); }
+const hud = await page.evaluate(() => [...document.body.querySelectorAll('div')].map((d) => d.textContent).join(' | '));
+await page.screenshot({ path: 'tasks/smoke.png' });
+await browser.close();
+console.log('HUD:', hud.slice(0, 300));
+console.log(errors.length ? `ERRORS (${errors.length}):\n` + errors.join('\n') : 'OK: no console errors');
+process.exit(errors.length ? 1 : 0);
+
+```
+
+</details>
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; curl -s -o /dev/null -w '%{http_code}\n' localhost:5173 || echo down`
+
+<details><summary>result</summary>
+
+```
+File created successfully at: c:\Users\User\Documents\Codings\ai-game-making-hack\scripts\smoke-test.mjs (file state is current in your context — no need to Read it back)
+```
+
+</details>
+
+<details><summary>result</summary>
+
+```
+200
+```
+
+</details>
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; grep -n "spawn\|Math.cos\|Math.sin" src/main.ts | head -5; node scripts/smoke-test.mjs 2>&1 | tail -8`
+
+<details><summary>result</summary>
+
+```
+31:  items.spawn(d.id, new THREE.Vector3(Math.cos(a) * 6, 0, Math.sin(a) * 6));
+HUD: Mouth [Q]: -
+Vest  [Space]: -
+Collar: -
+Pack  [R]: -
+WASD move | E pick up | Used Pim's Transistor Radio
+OK: no console errors
+```
+
+</details>
+
+## 🤖 Claude
+
+No console errors, and the pickup and use worked (it picked up the Radio and used it with R). Checking the screenshot.
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\tasks\smoke.png`
+
+## 🤖 Claude
+
+It works: the radio's noise ring is the big orange circle, and the gadgets glow on the ground. Committing.
+
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; printf '\n# test output\ntasks/smoke.png\n' >> .gitignore; sed -i 's/^- 6 (Delta-2 item system)$/- (none)/' tasks/status.md; sed -i 's/^- 5 `npm`
+
+<details><summary>result</summary>
+
+```
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tripo-prompts.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/art-style.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/optimize-assets.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/smoke-test.mjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/assets/loadModel.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/items/defs.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/items/placeholders.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/items/system.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tasks/status.md', LF will be replaced by CRLF the next time Git touches it
+Created autostash: 147d9f2
+Applied autostash.
+3978fdd Add gadget item system, asset pipeline, art style guide, smoke test
+89e786c [LOG] session log
+## main...origin/main
+[This command modified 1 file you've previously read: tasks\status.md. Call Read before editing.]
+```
+
+</details>
+
+## 🤖 Claude
+
+Items 1–7 are done, committed and pushed. The item system runs in a headless browser with no console errors.
+
+**OK on Blender instead of Tripo.** I can build the 8 gadgets in Blender through the MCP (simple chunky shapes in the olive/tan/rubber style), export them as GLB, and the game swaps them in automatically. It needs **Blender open with the MCP add-on connected**; right now only the MCP server is running.
+
+**What matters most: there's still no game, only pieces.** It's 03:28 and the deadline is 15:00, about 11.5 hours left. The game checklist still needs:
+- **Core loop:** zombies that hunt by sound, the woman following the dog, and a goal (reach the exit).
+- **Menu, win/lose and restart.**
+- **Audio:** bark, gadget sounds, zombie groans.
+- **A real map:** the Wat Phra Kaeo GLB is ready in `public/models/`.
+- **Touch buttons.**
+
+**Top 3, in order:**
+1. **Core loop first.** One level: you guide her from start to exit, zombies react to the gadgets' noise, you win or get caught, restart. Without this, the items do nothing.
+2. **Menu, sound and restart:** quick wins on the checklist.
+3. **Blender gadget models:** looks only, so do these last.
+
+Parked: making a zombie actually stunned by an item (part of #1), and the woman's character name.
+
+One question: **is a teammate already building the core loop, or should the agent team build it now?**
+
+## 🧑 User
+
+my team is doing the game that's why im doing the items
+
+## 🤖 Claude
+
+Got it. Then your job is making the items **easy for the team to plug in, and good to look at and hear.**
+
+**Item work left, in order:**
+1. **Integration guide for your team (most important).** A short `docs/items-api.md` showing how their zombie code listens for item noise and stuns, and how their dog feeds its position in. I'd also add a `reset()` so restarting their game doesn't leave old effects running, which fixes one bug the review found.
+2. **Item sounds:** squeak, zap crackle, chili sneeze, firecracker pops, smoke hiss, all generated in code. No files to find or license.
+3. **Blender models** for the 8 gadgets, in the style guide's look.
+4. **Touch buttons** for pick up and use, plus the last review fixes.
+
+**Do this first:** open Blender with the MCP add-on connected. While you do that, I'll start #1.
+
+Next: say "go" and I'll write the integration guide and `reset()`.
+
 
 ---
 
@@ -2183,6 +2439,56 @@ Global rules: **a mouth item muffles Mango's bark** (from game-mechanic.md). Man
 | **Rocket Harness** (Super Zoomies boost) | vest | Speed ×2.5 for 2 s in a straight line, cooldown 12 s | No steering. Hitting a prop spikes noise to 3 |
 | **Pim'
 … [10166 chars truncated]
+```
+
+</details>
+
+**🔧 Bash:** `cd c:/Users/User/Documents/Codings/ai-game-making-hack; mkdir -p src/items`
+
+<details><summary>result</summary>
+
+```
+/usr/bin/bash: line 466: python3: command not found
+
+[36mvite v8.4.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 7 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.46 kB │ gzip:   0.33 kB
+dist/assets/index-lH39xgjc.js  531.89 kB │ gzip: 131.59 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 302ms[39m
+```
+
+</details>
+
+## 🤖 Claude
+
+Python is missing, so main.ts is unchanged. I'll edit it with sed.
+
+**🔧 Bash:** `cd c:/Users/User/Documents/Codings/ai-game-making-hack`
+
+<details><summary>result</summary>
+
+```
+[33m[plugin builtin:vite-reporter] 
+[32m✓ built in 321ms[39m
+```
+
+</details>
+
+**🔧 SubagentHandback:** `{"message":"Done. `npm run build` passes (tsc strict). I did not run the game in a browser, so nothing is checked at runtime.\n\n**Files created:**\n- `src/items/defs.ts`\n- `src/items/placeholders.ts`
+
+<details><summary>result</summary>
+
+```
+{"success":true,"message":"Report delivered to your caller."}
 ```
 
 </details>
@@ -2566,6 +2872,251 @@ Do NOT edit files. Return (max 450 words) a compact table of the final 8: name |
 ## 🤖 Claude
 
 There's an issue with the selected model (us.anthropic.claude-sonnet-4-5-20250929-v1:0). It may not exist or you may not have access to it.
+
+
+---
+
+# Subagent: Sigma: review items + assets code
+
+<!-- session: agent-acf9a52fe2676208d -->
+# Claude Code session log
+
+- Session: `agent-acf9a52fe2676208d`
+- Account: kit (Bedrock)
+- Started: 2026-12-16T20:24:20.745Z
+
+## 🧑 User
+
+You are Sigma (reviewer) on team "Good Boy" (Vite + TS + Three.js browser game, hackathon deadline today 15:00). You suggest, never gate. Token use is scored: read only these files, once.
+
+Repo c:\Users\User\Documents\Codings\ai-game-making-hack. Review: src/main.ts, src/items/defs.ts, src/items/placeholders.ts, src/items/system.ts, src/assets/loadModel.ts, scripts/optimize-assets.mjs.
+
+Look ONLY for real bugs likely to bite at runtime: crashes/console errors, memory leaks (meshes/materials/geometries never disposed, rings/sprites never removed, setTimeout firing after restart), key handling issues (key repeat triggering multiple uses, keys held across blur), double pickup, null deref when loadModel returns null or GLB has no mesh, wrong scale/bounding-box swap math, cooldown logic, frame-rate dependence, the optimize script skipping/overwriting wrong files or breaking skinned models. Also: anything violating "keyboard first, touch second, no mouse-only" or "JS/TS only".
+
+Do not edit files. Reply max 250 words: numbered findings, each `file:line - problem - concrete fix`, most severe first. Skip style nits. If nothing serious, say so.
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\src\items\system.ts`
+
+<details><summary>result</summary>
+
+```
+1	import * as THREE from 'three';
+2	import { DEFS, ItemDef, Slot } from './defs';
+3	import { makeItemMesh } from './placeholders';
+4	
+5	export interface NoiseEvent { pos: THREE.Vector3; radius: number; level: number; duration: number; kind: 'noise' | 'stun' | 'smoke' }
+6	export class NoiseEvents {
+7	  private cbs: ((e: NoiseEvent) => void)[] = [];
+8	  on(cb: (e: NoiseEvent) => void) { this.cbs.push(cb); }
+9	  emit(e: NoiseEvent) { this.cbs.forEach((c) => c(e)); }
+10	}
+11	
+12	interface Pickup { id: string; obj: THREE.Group; glint: THREE.Mesh; base: THREE.Vector3 }
+13	interface Ring { mesh: THREE.Mesh; t: number; dur: number; r: number }
+14	const COL = { noise: 0xe8601c, stun: 0x4aa8ff, smoke: 0xaaaaaa };
+15	
+16	export class ItemSystem {
+17	  events = new NoiseEvents();
+18	  slots: { mouth: string | null; vest: string | null; collar: string | null } = { mouth: null, vest: null, collar: null };
+19	  backpack: string[] = [];
+20	  private pickups: Pickup[] = [];
+21	  private rings: Ring[] = [];
+22	  private cd = new Map<string, number>();
+23	  private boost = { mult: 1, t: 0 };
+24	  private noiseT = 0; // silent pads time left
+25	  private muffleT = 0;
+26	  private dog = new THREE.Vector3();
+27	  private time = 0;
+28	  private hud = document.createElement('div');
+29	  private toastEl = document.createElement('div');
+30	  private toastT = 0;
+31	  private lastHud = '';
+32	
+33	  constructor(private scene: THREE.Scene) {
+34	    Object.assign(this.hud.style, { position: 'fixed', left: 
+… [7289 chars truncated]
+```
+
+</details>
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\src\assets\loadModel.ts`
+
+<details><summary>result</summary>
+
+```
+1	import * as THREE from 'three';
+2	import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+3	import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+4	
+5	const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+6	const cache = new Map<string, Promise<THREE.Group | null>>();
+7	
+8	export function loadModel(id: string): Promise<THREE.Group | null> {
+9	  let p = cache.get(id);
+10	  if (!p) {
+11	    p = loader
+12	      .loadAsync(`${import.meta.env.BASE_URL}models/${id}.glb`)
+13	      .then((g) => g.scene as THREE.Group)
+14	      .catch(() => null);
+15	    cache.set(id, p);
+16	  }
+17	  return p;
+18	}
+19
+```
+
+</details>
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\scripts\optimize-assets.mjs`
+
+<details><summary>result</summary>
+
+```
+1	import { NodeIO } from '@gltf-transform/core';
+2	import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+3	import { dedup, prune, weld, textureCompress, meshopt } from '@gltf-transform/functions';
+4	import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+5	import fs from 'node:fs';
+6	import path from 'node:path';
+7	
+8	let sharp = null;
+9	try { sharp = (await import('sharp')).default; } catch { console.warn('sharp unavailable: no texture resize'); }
+10	
+11	const ROOT = 'incoming', OUT = 'public/models';
+12	const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+13	  const p = path.join(d, e.name);
+14	  if (e.isDirectory()) return e.name === 'reference' ? [] : walk(p);
+15	  return e.name.toLowerCase().endsWith('.glb') ? [p] : [];
+16	});
+17	const kebab = (f) => path.basename(f, path.extname(f))
+18	  .toLowerCase().replace(/3d model/g, '').replace(/static rigged/g, '')
+19	  .trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+20	
+21	await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+22	const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
+23	  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+24	fs.mkdirSync(OUT, { recursive: true });
+25	const mb = (n) => (n / 1048576).toFixed(2);
+26	console.log('name'.padEnd(28), 'in MB'.padStart(8), 'out MB'.padStart(8));
+27	for (const f of walk(ROOT)) {
+28	  const out = path.join(OUT, kebab(f) + '.glb');
+29	  const inSiz
+… [843 chars truncated]
+```
+
+</details>
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\src\main.ts`
+
+<details><summary>result</summary>
+
+```
+1	import * as THREE from 'three';
+2	import { ItemSystem } from './items/system';
+3	import { ITEMS } from './items/defs';
+4	
+5	// Minimal scaffold: ground, a "dog" cube you can move with WASD/arrows.
+6	const renderer = new THREE.WebGLRenderer({ antialias: true });
+7	renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+8	renderer.setSize(innerWidth, innerHeight);
+9	document.body.appendChild(renderer.domElement);
+10	
+11	const scene = new THREE.Scene();
+12	scene.background = new THREE.Color(0x87ceeb);
+13	const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 200);
+14	
+15	scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2));
+16	const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+17	sun.position.set(5, 10, 5);
+18	scene.add(sun);
+19	
+20	const ground = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshStandardMaterial({ color: 0x777777 }));
+21	ground.rotation.x = -Math.PI / 2;
+22	scene.add(ground);
+23	
+24	const dog = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 1), new THREE.MeshStandardMaterial({ color: 0xe0a030 }));
+25	dog.position.y = 0.25;
+26	scene.add(dog);
+27	
+28	const items = new ItemSystem(scene);
+29	ITEMS.forEach((d, i) => {
+30	  const a = (i / ITEMS.length) * Math.PI * 2;
+31	  items.spawn(d.id, new THREE.Vector3(Math.cos(a) * 6, 0, Math.sin(a) * 6));
+32	});
+33	
+34	const keys = new Set<string>();
+35	addEventListener('keydown', (e) => keys.add(e.code));
+36	addEventListener('keyup', (e) => keys.delete(e.code));
+37	addEventList
+… [793 chars truncated]
+```
+
+</details>
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\src\items\placeholders.ts`
+
+<details><summary>result</summary>
+
+```
+1	import * as THREE from 'three';
+2	import { loadModel } from '../assets/loadModel';
+3	
+4	const P = { body: [0x5e6b3a, 0.65, 0], fabric: [0x8c7a55, 0.9, 0], rubber: [0x2b2b2b, 0.7, 0.1], metal: [0x9a9a94, 0.4, 0.85], accent: [0xb22222, 0.8, 0], led: [0xe8601c, 0.4, 0] } as const;
+5	type K = keyof typeof P;
+6	const part = (g: THREE.BufferGeometry, k: K, x = 0, y = 0, z = 0) => {
+7	  const [c, r, m] = P[k];
+8	  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
+9	  if (k === 'led') { mat.emissive.setHex(c); mat.emissiveIntensity = 1.2; }
+10	  const me = new THREE.Mesh(g, mat);
+11	  me.position.set(x, y, z);
+12	  return me;
+13	};
+14	const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+15	const C = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 12);
+16	const S = (r: number) => new THREE.SphereGeometry(r, 12, 8);
+17	
+18	const BUILD: Record<string, () => THREE.Mesh[]> = {
+19	  'decoy-drone': () => [part(B(0.2, 0.08, 0.2), 'body'), part(C(0.07, 0.02), 'rubber', 0.12, 0.06, 0.12), part(C(0.07, 0.02), 'rubber', -0.12, 0.06, -0.12), part(S(0.03), 'led', 0, 0.07, 0)],
+20	  'chili-bomb': () => [part(S(0.11), 'accent'), part(C(0.03, 0.06), 'rubber', 0, 0.12, 0), part(S(0.025), 'led', 0.08, 0.05, 0.08)],
+21	  'tesla-coil': () => [part(C(0.09, 0.1), 'body'), part(C(0.03, 0.14), 'metal', 0, 0.12, 0), part(S(0.05), 'led', 0, 0.22, 0)],
+22	  'smoke-canister': () => [part(C(0.08, 0.22), 'body'), part(C(0.05, 0.04), 'met
+… [1564 chars truncated]
+```
+
+</details>
+
+**🔧 Read:** `c:\Users\User\Documents\Codings\ai-game-making-hack\src\items\defs.ts`
+
+<details><summary>result</summary>
+
+```
+1	export type Slot = 'mouth' | 'vest' | 'collar' | 'backpack';
+2	export type Fx = 'decoy' | 'chili' | 'tesla' | 'smoke' | 'firecracker' | 'rocket' | 'radio' | 'pads';
+3	export interface ItemDef {
+4	  id: string; name: string; slot: Slot; fx: Fx;
+5	  radius: number; duration: number; cooldown: number; noise: number; singleUse: boolean; desc: string;
+6	}
+7	export const ITEMS: ItemDef[] = [
+8	  { id: 'decoy-drone', name: 'Squeaky Decoy Drone', slot: 'vest', fx: 'decoy', radius: 12, duration: 8, cooldown: 20, noise: 3, singleUse: false, desc: 'Decoy noise 3 in 12 m for 8 s. Mango stands still.' },
+9	  { id: 'chili-bomb', name: 'Chili Bomb', slot: 'mouth', fx: 'chili', radius: 4, duration: 3, cooldown: 0, noise: 2, singleUse: true, desc: 'Stun 4 m for 3 s. Sneezing is noise 2; no barking 5 s.' },
+10	  { id: 'tesla-coil', name: 'Tesla Bark Coil', slot: 'vest', fx: 'tesla', radius: 5, duration: 2.5, cooldown: 15, noise: 3, singleUse: false, desc: 'Bark stuns 5 m for 2.5 s. Crackle is noise 3 in 15 m.' },
+11	  { id: 'smoke-canister', name: 'KGB Smoke Canister', slot: 'vest', fx: 'smoke', radius: 6, duration: 6, cooldown: 18, noise: 1, singleUse: false, desc: '6 m cloud for 6 s muffles sound. Hiss is noise 1.' },
+12	  { id: 'firecracker-string', name: 'Firecracker String', slot: 'mouth', fx: 'firecracker', radius: 20, duration: 10, cooldown: 0, noise: 3, singleUse: true, desc: 'Pops along 20 m for 10 s at noise 3.' },
+13	  { id: 'rocket-harness', name: 'Rocket Harness', slot: 'vest', 
+… [625 chars truncated]
+```
+
+</details>
+
+**🔧 SubagentHandback:** `{"message":"1. src/items/placeholders.ts:34-41 - Cached GLB `Group` is shared across all spawns of one id. `loadModel` returns the same `scene` for every caller, so a second spawn (e.g. a swapped-out `
+
+<details><summary>result</summary>
+
+```
+{"success":true,"message":"Report delivered to your caller."}
+```
+
+</details>
 
 
 ---

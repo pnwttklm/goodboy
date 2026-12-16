@@ -50,3 +50,5 @@ next-env.d.ts
 
 # test output
 tasks/smoke.png
+*.blend1
+tasks/gadgets-preview.png

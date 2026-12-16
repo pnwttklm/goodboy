@@ -29,8 +29,8 @@ Started 2026-12-17 · Alpha = human (away) · cheap models (Sonnet) for agents t
 - 7 Sigma review: fixed shared-model clone, empty bbox, dispose, swap-drop distance, key blur. Deferred: firecracker setTimeout on restart, touch buttons, skinned-model quantize check. Browser smoke test passes (`node scripts/smoke-test.mjs`)
 
 ## 🔴 Blocked on Alpha
-- **Generating the 8 gadget models in Tripo.** Agents can't use the browser tab and there's no `TRIPO_API_KEY`. Paste prompts from `tripo-prompts.md` (after item 4), save GLBs to `incoming/items/<id>.glb`, then run `npm run assets`.
-- **Blender MCP cleanup** needs Blender open with the MCP add-on connected (only the MCP server is running now).
+- ~~Tripo gadgets~~ → replaced: 8 gadgets modeled via Blender MCP (`incoming/items/gadgets.blend` + GLBs, 20–60 KB each in `public/models/`). Look is clean/toy-ish, not weathered; optional Tripo upgrade later.
+- Blender MCP: connected (Blender 5.3).
 - Name conflict: Mango/Pim (design) vs Mochi/Krit (storyline); concept art shows a woman police officer.
 
 ## 💬 Discussion

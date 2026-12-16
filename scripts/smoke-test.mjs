@@ -9,8 +9,12 @@ const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(url, { waitUntil: 'networkidle' });
-await page.waitForTimeout(1500);
-await page.keyboard.down('KeyW'); await page.waitForTimeout(1150); await page.keyboard.up('KeyW');
+await page.waitForTimeout(3000); // let GLBs load
+// teleport onto each pickup in turn and use it (frame-rate independent)
+for (const a of [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i / 8) * Math.PI * 2)) {
+  await page.evaluate((a) => window.__game.dog.position.set(Math.cos(a) * 6, 0.25, Math.sin(a) * 6), a);
+  await page.waitForTimeout(150); await page.keyboard.press('KeyE'); await page.waitForTimeout(150);
+}
 for (const k of ['KeyE', 'Space', 'KeyQ', 'KeyR']) { await page.keyboard.press(k); await page.waitForTimeout(300); }
 const hud = await page.evaluate(() => [...document.body.querySelectorAll('div')].map((d) => d.textContent).join(' | '));
 await page.screenshot({ path: 'tasks/smoke.png' });

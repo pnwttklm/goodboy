@@ -42,6 +42,7 @@ addEventListener('resize', () => {
 });
 
 const clock = new THREE.Clock();
+if (import.meta.env.DEV) (window as unknown as { __game: unknown }).__game = { dog, items }; // test hook (dev only)
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const x = +(keys.has('KeyD') || keys.has('ArrowRight')) - +(keys.has('KeyA') || keys.has('ArrowLeft'));
