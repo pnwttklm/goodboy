@@ -7,21 +7,35 @@ import { createProp } from './props';
 import { loadSceneDef } from './scenes';
 
 const KEEP = ['position', 'normal', 'uv'];
+const CELLS = [30, 60, 100, 160, 260, 1e6]; // m; merge per material per cell (frustum culling); smallest that keeps merged count low
+const MAX_MERGED = 70;
 
-/** Merge all static meshes sharing a material into one mesh (skips subtrees with userData.noMerge). */
+/** Merge static meshes sharing a material within a spatial cell into one mesh (skips subtrees with userData.noMerge). */
 function mergeStatics(root: THREE.Group) {
   root.updateMatrixWorld(true);
-  const groups = new Map<THREE.Material, THREE.Mesh[]>();
+  const groups = new Map<string, { mat: THREE.Material; meshes: THREE.Mesh[] }>();
+  const box = new THREE.Box3(), ctr = new THREE.Vector3();
+  const items: { m: THREE.Mesh; x: number; z: number }[] = [];
   const walk = (o: THREE.Object3D) => {
     if (o.userData.noMerge) return;
     const m = o as THREE.Mesh;
     if (m.isMesh && !Array.isArray(m.material) && !(m as any).isInstancedMesh && !(m as any).isSkinnedMesh) {
-      (groups.get(m.material) ?? groups.set(m.material, []).get(m.material)!).push(m);
+      box.setFromObject(m).getCenter(ctr);
+      items.push({ m, x: ctr.x, z: ctr.z });
     }
     o.children.forEach(walk);
   };
   walk(root);
-  for (const [mat, meshes] of groups) {
+  for (const cell of CELLS) {
+    groups.clear();
+    for (const { m, x, z } of items) {
+      const mat = m.material as THREE.Material;
+      const key = `${mat.uuid}|${Math.floor(x / cell)}|${Math.floor(z / cell)}`;
+      (groups.get(key) ?? groups.set(key, { mat, meshes: [] }).get(key)!).meshes.push(m);
+    }
+    if (groups.size <= MAX_MERGED) break;
+  }
+  for (const { mat, meshes } of groups.values()) {
     const geos = meshes.map((m) => {
       const g = m.geometry.clone();
       for (const k of Object.keys(g.attributes)) if (!KEEP.includes(k)) g.deleteAttribute(k);
@@ -64,11 +78,13 @@ export async function buildScene(id: string, scene3d: THREE.Object3D): Promise<M
   }
   root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = !(m.material as THREE.Material).userData.noShadow; m.receiveShadow = true; } });
 
+  const glbMats = new Set<THREE.Material>();
   if (def.glbModel) {
     try {
       const gltf = await new GLTFLoader().loadAsync(def.glbModel);
       gltf.scene.userData.noMerge = true;
       gltf.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      gltf.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => glbMats.add(x)); });
       root.add(gltf.scene);
     } catch (e) { console.warn(`[map] glb "${def.glbModel}" not loaded:`, e); }
   }
@@ -85,6 +101,10 @@ export async function buildScene(id: string, scene3d: THREE.Object3D): Promise<M
     dispose() {
       root.removeFromParent();
       root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); });
+      for (const mat of glbMats) {
+        for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture) (v as THREE.Texture).dispose();
+        mat.dispose();
+      }
     },
   };
 }

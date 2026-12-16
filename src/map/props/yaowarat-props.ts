@@ -107,10 +107,10 @@ registerProp('yw_cart', () => {
 
 /** Low hanging sign: board 3 x 0.3 x 0.4, bottom edge at params.y. Origin at ground below board centre. */
 registerProp('yw_lowsign', (p) => {
-  const g = new THREE.Group(); const y = p.y ?? 1.4;
-  B(g, signMat('h', p.v ?? 0), 3, 0.3, 0.4, 0, y, 0);
-  for (const sx of [-1.55, 1.55]) B(g, 'dark_steel', 0.04, 0.6, 0.04, sx, y + 0.3, 0.0);
-  for (const sx of [-1.4, 1.4]) B(g, 'dark_steel', 0.02, 1.0, 0.02, sx, y + 0.3, 0.19);
+  const g = new THREE.Group(); const y = p.y ?? 1.4; const L = p.len ?? 3;
+  B(g, signMat('h', p.v ?? 0), L, 0.3, 0.4, 0, y, 0);
+  for (const sx of [-L / 2 - 0.05, L / 2 + 0.05]) B(g, 'dark_steel', 0.04, 0.6, 0.04, sx, y + 0.3, 0.0);
+  for (const sx of [-L / 2 + 0.1, L / 2 - 0.1]) B(g, 'dark_steel', 0.02, 1.0, 0.02, sx, y + 0.3, 0.19);
   return g;
 });
 

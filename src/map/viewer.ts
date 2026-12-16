@@ -11,7 +11,7 @@ const NAV_COL: Record<NavTag, number> = { krit: 0x3b82f6, dog: 0xf59e0b, both: 0
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
@@ -35,7 +35,11 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 function buildNav() {
-  if (navGroup) { scene.remove(navGroup); navGroup.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); navGroup = null; }
+  if (navGroup) {
+    scene.remove(navGroup);
+    navGroup.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
+    navGroup = null;
+  }
   if (!handle || !showNav) return;
   navGroup = new THREE.Group();
   for (const n of handle.navRegions) {
@@ -85,7 +89,7 @@ function setOverview(on: boolean) {
     if (on) { fog.near = 1e4; fog.far = 2e4; }
     else if (fogSaved) { fog.near = fogSaved.near; fog.far = fogSaved.far; fogSaved = null; }
   }
-  if (on) { fill = [new THREE.AmbientLight('#ffffff', 1.2), new THREE.HemisphereLight('#dfe8ff', '#8a8f99', 2.2)]; scene.add(...fill); }
+  if (on) { fill = [new THREE.AmbientLight('#ffffff', 0.25), new THREE.HemisphereLight('#dfe8ff', '#8a8f99', 0.6)]; scene.add(...fill); }
   handle?.root.traverse((o) => { if (o.userData.roof || /^roof/.test(o.name)) o.visible = !on; });
   for (const [k, o] of Object.entries(handle?.objects ?? {})) if (/^roof/.test(k)) o.visible = !on;
 }
@@ -93,7 +97,9 @@ function setOverview(on: boolean) {
 function setCamera(m: Mode) {
   if (!handle) return;
   if (document.pointerLockElement) document.exitPointerLock();
-  const sp = handle.spawns[0]?.pos ?? [bounds.getCenter(_v).x, 0, bounds.getCenter(_v).z];
+  const want = m === 'dog' || m === 'krit' ? m : undefined;
+  const spawn = (want && handle.spawns.find((x) => x.who === want)) || handle.spawns[0];
+  const sp = spawn?.pos ?? [bounds.getCenter(_v).x, 0, bounds.getCenter(_v).z];
   const c = bounds.getCenter(new THREE.Vector3()), size = bounds.getSize(new THREE.Vector3());
   camera.up.set(0, 1, 0);
   if (m === 'cctv') {
@@ -113,7 +119,7 @@ function setCamera(m: Mode) {
   } else {
     camera.fov = 75; camera.updateProjectionMatrix();
     camera.position.set(sp[0], EYE[m]!, sp[2]);
-    yaw = handle.spawns[0]?.rot ?? 0; pitch = 0; controls.enabled = false;
+    yaw = (spawn?.rot ?? 0) + Math.PI; pitch = 0; controls.enabled = false;
   }
   setOverview(m === 'orbit' || m === 'top');
   mode = m;
@@ -122,6 +128,7 @@ function setCamera(m: Mode) {
 }
 
 async function load(id: string) {
+  setOverview(false);
   handle?.dispose();
   handle = null;
   handle = await buildScene(id, scene);
@@ -191,7 +198,7 @@ renderer.setAnimationLoop(() => {
 });
 
 (window as any).__map = {
-  load, setCamera: (m: Mode) => setCamera(m), toggleNav, toggleAnchors, info,
+  load, setCamera: (m: Mode) => setCamera(m), toggleNav, renderer, renderOnce: () => renderer.render(scene, camera), toggleAnchors, info,
   anchorNames: () => Object.keys(handle?.anchors ?? {}),
   get handle() { return handle; },
 };

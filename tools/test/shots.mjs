@@ -54,6 +54,7 @@ try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     const errs = [];
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(`[${m.type()}] ${m.text()}`); });
+    page.on('response', (r) => { if (r.status() >= 400) errs.push(`[http ${r.status()}] ${r.url()}`); });
     page.on('pageerror', (e) => errs.push(`[pageerror] ${e.message}`));
     await page.goto(`${BASE}/map.html?scene=${s}`);
     await page.waitForFunction((id) => window.__map?.handle?.id === id, s, { timeout: 60000 });
@@ -70,6 +71,9 @@ try {
     await page.evaluate(() => window.__map.setCamera('orbit'));
     await sleep(2500);
     perf.push({ s, ...(await page.evaluate(() => window.__map.info())) });
+    perf[perf.length - 1].trisNoShadow = await page.evaluate(() => {
+      const r = window.__map.renderer; r.shadowMap.enabled = false; window.__map.renderOnce(); return r.info.render.triangles;
+    });
     const names = await page.evaluate(() => window.__map.anchorNames());
     missing[s] = (expected[s] ?? []).filter((n) => !names.includes(n));
     if (!(expected[s]?.length)) missing[s].push('(no anchors parsed from doc)');
@@ -78,11 +82,12 @@ try {
   }
 
   const lines = ['# Map perf', '', 'Software-rendered (headless Chrome); FPS is unreliable. Flags: calls > 300, tris > 300k.', '',
-    '| scene | draw calls | triangles | fps | anchors | nav | colliders | flag |', '|---|---|---|---|---|---|---|---|'];
+    '| scene | draw calls | tris (incl. shadow pass) | tris (no shadows) | fps | anchors | nav | colliders | flag |', '|---|---|---|---|---|---|---|---|---|'];
   for (const p of perf) {
     const flag = [p.drawCalls > 300 && 'CALLS', p.triangles > 300000 && 'TRIS'].filter(Boolean).join(' ');
-    lines.push(`| ${p.id} | ${p.drawCalls} | ${p.triangles.toLocaleString()} | ${p.fps} | ${p.anchors} | ${p.navRegions} | ${p.colliders} | ${flag} |`);
+    lines.push(`| ${p.id} | ${p.drawCalls} | ${p.triangles.toLocaleString()} | ${p.trisNoShadow.toLocaleString()} | ${p.fps} | ${p.anchors} | ${p.navRegions} | ${p.colliders} | ${flag} |`);
   }
+  lines.push('', '## Console errors/warnings', '', ...(errors.length ? errors.map((e) => `- ${e}`) : ['none']));
   writeFileSync(resolve(root, 'docs/map/perf.md'), lines.join('\n') + '\n');
   console.log(lines.join('\n'));
   console.log('\nERRORS:', errors.length ? '\n' + errors.join('\n') : 'none');

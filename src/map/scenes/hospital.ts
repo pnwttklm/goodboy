@@ -52,14 +52,19 @@ fx(48, -40, -24); sbx(48, -24, -14); fx(48, -14, -6);
 sbx(48, -6, -5.15); sbx(48, -4.15, -3.15);          // 1.0 m dog crawl gap at x -5.15..-4.15 (next to the car)
 fx(48, 3.6, 10); sbx(48, 10, 16); fx(48, 16, 28); sbx(48, 28, 40);
 // two cars block the gate gap x[-3,3] (long axis along x)
-props.push(prop('car', [-0.9, 0, 48], { color: '#6b7a86' }, Math.PI / 2));
-props.push(prop('car', [1.9, 0, 48], { color: '#8a3b36' }, Math.PI / 2));
-colliders.push(colBox([-0.9, 0.8, 48], [4.5, 1.6, 1.9], 0, 'car'), colBox([1.9, 0.8, 48], [4.5, 1.6, 1.9], 0, 'car'));
+// named => unmerged in handle.objects; gameplay removes cars + their 'gate_block' colliders to open the gate
+props.push(prop('car', [-0.9, 0, 48], { name: 'gate_car_1', color: '#6b7a86' }, Math.PI / 2));
+props.push(prop('car', [1.9, 0, 48], { name: 'gate_car_2', color: '#8a3b36' }, Math.PI / 2));
+colliders.push(colBox([-0.9, 0.8, 48], [4.5, 1.6, 1.9], 0, 'gate_block'), colBox([1.9, 0.8, 48], [4.5, 1.6, 1.9], 0, 'gate_block'));
 // guard post
 props.push(prop('desk', [0, 0, 44.6], { w: 2.2, d: 0.8 }));
 props.push(prop('sandbags', [0, 0, 45.6], { len: 5 }));
+colliders.push(colBox([0, 0.5, 44.6], [2.2, 1, 0.8], 0, 'desk'), colBox([0, 0.4, 45.6], [3.2, 0.8, 0.8], 0, 'sandbags'));
 props.push(prop('lamppost', [-7, 0, 44], { h: 5 }, Math.PI));
 props.push(prop('lamppost', [7, 0, 44], { h: 5 }, Math.PI));
+/** Lamppost collider (slim pole). */
+const lp = (x: number, z: number, h: number) => colliders.push(colBox([x, h / 2, z], [0.3, h, 0.3], 0, 'lamppost'));
+lp(-7, 44, 5); lp(7, 44, 5); lp(-8, -4, 5); lp(8, -4, 5); lp(-36, 52, 6); lp(36, 52, 6); lp(-27, 30, 6); lp(27, 30, 6);
 
 // ---- lure loop: lanes with 0.7 m dog-only gaps ----
 fz(48, -70, 14.65); fz(48, 15.35, 20);            // east lane inner fence, gap z 14.65..15.35
@@ -85,12 +90,13 @@ props.push(prop('lamppost', [-8, 0, -4], { h: 5 }, Math.PI), prop('lamppost', [8
 
 // lobby x[-10,10] z[-22,-10]
 W(-10, -22, -10, -10, 3.2); W(-10, -22, 10, -22, 3.2);
-W(10, -22, 10, -21.25, 3.2); W(10, -18.75, 10, -10, 3.2);
+W(10, -22, 10, -21.6, 3.2); W(10, -18.4, 10, -10, 3.2);
 props.push(prop('desk', [-5, 0, -20], { w: 4, d: 0.9 }), prop('bench', [-8.5, 0, -12.5], undefined, Math.PI / 2), prop('bench', [6, 0, -13]));
-// east hall x[10,20] z[-21.25,-18.75]
-W(10, -21.25, 20, -21.25, 3.2); W(10, -18.75, 20, -18.75, 3.2);
+colliders.push(colBox([-5, 0.5, -20], [4, 1, 0.9], 0, 'desk'), colBox([-8.5, 0.25, -12.5], [0.5, 0.5, 1.6], 0, 'bench'), colBox([6, 0.25, -13], [1.6, 0.5, 0.5], 0, 'bench'));
+// east hall x[10,20] z[-21.6,-18.4] (wall centres; clear width 2.9 m)
+W(10, -21.6, 20, -21.6, 3.2); W(10, -18.4, 20, -18.4, 3.2);
 // lab x[20,34] z[-30,-16]
-W(20, -30, 20, -21.25, 3.2); W(20, -18.75, 20, -16, 3.2);
+W(20, -30, 20, -21.6, 3.2); W(20, -18.4, 20, -16, 3.2);
 W(20, -16, 34, -16, 3.2); W(34, -30, 34, -16, 3.2);
 W(20, -30, 25.5, -30, 3.2); W(28.5, -30, 34, -30, 3.2);
 props.push(prop('desk', [31.5, 0, -27.5], { w: 2.4, d: 0.9 }), prop('desk', [22.5, 0, -17.5], { w: 2, d: 0.8 }), prop('crate', [33, 0, -17], { size: 0.8 }));
@@ -108,11 +114,16 @@ W(25.5, -38.5, 25.5, -30, CH); W(28.5, -41.5, 28.5, -30, CH);    // D
 for (const [x0, z0, x1, z1] of [[-31.5, -57.5, 11.5, -54.5], [8.5, -57.5, 11.5, -38.5], [8.5, -41.5, 28.5, -38.5], [25.5, -41.5, 28.5, -30]])
   zones.push(slab(x0, z0, x1, z1, 'dark_concrete', 3.0, 0.2));
 props.push(prop('crate', [-18, 0, -55.3], { size: 0.6 }), prop('bench', [9.9, 0, -48], undefined, Math.PI / 2));
+colliders.push(colBox([9.9, 0.25, -48], [0.5, 0.5, 1.6], 0, 'bench'));
+// corridor ceilings: named => unmerged, hidden by viewer in top view
+for (const [n, x0, z0, x1, z1] of [['a', -31.5, -57.5, 11.5, -54.5], ['b', 8.5, -57.5, 11.5, -38.5], ['c', 8.5, -41.5, 28.5, -38.5], ['d', 25.5, -41.5, 28.5, -30]] as const)
+  props.push(prop('box', [(x0 + x1) / 2, CH + 0.1, (z0 + z1) / 2], { name: `roof_corr_${n}`, size: [x1 - x0 + 0.3, 0.2, z1 - z0 + 0.3], mat: 'dark_concrete' }));
 
 // ---- street ----
 props.push(prop('taxi', [-20, 0, 58], undefined, 0.3), prop('lamppost', [-36, 0, 52], { h: 6 }, Math.PI), prop('lamppost', [36, 0, 52], { h: 6 }, Math.PI));
 // courtyard dressing (outside krit lanes' centre line)
 props.push(prop('lamppost', [-27, 0, 30], { h: 6 }, Math.PI / 2), prop('lamppost', [27, 0, 30], { h: 6 }, -Math.PI / 2), prop('bench', [-20, 0, 8]), prop('tree', [-36, 0, 0], { h: 5 }), prop('tree', [36, 0, 0], { h: 5 }));
+colliders.push(colBox([-20, 0.25, 8], [1.6, 0.5, 0.5], 0, 'bench'), colBox([-36, 1.25, 0], [0.5, 2.5, 0.5], 0, 'tree'), colBox([36, 1.25, 0], [0.5, 2.5, 0.5], 0, 'tree'));
 
 const def: SceneDef = scene('hospital', 'Hospital', 'hospital', {
   zones, props, colliders,
@@ -127,15 +138,15 @@ const def: SceneDef = scene('hospital', 'Hospital', 'hospital', {
   navRegions: [
     rectNav('both', -40, 49, 40, 70),            // street
     rectNav('both', -3, 46, 3, 50),              // gate_gap
-    rectNav('dog', -6, 47, -3, 49),              // car_crawl
-    rectNav('both', -30, -8, 30, 42),            // courtyard
+    rectNav('dog', -6, 46, -3, 49),             // car_crawl
+    rectNav('both', -30, -10, 30, 46),           // courtyard
     rectNav('dog', 48, -74, 52, 20),             // lane_east
     rectNav('dog', -52, -74, 52, -70),           // lane_rear
     rectNav('dog', -52, -74, -48, 20),           // lane_west
     rectNav('dog', 30, 13, 48, 17),              // loop_link_e
     rectNav('dog', -48, 13, -30, 17),            // loop_link_w
     rectNav('both', -10, -22, 10, -10),          // lobby
-    rectNav('both', 10, -21.25, 20, -18.75),     // east_hall
+    rectNav('both', 10, -21.45, 20, -18.55),    // east_hall
     rectNav('both', 20, -30, 34, -16),           // lab
     rectNav('both', -31.5, -57.5, 11.5, -54.5),  // corridor_a
     rectNav('both', 8.5, -57.5, 11.5, -38.5),    // corridor_b

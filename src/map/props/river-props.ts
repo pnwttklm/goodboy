@@ -62,6 +62,24 @@ mk('river_boat', (g, p) => {
   B(g, 'fabric_blue', W + 0.3, 0.1, 13, 0, 3.6, -2);
   B(g, 'dark_steel', 1.4, 1.0, 0.6, 0, 1.0, -11.4); B(g, 'screen', 0.5, 0.02, 0.3, 0, 2.0, -11.3); // helm
   B(g, 'paint_white', 0.4, 0.4, 0.15, -x + 0.1, 1.2, 8); B(g, 'lamp', 0.3, 0.2, 0.3, 0, 3.4, 11.5);
+  // Boat-LOCAL deck collider/nav data (same shape as ColliderDef/NavRegionDef; types.ts has no parenting).
+  // Gameplay should apply boat.position/rotation to these when the boat moves; the scene's world-space
+  // copies are only valid for the docked state at (62.7,0,0).
+  g.userData.colliders = [
+    { kind: 'box', pos: [-2.55, 1.5, 0], size: [0.1, 1, 24], tag: 'boat' },
+    { kind: 'box', pos: [2.55, 1.5, -6.75], size: [0.1, 1, 10.5], tag: 'boat' },
+    { kind: 'box', pos: [2.55, 1.5, 6.75], size: [0.1, 1, 10.5], tag: 'boat' },
+    { kind: 'box', pos: [0, 1.5, -12], size: [5.4, 1, 0.1], tag: 'boat' },
+    { kind: 'box', pos: [0, 1.5, 12], size: [5.4, 1, 0.1], tag: 'boat' },
+    { kind: 'box', pos: [0, 1.5, -11.4], size: [1.4, 1, 0.6], tag: 'boat' },
+  ];
+  g.userData.nav = [{ tag: 'both', rect: { x0: -2.2, z0: -11, x1: 2.2, z1: 11 }, y: 1.0 }];
+});
+
+/** Flat roof slab (top at origin y); name it roof_* via params.name so the viewer top view hides it. */
+mk('river_roof', (g, p) => {
+  g.name = p.name ?? 'roof'; g.userData.roof = true;
+  B(g, p.mat ?? 'paint_red', p.w ?? 20, 0.4, p.d ?? 14, 0, -0.4);
 });
 
 /** Distant low-detail skyline in WORLD coords (place prop at origin): Wat Arun, Grand Palace, low-rise rows. */

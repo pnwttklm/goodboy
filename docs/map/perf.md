@@ -2,9 +2,13 @@
 
 Software-rendered (headless Chrome); FPS is unreliable. Flags: calls > 300, tris > 300k.
 
-| scene | draw calls | triangles | fps | anchors | nav | colliders | flag |
-|---|---|---|---|---|---|---|---|
-| airport | 145 | 468,572 | 60 | 21 | 4 | 48 | TRIS |
-| yaowarat | 136 | 41,414 | 60 | 27 | 10 | 56 |  |
-| river | 127 | 14,758 | 60 | 15 | 9 | 29 |  |
-| hospital | 50 | 15,930 | 60 | 22 | 17 | 58 |  |
+| scene | draw calls | tris (incl. shadow pass) | tris (no shadows) | fps | anchors | nav | colliders | flag |
+|---|---|---|---|---|---|---|---|---|
+| airport | 205 | 468,572 | 234,365 | 60 | 21 | 4 | 48 | TRIS |
+| yaowarat | 351 | 42,590 | 22,622 | 60 | 27 | 23 | 62 | CALLS |
+| river | 212 | 14,542 | 7,506 | 60 | 15 | 9 | 50 |  |
+| hospital | 174 | 15,930 | 8,278 | 60 | 22 | 17 | 75 |  |
+
+## Console errors/warnings
+
+none

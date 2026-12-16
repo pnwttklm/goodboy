@@ -34,7 +34,7 @@ function footpath(a: number, b: number, holes: [number, number][]) {
 footpath(-11, -7, [HOLES.hole_4]);
 footpath(7, 11, [HOLES.hole_1, HOLES.hole_2, HOLES.hole_3]);
 for (const [n, [x, z]] of Object.entries(HOLES)) {
-  colliders.push(colBox([x, -0.25, z], [1.2, 0.5, 1.2], 0, n));
+  colliders.push(colBox([x, -0.75, z], [1.2, 0.5, 1.2], 0, n)); // top at -0.5 = pit floor, so holes stay enterable
   anchors.push(anchor(n, [x, 0, z], 'hole'));
   // dark rim patch + warning cone-ish marker
   zones.push(box([x, 0.005, z], [1.5, 0.01, 1.5], 'paint_black'));
@@ -74,14 +74,22 @@ function row(side: 'n' | 's', x0: number, x1: number, special?: string) {
 row('n', -60, ALLEYS.a1[0]); row('n', ALLEYS.a1[1], -5); row('n', -5, 5, 'gold'); row('n', 5, ALLEYS.a3[0]); row('n', ALLEYS.a3[1], 60);
 row('s', -60, ALLEYS.a2[0]); row('s', ALLEYS.a2[1], 60);
 
-// back blocks (solid mass behind the rows; alleys run between them)
+// back blocks (low mass ~4 m behind the rows; alleys run between them), muted plaster + shophouse windows
+const BH = 4;
+function alleyWindows(fx: number, dir: 1 | -1, za: number, zb: number) { // dir: +1 = window faces +x
+  for (let z = za + 1.5; z <= zb - 1; z += 2.6) for (const y of [1.5, 2.9])
+    zones.push(box([fx + dir * 0.03, y, z], [0.06, 1.0, 0.9], 'glass_dark'));
+}
 function block(x0: number, z0: number, z1: number, x1: number, mat?: string) {
-  mat ??= ['plaster_teal', 'plaster_pink', 'plaster', 'brick'][Math.abs(Math.round(x0 + z0)) % 4];
-  const b = box([(x0 + x1) / 2, H / 2, (z0 + z1) / 2], [x1 - x0, H, Math.abs(z1 - z0)], mat);
+  mat ??= ['plaster', 'brick', 'dark_concrete'][Math.abs(Math.round(x0 + z0)) % 3];
+  const b = box([(x0 + x1) / 2, BH / 2, (z0 + z1) / 2], [x1 - x0, BH, Math.abs(z1 - z0)], mat);
   zones.push(b); colliders.push(colBox(b.pos, b.size, 0, 'block'));
 }
 block(-60, -48, -25, -26.5); block(-23.5, -48, -25, 22); block(22, -40, -25, 33.5); block(36.5, -48, -25, 60);
 block(-60, 25, 48, 8.5); block(11.5, 25, 48, 60);
+alleyWindows(-26.5, 1, -48, -25); alleyWindows(-23.5, -1, -48, -25);
+alleyWindows(33.5, 1, -38, -25); alleyWindows(36.5, -1, -48, -25);
+alleyWindows(8.5, 1, 25, 48); alleyWindows(11.5, -1, 25, 48);
 // block between hideout north wall and (nothing) - alley_3 west wall alongside hideout is the hideout east wall
 // alley floors + end caps
 for (const [n, [x0, x1]] of Object.entries(ALLEYS)) {
@@ -119,8 +127,8 @@ const LOW: [string, number, number, number][] = [
   ['low_sign_1', -45, 1.3, 9], ['low_sign_2', -20, 1.5, 9], ['low_sign_3', 22, 1.2, 9], ['low_sign_4', 45, 1.4, 9], ['low_sign_5', -38, 1.4, -9], ['low_sign_6', 15, 1.6, -9],
 ];
 LOW.forEach(([n, x, y, z], i) => {
-  props.push(prop('yw_lowsign', [x, 0, z], { y, v: i }));
-  colliders.push(colBox([x, y + 0.15, z], [3, 0.3, 0.4], 0, n));
+  props.push(prop('yw_lowsign', [x, 0, z], { y, v: i, len: 4 }, Math.PI / 2)); // spans the 4 m footpath
+  colliders.push(colBox([x, y + 0.15, z], [0.4, 0.3, 4], 0, n));
   anchors.push(anchor(n, [x, y, z], z > 0 ? 'S' : 'N'));
 });
 
@@ -144,21 +152,36 @@ const bikeRun = (a: number, b: number) => {
 for (const [g0, g1] of GAPS) { bikeRun(run, g0); run = g1; }
 bikeRun(run, 50);
 // alley clutter (kept to the walls; lanes stay >= 2.5 m)
-for (const [x, z] of [[-26.2, -20], [-23.8, -35], [34, -20], [36.2, -30], [8.8, 20], [11.2, 33]]) {
+for (const [x, z] of [[-26.25, -20], [-23.75, -35], [33.75, -20], [36.25, -30], [8.75, 20], [11.25, 33]]) {
   props.push(prop('cylinder', [x, 0, z], { r: 0.25, h: 0.9, mat: 'tarp' }));
   colliders.push(colBox([x, 0.45, z], [0.5, 0.9, 0.5], 0, 'bin'));
 }
 // alley blade signs / lamps high on walls
 for (const [x, z, r] of [[-26.3, -20, Math.PI / 2], [-23.7, -30, -Math.PI / 2], [33.7, -28, Math.PI / 2], [11.3, 22, -Math.PI / 2]] as const)
   props.push(prop('yw_lowsign', [x, 3.4, z], { y: 0.5, v: 2 }, r));
-for (const x of [-52, -28, -6, 18, 40, 55]) props.push(prop('lamppost', [x, 0, -10.6], { h: 4.5 }, Math.PI));
+for (const x of [-52, -28, -6, 18, 40, 55]) {
+  props.push(prop('lamppost', [x, 0, -10.6], { h: 4.5 }, Math.PI));
+  colliders.push(colBox([x, 2.25, -10.6], [0.25, 4.5, 0.25], 0, 'lamppost'));
+}
 
 // ---------- nav ----------
+// footpath rects are split so the only dog-only passages are the kerb strip beside the parked bikes (moto_gap_n) and under the cart (cart_under_1)
+const spans = (a: number, b: number, cuts: [number, number][]) => { // complement of cuts within [a,b]
+  const out: [number, number][] = []; let p = a;
+  for (const [c0, c1] of [...cuts].sort((m, n) => m[0] - n[0])) { if (c0 > p) out.push([p, c0]); p = c1; }
+  if (p < b) out.push([p, b]); return out;
+};
+const BIKE_RUNS: [number, number][] = [];
+{ let r = -50; for (const [g0, g1] of GAPS) { BIKE_RUNS.push([r, g0]); r = g1; } BIKE_RUNS.push([r, 50]); }
+const BIKES = BIKE_RUNS.filter(([a, b]) => b - a >= 1);
 navRegions.push(
-  rectNav('both', -60, -7, 60, 7, -0.4), rectNav('both', -60, -11, 60, -7), rectNav('both', -60, 7, 60, 11),
+  rectNav('both', -60, -7, 60, 7, -0.4), rectNav('both', -60, -11, 60, -8.4),
+  ...spans(-60, 60, BIKES).map(([a, b]) => rectNav('both', a, -8.4, b, -7)),
+  ...BIKES.map(([a, b]) => rectNav('dog', a, -7.65, b, -7)),
+  ...spans(-60, 60, [[-6, -3]]).map(([a, b]) => rectNav('both', a, 7, b, 11)),
+  rectNav('both', -6, 7, -3, 8), rectNav('both', -6, 10, -3, 11), rectNav('dog', -6, 8, -3, 10),
   rectNav('both', -26.5, -48, -23.5, -11), rectNav('both', 8.5, 11, 11.5, 48), rectNav('both', 33.5, -48, 36.5, -11),
   rectNav('both', 22, -50, 32, -40), rectNav('both', 32, -46.5, 33.5, -43.5),
-  rectNav('dog', -50, -7.6, 50, -7), rectNav('dog', -6, 8, -3, 10),
 );
 
 // ---------- anchors ----------
@@ -183,12 +206,10 @@ lights.push(
   { type: 'point', pos: [-35, 4.5, 0], color: '#ff3d9a', intensity: 90, distance: 28 },
   { type: 'point', pos: [30, 4.5, 0], color: '#38e8ff', intensity: 90, distance: 28 },
   { type: 'point', pos: [-12, 3.5, -9], color: '#ff2a2a', intensity: 70, distance: 20 },
-  { type: 'point', pos: [14, 3.5, 9], color: '#ff3d9a', intensity: 70, distance: 20 },
-  { type: 'point', pos: [48, 4, -9], color: '#38e8ff', intensity: 70, distance: 22 },
-  { type: 'point', pos: [-50, 4, 9], color: '#ffd23a', intensity: 60, distance: 22 },
-  { type: 'point', pos: [-4.5, 2.3, 9], color: '#ffb060', intensity: 25, distance: 9 },
-  { type: 'point', pos: [27, 2.6, -45], color: '#ffd9a0', intensity: 18, distance: 10 },
 );
+// remaining glow via emissive 'lamp' panels (<= 4 point lights total)
+for (const [x, y, z, w, d] of [[14, 3.5, 10.9, 1.6, 0.1], [48, 4, -10.9, 1.6, 0.1], [-50, 4, 10.9, 1.6, 0.1], [27, 2.6, -45, 0.3, 0.3]] as const)
+  zones.push(box([x, y, z], [w, 0.5, d], 'lamp'));
 
 const def: SceneDef = scene('yaowarat', 'Yaowarat', 'yaowarat', { zones, props, colliders, navRegions, anchors, emitters, spawns, lights });
 export default def;

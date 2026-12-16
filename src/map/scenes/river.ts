@@ -24,11 +24,13 @@ const zones = [
   slab(-72, -8, -66, 8, 'wood', 0.5, 0.5),
   // Wang Lang: small terminal shelter at back of quay
   box([-106, 3.5, -20], [16, 4, 0.4], 'plaster_pink'),
-  box([-102, 6, -14], [20, 0.4, 14], 'paint_red'),
   box([-102, 3.5, 20], [16, 4, 0.4], 'plaster_pink'),
 ];
 
 const props = [
+  // Wang Lang roofs (underside 5.5 = wall top, centre 5.7), unmerged roof_* so top view hides them
+  prop('river_roof', [-102, 5.9, -14], { name: 'roof_wl_n', w: 20, d: 14 }),
+  prop('river_roof', [-102, 5.9, 14], { name: 'roof_wl_s', w: 20, d: 14 }),
   prop('river_skyline', [0, 0, 0]),
   // boat: unmerged, docked at east pontoon; its handle.objects.boat is moved by gameplay
   prop('river_boat', [BX, 0, 0], { name: 'boat' }),
@@ -77,7 +79,17 @@ const colliders = [
   Rx(-8, 0.5, -72, -66), Rx(8, 0.5, -72, -66), R(-66, 0.5, -8, 4.5), R(-66, 0.5, 7.5, 8),
   // Wang Lang shelter walls
   colBox([-106, 3.5, -20], [16, 4, 0.4], 0, 'wall'), colBox([-102, 3.5, 20], [16, 4, 0.4], 0, 'wall'),
-  // boat deck rails (boat docked; east side open at z[-1.5,1.5]), tagged 'boat'
+  // benches, stalls, bollards
+  colBox([100, Q + 0.5, 10], [0.6, 1, 1.8], 0, 'bench'), colBox([100, Q + 0.5, 14], [0.6, 1, 1.8], 0, 'bench'),
+  colBox([-100, Q + 1, 12], [3, 2, 1.6], 0, 'stall'), colBox([-100, Q + 1, -9], [3, 2, 1.6], 0, 'stall'),
+  ...[-16, -10, 10, 16].flatMap((z) => [colBox([80.5, Q + 0.4, z], [0.3, 0.8, 0.3], 0, 'bollard'), colBox([-80.5, Q + 0.4, z], [0.3, 0.8, 0.3], 0, 'bollard')]),
+  ...[-6.5, 6.5].map((z) => colBox([65.8, 0.9, z], [0.3, 0.8, 0.3], 0, 'bollard')), colBox([-65.8, 0.9, -6.5], [0.3, 0.8, 0.3], 0, 'bollard'),
+  // quay boundaries at z=+-20 and outer x=+-110 (river edges already railed, gangway openings kept)
+  ...[1, -1].flatMap((s) => [
+    colBox([s * 95, Q + 1, -20], [30, 2, 0.2], 0, 'boundary'), colBox([s * 95, Q + 1, 20], [30, 2, 0.2], 0, 'boundary'),
+    colBox([s * 110, Q + 1, 0], [0.2, 2, 40], 0, 'boundary'),
+  ]),
+  // boat deck rails, WORLD coords valid only while docked (boat-local copy: boat.userData.colliders / .nav)
   colBox([BX - 2.55, 1.5, 0], [0.1, 1, 24], 0, 'boat'),
   colBox([BX + 2.55, 1.5, -6.75], [0.1, 1, 10.5], 0, 'boat'), colBox([BX + 2.55, 1.5, 6.75], [0.1, 1, 10.5], 0, 'boat'),
   colBox([BX, 1.5, -12], [5.4, 1, 0.1], 0, 'boat'), colBox([BX, 1.5, 12], [5.4, 1, 0.1], 0, 'boat'),
