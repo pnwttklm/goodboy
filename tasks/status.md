@@ -34,3 +34,10 @@
 ## World .blend run (Beta)
 - [β→γ] layout plan — started
 - teammate .blend sha before: 4802b6d0b116cf371ffc6b9cb4e3b2c448deb64c
+
+## World .blend review
+**Built:** `art/blender/good_boy_world.blend` (3.1 MB, procedural, scripted). All 5 areas connected per `docs/map/world-blend.md`; teammate terminal appended (6,379 objs); 85/85 anchors as Empties; 9 collections; 11 cameras; golden-hour Nishita sky; skyline + filler backdrop.
+**Regenerate:** `node tools/blender/world/export_layouts.mjs` then `Blender -b --disable-autoexec --python tools/blender/build_world.py -- art/blender/good_boy_world.blend` (~9 s). Render: `tools/blender/render_world.py -- <blend> all docs/map/renders 1920x1080 32`. Open the .blend in Blender 4.5; cameras in CAMERAS.
+**Acceptance:** 1 build from scratch PASS · 2 all 11 renders exist, Beta+Sigma viewed (Sigma viewed the pre-fix set; Beta viewed final overview/yaowarat/river) PASS · 3 anchors PASS · 4 teammate shasum 4802b6d0 unchanged PASS · 5 tris + render secs in world-blend.md PASS. Budget: total ~1.0 M tris (airport 578k, yaowarat 206k, backdrop 59k, river 56k, hospital 20k, highway 10k) ≤3 M; slowest shot 60 s ≤2 min.
+**Open / gaps:** no distance haze (volume blacked out scene, HAZE=False); overview is dark; dog_river framing is mostly ferry hull; "Shadow buffer full" on airport shots; road grime/wet patches only partly; highway bevels + sound-wall material not done; airport is 572k tris from the terminal itself; Sigma did not re-review final renders.
+**Needs Alpha:** `git rm -r --cached tools/blender/world/__pycache__` (agents are denied git rm) and commit; boat yaw (lies along river) is an art call.
