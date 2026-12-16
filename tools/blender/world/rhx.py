@@ -210,8 +210,8 @@ def water():
     n3.inputs['Detail'].default_value = 3
     nt.links.new(tc.outputs['Object'], n3.inputs['Vector'])
     col = _n(nt, 'ShaderNodeMix', data_type='RGBA')
-    col.inputs[6].default_value = (0.018, 0.045, 0.04, 1)
-    col.inputs[7].default_value = (0.07, 0.075, 0.04, 1)
+    col.inputs[6].default_value = (0.03, 0.04, 0.022, 1)   # murky brown-green
+    col.inputs[7].default_value = (0.075, 0.06, 0.03, 1)
     nt.links.new(n1.outputs['Fac'], col.inputs[0])
     # foam band hugging both banks (box local x = +-75) broken up by noise
     ax = _math(nt, 'ABSOLUTE', sep.outputs[0])
@@ -231,17 +231,18 @@ def water():
     nt.links.new(col.outputs[2], fmix.inputs[6])
     nt.links.new(fmix.outputs[2], b.inputs['Base Color'])
     rough = _n(nt, 'ShaderNodeMapRange')
-    rough.inputs['To Min'].default_value = 0.07
+    rough.inputs['To Min'].default_value = 0.17
     rough.inputs['To Max'].default_value = 0.75
     nt.links.new(foam.outputs[0], rough.inputs['Value'])
     nt.links.new(rough.outputs[0], b.inputs['Roughness'])
     bumph = _math(nt, 'ADD', n2.outputs['Fac'], _math(nt, 'MULTIPLY', n3.outputs['Fac'], 0.5))
     bp = _n(nt, 'ShaderNodeBump')
-    bp.inputs['Strength'].default_value = 0.35
+    bp.inputs['Strength'].default_value = 0.6
     bp.inputs['Distance'].default_value = 0.25
     nt.links.new(bumph, bp.inputs['Height'])
     nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
-    b.inputs['Specular IOR Level'].default_value = 0.9
+    b.inputs['Specular IOR Level'].default_value = 0.5
+    b.inputs['IOR'].default_value = 1.33  # fresnel via Principled
     b.inputs['Metallic'].default_value = 0.0
     _mat_cache['water'] = m
     return m

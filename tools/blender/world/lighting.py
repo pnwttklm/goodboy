@@ -5,7 +5,8 @@ from mathutils import Vector
 import transforms as T
 import materials
 
-SUN_ELEV_DEG = 9.0
+HAZE = False
+SUN_ELEV_DEG = 4.5
 SUN_AZ_DEG = 250.0  # west-south-west, behind the airport looking east
 
 
@@ -18,11 +19,11 @@ def sky():
     sk.sky_type = 'NISHITA'
     sk.sun_elevation = math.radians(SUN_ELEV_DEG)
     sk.sun_rotation = math.radians(SUN_AZ_DEG)
-    sk.air_density = 1.2
-    sk.dust_density = 3.0
+    sk.air_density = 1.0
+    sk.dust_density = 1.0
     sk.sun_size = math.radians(0.7)
     bg = nt.nodes.new('ShaderNodeBackground')
-    bg.inputs['Strength'].default_value = 0.6
+    bg.inputs['Strength'].default_value = 0.3
     out = nt.nodes.new('ShaderNodeOutputWorld')
     nt.links.new(sk.outputs['Color'], bg.inputs['Color'])
     nt.links.new(bg.outputs['Background'], out.inputs['Surface'])
@@ -31,9 +32,9 @@ def sky():
 
 def sun(coll):
     ld = bpy.data.lights.new('SUN', 'SUN')
-    ld.energy = 4.0
-    ld.color = (1.0, 0.72, 0.45)
-    ld.angle = math.radians(1.5)
+    ld.energy = 2.5
+    ld.color = (1.0, 0.55, 0.3)
+    ld.angle = math.radians(0.5)
     o = bpy.data.objects.new('SUN', ld)
     # direction the light travels: away from sun position (azimuth measured from +Y toward +X)
     az, el = math.radians(SUN_AZ_DEG), math.radians(SUN_ELEV_DEG)
@@ -75,7 +76,40 @@ def render_settings():
     sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
     sc.eevee.taa_render_samples = 32
     sc.view_settings.view_transform = 'AgX'
-    sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.look = 'AgX - Punchy'
+    sc.view_settings.exposure = -0.3
+    ev = sc.eevee
+    for attr, val in (('use_raytracing', True), ('use_shadows', True), ('use_volumetric_shadows', True)):
+        try:
+            setattr(ev, attr, val)
+        except (AttributeError, TypeError):
+            pass
+    try:
+        ev.ray_tracing_options.resolution_scale = '2'
+    except (AttributeError, TypeError):
+        pass
+    sc.use_nodes = True  # compositor: fog glow so neon/sodium bloom
+    nt = sc.node_tree
+    nt.nodes.clear()
+    rl = nt.nodes.new('CompositorNodeRLayers')
+    gl = nt.nodes.new('CompositorNodeGlare')
+    gl.glare_type = 'FOG_GLOW'
+    gl.quality = 'HIGH'
+    gl.threshold = 1.0
+    gl.size = 7
+    gl.mix = -0.3
+    cm = nt.nodes.new('CompositorNodeComposite')
+    nt.links.new(rl.outputs['Image'], gl.inputs['Image'])
+    nt.links.new(gl.outputs['Image'], cm.inputs['Image'])
+    # distance haze: faint warm volume scatter on the world
+    wt = sc.world.node_tree
+    vs = wt.nodes.new('ShaderNodeVolumeScatter')
+    vs.inputs['Color'].default_value = (1.0, 0.75, 0.55, 1)
+    vs.inputs['Density'].default_value = 0.0004
+    vs.inputs['Anisotropy'].default_value = 0.4
+    wout = [n for n in wt.nodes if n.type == 'OUTPUT_WORLD'][0]
+    if HAZE:
+        wt.links.new(vs.outputs['Volume'], wout.inputs['Volume'])
 
 
 def build(layouts, colls):

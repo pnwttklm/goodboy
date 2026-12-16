@@ -87,7 +87,7 @@ def forecourt_detail(coll):
     HP.litter(coll, 'APT_litter_r', (490, 126.5, 650, 135), 30, 8, 0.0)
     HP.dirt_patches(coll, 'APT_dirt', (490, 126.5, 650, 135.5), 14, 13, 0.0, smin=1.0, smax=4.0)
     HP.dirt_patches(coll, 'APT_oil', (500, 127, 640, 135), 6, 3, 0.0, mat='oil', smin=0.6, smax=1.4)
-    HP.dirt_patches(coll, 'APT_glass', (563, 122.4, 577, 125.6), 70, 17, 0.15, mat='shard', smin=0.03, smax=0.14)
+    HP.dirt_patches(coll, 'APT_glass', (563, 122.4, 577, 125.6), 70, 17, 0.15, mat='shard', smin=0.02, smax=0.08)
     HP.dirt_patches(coll, 'APT_glassw', (566, 123.0, 574, 125.4), 40, 19, 0.16, mat='shard', smin=0.02, smax=0.08)
     HP.skid(coll, 'APT_skid', (620, 134.5, 0.0), math.pi, 38, curve=0.06, gap=1.6, z=0.03)
     # taller light posts with sodium heads along the road

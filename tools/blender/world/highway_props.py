@@ -133,8 +133,9 @@ def suitcase(coll, name, loc, yaw, hexcol, fallen=False, size=1.0):
 
 def litter(coll, prefix, region, n, seed, zbase):
     r = random.Random(seed)
-    me = common.boxes_mesh('litter_k', [(0, 0, 0.01, 0.2, 0.12, 0.02)])
+    me = common.boxes_mesh('litter_k', [(0, 0, 0.01, 0.3, 0.2, 0.02)])
+    cols = ['#c8a030', '#b83228', '#2a6fb0', '#d8d4c4', '#3a8a4a', '#1a1a20', '#e0e0e0']
     for i in range(n):
         o = common.add_obj(coll, '%s_%d' % (prefix, i), me, (r.uniform(region[0], region[2]), r.uniform(region[1], region[3]), zbase + 0.02),
-                           r.uniform(0, 6.28), M.get('litter') if i % 3 else M.get('bag_fabric'))
-        o.scale = (r.uniform(0.3, 1.0), r.uniform(0.3, 1.0), 1)
+                           r.uniform(0, 6.28), M.paint(cols[i % len(cols)], 0.7))
+        o.scale = (r.uniform(0.5, 1.0), r.uniform(0.5, 1.0), 1)

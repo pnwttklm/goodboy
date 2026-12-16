@@ -49,9 +49,9 @@ Hospital street X[-138,-110] Y[-60,60].
 | CAM_hero_river | (130,40,15) | (-40,-60,3) | 28 |
 | CAM_hero_hospital | (-110,-40,10) | (-180,0,6) | 30 |
 | CAM_dog_airport | (570,124.5,0.60) | (516,131,0.8) | 24 |
-| CAM_dog_highway | (350,70,4.50) | (330,5,1.0) | 24 |
+| CAM_dog_highway | (312,146,9.1) | (200,190,10.0) | 24 |
 | CAM_dog_yaowarat | (240,9,0.60) | (200,9,0.8) | 24 |
-| CAM_dog_river | (70,-3,-0.55) | (62,4,-0.3) | 24 |
+| CAM_dog_river | (70.5,-9,-0.3) | (62,6,1.0) | 24 |
 | CAM_dog_hospital | (-140,6,0.45) | (-152,0,0.8) | 24 |
 
 ## 4. Modules (`tools/blender/world/`, each `build(layouts, colls)`, writes only to its own `AREA_*` collection)
@@ -61,11 +61,19 @@ Hospital street X[-138,-110] Y[-60,60].
 `backdrop.py` · `anchors.py` · `cameras.py` · `lighting.py`. Entry: `tools/blender/build_world.py`.
 
 ## 5. Triangle counts / render times
-P0 build (instances counted per object): airport 572,524 (terminal 6,379 objs) · highway 4,068 · yaowarat 5,352 ·
-river 1,512 · hospital 1,788 · backdrop 13,272. Overview 960x540 EEVEE 16 spl: ~3.4 s (first run 7.8 s).
-Anchors: 85 (airport 21, yaowarat 27, river 15, hospital 22). Duplicate anchor names are prefixed `<area>_`.
+Final build (evaluated tris, instances counted per object): airport 577,964 · highway 10,356 · yaowarat 205,932 ·
+river 56,404 · hospital 19,692 · backdrop 59,184 (1,100 skyline towers, 900 low-rise fillers, 260 ground lots).
+.blend 3.1 MB. Anchors: 85 (airport 21, yaowarat 27, river 15, hospital 22). Duplicate anchor names are prefixed `<area>_`.
+
+Render secs (EEVEE Next, raytracing + shadows, 1920x1080, 32 spl; all < 2 min):
+overview 10.6 · hero_airport 31.8 · hero_highway 14.9 · hero_yaowarat 18.0 · hero_river 13.0 · hero_hospital 14.7 ·
+dog_airport 39.4 · dog_highway 9.7 · dog_yaowarat 30.0 · dog_river 17.0 · dog_hospital 59.6.
+Known: airport shots log "Shadow buffer full" (too many shadow-casting lights); world haze volume is off (`lighting.HAZE`)
+because it blacked out the scene.
 
 ## 6. Regenerate
 1. `node tools/blender/world/export_layouts.mjs`
 2. `Blender -b --disable-autoexec --python tools/blender/build_world.py -- art/blender/good_boy_world.blend`
-3. Renders -> `docs/map/renders/`; verify teammate .blend shasum unchanged.
+3. `Blender -b --disable-autoexec --python tools/blender/render_world.py -- art/blender/good_boy_world.blend all docs/map/renders 1920x1080 32`
+   (writes `<cam minus CAM_>.png`, e.g. `overview.png`, `hero_river.png`).
+4. Verify teammate .blend shasum unchanged: `shasum incoming/map/The_Great_Escape_Airport.blend` = `4802b6d0b116cf371ffc6b9cb4e3b2c448deb64c`.
