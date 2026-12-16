@@ -80,7 +80,14 @@ try {
     const sid = input.session_id || path.basename(input.transcript_path, '.jsonl');
     const lines = fs.readFileSync(input.transcript_path, 'utf8').split('\n').filter(Boolean);
     const file = targetFile(sid);
-    fs.writeFileSync(file, render(lines, sid));
+    let md = render(lines, sid);
+    // Subagent transcripts live in <session>/subagents/agent-*.jsonl; append them so all AI work is logged
+    const subDir = path.join(path.dirname(input.transcript_path), sid, 'subagents');
+    if (fs.existsSync(subDir)) for (const f of fs.readdirSync(subDir).filter((f) => f.endsWith('.jsonl')).sort()) {
+      let desc = ''; try { desc = JSON.parse(fs.readFileSync(path.join(subDir, f.replace('.jsonl', '.meta.json')), 'utf8')).description || ''; } catch {}
+      md += `\n---\n\n# Subagent: ${desc || f}\n\n` + render(fs.readFileSync(path.join(subDir, f), 'utf8').split('\n').filter(Boolean), f.replace('.jsonl', ''));
+    }
+    fs.writeFileSync(file, md);
     if (process.argv.includes('--print')) console.log(file);
   }
   if (process.argv.includes('--push')) gitPush();

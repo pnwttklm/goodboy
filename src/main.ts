@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { ItemSystem } from './items/system';
+import { ITEMS } from './items/defs';
 
 // Minimal scaffold: ground, a "dog" cube you can move with WASD/arrows.
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -23,9 +25,16 @@ const dog = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 1), new THREE.MeshSta
 dog.position.y = 0.25;
 scene.add(dog);
 
+const items = new ItemSystem(scene);
+ITEMS.forEach((d, i) => {
+  const a = (i / ITEMS.length) * Math.PI * 2;
+  items.spawn(d.id, new THREE.Vector3(Math.cos(a) * 6, 0, Math.sin(a) * 6));
+});
+
 const keys = new Set<string>();
 addEventListener('keydown', (e) => keys.add(e.code));
 addEventListener('keyup', (e) => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -37,8 +46,9 @@ renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
   const x = +(keys.has('KeyD') || keys.has('ArrowRight')) - +(keys.has('KeyA') || keys.has('ArrowLeft'));
   const z = +(keys.has('KeyS') || keys.has('ArrowDown')) - +(keys.has('KeyW') || keys.has('ArrowUp'));
-  dog.position.x += x * 5 * dt;
-  dog.position.z += z * 5 * dt;
+  dog.position.x += x * 5 * items.speedMult * dt;
+  dog.position.z += z * 5 * items.speedMult * dt;
+  items.update(dt, dog.position);
   camera.position.set(dog.position.x, 6, dog.position.z + 8);
   camera.lookAt(dog.position);
   renderer.render(scene, camera);

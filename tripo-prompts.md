@@ -1,20 +1,22 @@
-# Tripo.ai prompts: K9 spy gadgets (shortlist v2)
+# Tripo.ai prompts: K9 spy gadgets (v3, matches `docs/art-style.md`)
 
-**Style suffix (append to every prompt):**
-`realistic PBR, tactical Cold War spy gadget, worn gunmetal and matte black rubber, olive drab canvas straps, small glowing LED accents, game asset, single object, centered, clean background, low-poly friendly`
+**Method (same as the existing assets):** image → 3D, not text → 3D.
+1. Make a reference image first (Tripo text-to-image, or ChatGPT image): **image prompt** below + style suffix.
+2. Feed that image to Tripo **image-to-3D**, with PBR texture ON. Skip HD texture and Smart Mesh (save credits, ~25 credits each → about 200 for all 8).
+3. Download GLB → `incoming/items/<file>` → run `npm run assets` (makes `public/models/<id>.glb`; the game swaps it in automatically).
 
-**Tripo settings:** text-to-3D, PBR texture ON, low poly if available (under 20k tris). Export **GLB** to `incoming/items/<file>`.
-Order = build priority.
+**Style suffix (paste after every image prompt):**
+`realistic game prop, military tactical gear style, olive drab and tan worn fabric and matte rubber, dull scuffed metal buckles, small faded red accent, PBR, weathered and dirty, chunky simple silhouette, neutral light grey background, single object, front 3/4 view, no text`
 
-| # | File | Prompt (then add the style suffix) |
+**Rules:** real size 5–15 cm (fits on a dog harness or in its mouth). One accent only (faded red, hazard orange, or one small LED). No shiny chrome, neon, toy colors or thin spindly parts.
+
+| # | File | Image prompt (+ suffix) |
 |---|---|---|
-| 1 | `decoy-drone.glb` | palm-sized olive drab RC toy car with a rubber squeaky dome on top, whip antenna, red LED |
-| 2 | `chili-bomb.glb` | small burlap pouch with a brass pull ring and a stenciled red chili, drawstring top |
-| 3 | `tesla-coil.glb` | dog harness back plate with copper wire coils, cracked bakelite casing, blue arc LEDs |
-| 4 | `smoke-canister.glb` | dented green smoke canister on a strap, cyrillic stencil text, pull pin |
-| 5 | `firecracker-string.glb` | string of red paper firecrackers coiled on a rusty metal spool with a timer fuse clip |
-| 6 | `rocket-harness.glb` | dog harness with twin scuffed aluminium rocket tubes, orange exhaust glow, toggle switch |
-| 7 | `transistor-radio.glb` | chunky 1960s Soviet transistor radio in a leather case, amber lit dial |
-| 8 | `silent-pads.glb` | four black rubber tactical dog booties with velcro straps, one standing upright |
-
-**After export:** tell Claude "items are in incoming/items". It will clean them in Blender (scale, origin, decimate) and wire them into the game.
+| 1 | `decoy-drone.glb` | small rugged olive RC toy car with a black rubber squeaky dome on top, short stubby antenna, one small orange LED, rubber bumpers |
+| 2 | `chili-bomb.glb` | small burlap pouch tied with cord, dull brass pull ring, faded red chili stencil, a few dried red chilies peeking out |
+| 3 | `tesla-coil.glb` | chunky olive dog harness back module with wrapped copper coil and two dull metal prongs, cracked black bakelite casing, one small blue-white LED |
+| 4 | `smoke-canister.glb` | dented olive drab smoke grenade canister with webbing strap, faded stencil band, dull metal pull pin |
+| 5 | `firecracker-string.glb` | coiled string of faded red paper firecrackers wound on a rusty metal spool, simple black timer clip |
+| 6 | `rocket-harness.glb` | olive dog harness with two short scuffed aluminium tubes on the sides, black rubber end caps, small hazard orange stripe, toggle switch |
+| 7 | `transistor-radio.glb` | chunky 1960s transistor radio in a worn tan leather case with strap, round dial with dim amber glow, metal speaker grille |
+| 8 | `silent-pads.glb` | one black rubber tactical dog bootie with tan fabric cuff and velcro strap, thick quiet sole |

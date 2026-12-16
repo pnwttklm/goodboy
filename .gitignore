@@ -47,3 +47,6 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# test output
+tasks/smoke.png
