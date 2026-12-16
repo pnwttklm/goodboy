@@ -4,7 +4,7 @@ Software-rendered (headless Chrome); FPS is unreliable. Flags: calls > 300, tris
 
 | scene | draw calls | triangles | fps | anchors | nav | colliders | flag |
 |---|---|---|---|---|---|---|---|
-| airport | 85 | 11,326 | 60 | 21 | 6 | 51 |  |
+| airport | 159 | 591,212 | 60 | 21 | 6 | 51 | TRIS |
 | yaowarat | 136 | 41,414 | 60 | 27 | 10 | 56 |  |
 | river | 127 | 14,758 | 60 | 15 | 9 | 29 |  |
 | hospital | 50 | 15,930 | 60 | 22 | 17 | 58 |  |
