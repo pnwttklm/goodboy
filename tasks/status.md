@@ -33,4 +33,9 @@ Started 2026-12-17 · Alpha = human (away) · cheap models (Sonnet) for agents t
 - Blender MCP: connected (Blender 5.3).
 - Name conflict: Mango/Pim (design) vs Mochi/Krit (storyline); concept art shows a woman police officer.
 
+## ⏸ Paused (Alpha)
+- Alpha is generating Tripo versions of the 8 gadgets via Claude in browser (prompts: `tripo-prompts.md`). Drop GLBs in `incoming/items/<id>.glb`, run `npm run assets`.
+- Next: `docs/items-api.md` + `ItemSystem.reset()` for team integration; item SFX; touch buttons.
+
 ## 💬 Discussion
+- `dist/` is tracked by a teammate. Local `npm run build` changes it; don't commit it unless the team agrees.
