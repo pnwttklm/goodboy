@@ -29,3 +29,8 @@
 **Open questions for Alpha:** see 🔴 above. Also: GLB has no textures (flat colours) — okay for style anchor, or re-export with textures?
 
 **Tripo credit estimate:** ~720 of 800 cap (docs/map/tripo-assets.md, 16 assets).
+
+
+## World .blend run (Beta)
+- [β→γ] layout plan — started
+- teammate .blend sha before: 4802b6d0b116cf371ffc6b9cb4e3b2c448deb64c
