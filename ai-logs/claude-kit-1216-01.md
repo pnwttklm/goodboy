@@ -3497,7 +3497,7 @@ Next: say "commit" to push the `presentation/` folder, or name another model to 
 
 bro push the images to github for me please
 
-**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; git status --short; git checkout -- dist 2>/dev/null; ! grep -rnE "ABSK[A-Za-z0-9+/=]{20,}" ai-logs/ && echo "OK: no keys found" && git add pres`
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; git status --short; git checkout -- dist 2>/dev/null; ! grep -rnE "[masked Bedrock prefix][A-Za-z0-9+/=]{20,}" ai-logs/ && echo "OK: no keys found" && git add pres`
 
 <details><summary>result</summary>
 
