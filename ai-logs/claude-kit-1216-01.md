@@ -35,7 +35,7 @@ Ask me at most one question at a time.
      never fail loudly).
    - Add scripts/save-ai-log.mjs (Node, no dependencies): read transcript_path
      from the hook's stdin JSON, render it as readable Markdown, redact
-     ABSK[A-Za-z0-9+/=_-]+ and any token-like strings, write
+     [Bedrock key prefix][A-Za-z0-9+/=_-]+ and any token-like strings, write
      ai-logs/claude-<kit|personal>-<MMDD>-<NN>.md (kit if CLAUDE_CODE_USE_BEDROCK
      is set), reuse the same file for the same session id.
    - Keep it under 100 lines. Test it once and show me the output file.
@@ -131,7 +131,7 @@ const LOGS = path.join(ROOT, 'ai-logs');
 const MAX_TOOL_OUT = 1500;
 
 const redact = (s) => String(s)
-  .replace(/ABSK[A-Za-z0-9+/=_-]+/g, '[REDACTED]')
+  .replace(/[Bedrock key prefix][A-Za-z0-9+/=_-]+/g, '[REDACTED]')
   .replace(/\b(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})/g, '[REDACTED]')
   .replace(/(bearer\s+|token["'=:\s]+|secret["'=:\s]+|password["'=:\s]+|api[_-]?key["'=:\s]+)[^\s"']{8,}/gi, '$1[REDACTED]')
   .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g, '[REDACTED]')
@@ -210,7 +210,7 @@ claude-personal-1216-01.txt
 
 </details>
 
-**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; head -c 2500 ai-logs/claude-kit-1216-01.md; echo; echo ---; grep -c REDACTED ai-logs/claude-kit-1216-01.md; grep -o 'ABSK[A-Za-z0-9]*' ai-logs/c`
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; head -c 2500 ai-logs/claude-kit-1216-01.md; echo; echo ---; grep -c REDACTED ai-logs/claude-kit-1216-01.md; grep -o '[Bedrock key prefix][A-Za-z0-9]*' ai-logs/c`
 
 <details><summary>result</summary>
 
@@ -346,7 +346,7 @@ claude-personal-1216-01.txt
 225:## 🧑 User
 259:## 🤖 Claude
 325:## 🤖 Claude
-134:  .replace(/ABSK[A-Za-z0-9+/=_-]+/g, '[REDACTED]')
+134:  .replace(/[Bedrock key prefix][A-Za-z0-9+/=_-]+/g, '[REDACTED]')
 135:  .replace(/\b(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|xox[abpr]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})/g, '[REDACTED]')
 136:  .replace(/(bearer\s+|token["'=:\s]+|secret["'=:\s]+|password["'=:\s]+|api[_-]?key["'=:\s]+)[^\s"']{8,}/gi, '$1[REDACTED]')
 137:  .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+/g, '[REDACTED]')
@@ -770,7 +770,7 @@ Steps 0–3 are done but nothing is committed yet. I couldn't check the browser 
 - **Test output:** `ai-logs/claude-kit-1216-01.md` is this session as Markdown: user and Claude messages, a one-line summary for each tool call, and collapsible results.
 - **What the test showed:**
   - Running it twice on this session reused the `-01` file.
-  - Redaction caught a fake `ABSK…` key, a GitHub token and a Bearer token.
+  - Redaction caught a fake `[Bedrock key prefix]…` key, a GitHub token and a Bearer token.
   - Git commit hashes and session ids are left alone.
 - **Not tested:** the commit and push on session end. Running it would have pushed to the public repo.
 
@@ -1571,8 +1571,8 @@ Tripo credit budget, AI-log requirements, judging criteria, and declared tech st
   before moving on. Code with no exported log risks disqualification.
 - Manual edits (parameter tuning, targeted bug fixes only) get their own commit, tagged
   `[MANUAL]`, with a short explanation in the message.
-- Strip any Bedrock token (prefix `ABSK`) or API key from logs before committing:
-  `grep -rn "ABSK" ai-logs/` should return nothing.
+- Strip any Bedrock token (prefix `[Bedrock key prefix]`) or API key from logs before committing:
+  `grep -rn "[Bedrock key prefix]" ai-logs/` should return nothing.
 - Any open-source JS/TS library is fine as long as it's declared in `package.json` or the
   Dev Log.
 
@@ -2781,22 +2781,22 @@ bro did you commit by the commit rule?
 
 Let me check against `CLAUDE.md`'s git procedure properly.
 
-**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; echo "== ABSK hits:"; grep -rnoE "ABSK[A-Za-z0-9+/=_-]{0,12}" ai-logs/ | sort | uniq -c | head; echo "== other key patterns in tracked files:"; `
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; echo "== [Bedrock key prefix] hits:"; grep -rnoE "[Bedrock key prefix][A-Za-z0-9+/=_-]{0,12}" ai-logs/ | sort | uniq -c | head; echo "== other key patterns in tracked files:"; `
 
 <details><summary>result</summary>
 
 ```
-== ABSK hits:
-      1 ai-logs/claude-kit-1216-01.md:134:ABSK
-      1 ai-logs/claude-kit-1216-01.md:1574:ABSK
-      1 ai-logs/claude-kit-1216-01.md:1575:ABSK
-      1 ai-logs/claude-kit-1216-01.md:213:ABSK
-      1 ai-logs/claude-kit-1216-01.md:349:ABSK
-      1 ai-logs/claude-kit-1216-01.md:38:ABSK
-      1 ai-logs/claude-kit-1216-01.md:773:ABSK
-      1 ai-logs/claude-kit-1216-02.txt:1289:ABSK
-      1 ai-logs/claude-kit-1216-02.txt:1291:ABSK
-      1 ai-logs/claude-kit-1216-02.txt:1293:ABSK
+== [Bedrock key prefix] hits:
+      1 ai-logs/claude-kit-1216-01.md:134:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:1574:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:1575:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:213:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:349:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:38:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-01.md:773:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-02.txt:1289:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-02.txt:1291:[Bedrock key prefix]
+      1 ai-logs/claude-kit-1216-02.txt:1293:[Bedrock key prefix]
 == other key patterns in tracked files:
 == my commits missing Co-Authored-By:
 89e786c [LOG] session log
@@ -2805,23 +2805,23 @@ d8664cd [LOG] session log
 
 </details>
 
-**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; grep -rnoE ".{0,25}ABSK.{0,25}" ai-logs/ | cut -c1-110 | head -12`
+**🔧 Bash:** `cd /c/Users/User/Documents/Codings/ai-game-making-hack; grep -rnoE ".{0,25}[Bedrock key prefix].{0,25}" ai-logs/ | cut -c1-110 | head -12`
 
 <details><summary>result</summary>
 
 ```
-ai-logs/claude-kit-1216-01.md:38:     ABSK[A-Za-z0-9+/=_-]+ and any
-ai-logs/claude-kit-1216-01.md:134:  .replace(/ABSK[A-Za-z0-9+/=_-]+/g, '[RE
-ai-logs/claude-kit-1216-01.md:213:kit-1216-01.md; grep -o 'ABSK[A-Za-z0-9]*' ai-logs/c`
-ai-logs/claude-kit-1216-01.md:349:134:  .replace(/ABSK[A-Za-z0-9+/=_-]+/g, '[RE
-ai-logs/claude-kit-1216-01.md:773:Redaction caught a fake `ABSK…` key, a GitHub token 
-[REDACTED] Bedrock token (prefix `ABSK`) or API key from logs b
-ai-logs/claude-kit-1216-01.md:1575:  `grep -rn "ABSK" ai-logs/` should return
-ai-logs/claude-kit-1216-02.txt:428:  session, run grep -rn "ABSK" ai-logs/ and delete tha
-ai-logs/claude-kit-1216-02.txt:724:⏺ The ABSK matches are just the doc
-ai-logs/claude-kit-1216-02.txt:954: The matches were random ABSK sequences inside
-ai-logs/claude-kit-1216-02.txt:965:    ch randomly contain "ABSK", so a
-ai-logs/claude-kit-1216-02.txt:966:      5   generic `ABSK[A-Za-z0-9+/=]{20,}` grep
+ai-logs/claude-kit-1216-01.md:38:     [Bedrock key prefix][A-Za-z0-9+/=_-]+ and any
+ai-logs/claude-kit-1216-01.md:134:  .replace(/[Bedrock key prefix][A-Za-z0-9+/=_-]+/g, '[RE
+ai-logs/claude-kit-1216-01.md:213:kit-1216-01.md; grep -o '[Bedrock key prefix][A-Za-z0-9]*' ai-logs/c`
+ai-logs/claude-kit-1216-01.md:349:134:  .replace(/[Bedrock key prefix][A-Za-z0-9+/=_-]+/g, '[RE
+ai-logs/claude-kit-1216-01.md:773:Redaction caught a fake `[Bedrock key prefix]…` key, a GitHub token
+[REDACTED] Bedrock token (prefix `[Bedrock key prefix]`) or API key from logs b
+ai-logs/claude-kit-1216-01.md:1575:  `grep -rn "[Bedrock key prefix]" ai-logs/` should return
+ai-logs/claude-kit-1216-02.txt:428:  session, run grep -rn "[Bedrock key prefix]" ai-logs/ and delete tha
+ai-logs/claude-kit-1216-02.txt:724:⏺ The [Bedrock key prefix] matches are just the doc
+ai-logs/claude-kit-1216-02.txt:954: The matches were random [Bedrock key prefix] sequences inside
+ai-logs/claude-kit-1216-02.txt:965:    ch randomly contain "[Bedrock key prefix]", so a
+ai-logs/claude-kit-1216-02.txt:966:      5   generic `[Bedrock key prefix][A-Za-z0-9+/=]{20,}` grep
 ```
 
 </details>
@@ -2831,18 +2831,18 @@ ai-logs/claude-kit-1216-02.txt:966:      5   generic `ABSK[A-Za-z0-9+/=]{20,}` g
 **Mostly, but not fully.** The hard rules held: no real tokens are committed, and history wasn't rewritten. Two procedure steps were skipped.
 
 **Followed:**
-- **No secrets committed.** I just ran the token check. Every "ABSK" match in `ai-logs/` is text *about* the rule (the redaction regex, the grep command), not a real token. No other key patterns appear in tracked files.
+- **No secrets committed.** I just ran the token check. Every "[Bedrock key prefix]" match in `ai-logs/` is text *about* the rule (the redaction regex, the grep command), not a real token. No other key patterns appear in tracked files.
 - **No history rewrite on `main`.** I only amended or rebased local commits before they were pushed. Nothing was force-pushed.
 - **`Co-Authored-By` line** is on every commit I wrote by hand.
 - **Never committed:** `node_modules`, `.env`, `*.blend1`, or the teammate's `dist/`.
 - **`[MANUAL]`:** not needed; every change was AI-made.
 
 **Skipped:**
-- **Token check before every commit (§4).** I didn't run the `grep "ABSK"` check gated with `&&` before each commit. It's clean now, but that was luck, not procedure.
+- **Token check before every commit (§4).** I didn't run the `grep "[Bedrock key prefix]"` check gated with `&&` before each commit. It's clean now, but that was luck, not procedure.
 - **The 2 `[LOG]` commits from the auto-log hook** have no `Co-Authored-By` line.
 - **Log with its code (§5):** the very first scaffold commit went in without its log, which arrived in a separate `[LOG]` commit. Every commit after that included the log.
 
-**Fix (small):** make the hook enforce this itself. It would block its own commit if a real token pattern (`ABSK` + 20 or more key characters) is found, and add the `Co-Authored-By` line to `[LOG]` commits. I'd also run the same check before every commit I make.
+**Fix (small):** make the hook enforce this itself. It would block its own commit if a real token pattern (`[Bedrock key prefix]` + 20 or more key characters) is found, and add the `Co-Authored-By` line to `[LOG]` commits. I'd also run the same check before every commit I make.
 
 Next: say "fix it" and I'll update the hook and push.
 

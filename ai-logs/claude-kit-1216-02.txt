@@ -425,7 +425,7 @@
   Flags
   1. Token in this chat: while fixing the model, I read settings.json, so this
      chat now contains your Bedrock token in plain text. Before you /export this
-     session, run grep -rn "ABSK" ai-logs/ and delete that line.
+     session, run grep -rn "[Bedrock key prefix]" ai-logs/ and delete that line.
   2. dist/ has no source code and no AI log. If the team plans to submit it,
      that's a disqualification risk under the "AI code without a log" rule.
      Worth asking whoever pushed it. The run uses its screenshot only as a style
@@ -721,7 +721,7 @@
 
   Ran 1 shell command (ctrl+o to expand)
 
-⏺ The ABSK matches are just the docs mentioning the check command. No actual
+⏺ The [Bedrock key prefix] matches are just the docs mentioning the check command. No actual
   tokens. Launching the run:
 
   Searched for 2 patterns, ran 2 shell commands · 1 failed (ctrl+o to expand)
@@ -951,7 +951,7 @@
 
   Ran 1 shell command (ctrl+o to expand)
 
-⏺ The real token isn't in any log. The matches were random ABSK sequences inside
+⏺ The real token isn't in any log. The matches were random [Bedrock key prefix] sequences inside
   the base64 screenshots stored in the log, so nothing leaked. The branch is
   pushed: origin/feat/3d-map at 5e32a8b.
 
@@ -962,8 +962,8 @@
       3 - **Gate pushes on the secret check.** Chain with `&&`, never `;`
         , so a failed check stops the
       4   push. Headless `stream-json` logs embed base64 screenshots, whi
-        ch randomly contain "ABSK", so a
-      5   generic `ABSK[A-Za-z0-9+/=]{20,}` grep gives false positives. C
+        ch randomly contain "[Bedrock key prefix]", so a
+      5   generic `[Bedrock key prefix][A-Za-z0-9+/=]{20,}` grep gives false positives. C
         heck for the team token's
       6   actual prefix instead (first ~16 chars, kept local, never writt
         en to the repo).
@@ -1286,11 +1286,11 @@
       40 +     chat (e.g. ChatGPT) does: save that chat's log or don't us
          +e the code.                                                    
       41 +4. **Token check before every commit.** Remove any Bedrock toke
-         +n (starts with `ABSK`) or                                      
+         +n (starts with `[Bedrock key prefix]`) or
       42 +   API key from logs:                                          
-      43 +   `grep -rn "ABSK" ai-logs/ || echo "OK: no keys found"`.     
+      43 +   `grep -rn "[Bedrock key prefix]" ai-logs/ || echo "OK: no keys found"`.
       44 +   `.jsonl` logs can contain base64 screenshots that randomly i
-         +nclude "ABSK"; check those                                     
+         +nclude "[Bedrock key prefix]"; check those
       45 +   hits against the real token's prefix before deciding they're
          + safe.                                                         
       46 +   Always gate commit and push on the check with `&&`, never `;
@@ -1383,7 +1383,7 @@
   You still need to do:
   1. Export this session's log: run /export ai-logs/claude-kit-1216-02.txt.
      Strip the token before committing: this chat contains your Bedrock token in
-     plain text, from when I read settings.json. Run grep -n "ABSK"
+     plain text, from when I read settings.json. Run grep -n "[Bedrock key prefix]"
      ai-logs/claude-kit-1216-02.txt, delete the token line, then commit the log.
   2. Optional: delete the copy of CLAUDE.md in the parent folder
      ai-game-making-hack/. Claude Code loads it alongside the repo copy, so
@@ -1410,13 +1410,13 @@
 
 ⏺ Those hits come only from my own scan commands, which list the words being
   checked. I'll redact the deny-list words everywhere too. First, checking the 6
-  long ABSK strings:
+  long [Bedrock key prefix] strings:
 
   Searched for 1 pattern (ctrl+o to expand)
 
 ⏺ The real token was lost in redaction, so the 16-character prefix and one
   random screenshot match are what my checks have been catching. I'm now
-  redacting anything starting with ABSK followed by 8 or more characters, along
+  redacting anything starting with [Bedrock key prefix] followed by 8 or more characters, along
   with the deny-list words. · summary
 
   Ran 2 shell commands (ctrl+o to expand)
@@ -1468,8 +1468,8 @@
 
   Doing it yourself is fine:
   1. In Claude Code, run /export ai-logs/claude-kit-1216-02.txt.
-  2. Run grep -n "ABSK" ai-logs/claude-kit-1216-02.txt and delete any line with
-     the actual token. Lines that only mention the word "ABSK" are fine.
+  2. Run grep -n "[Bedrock key prefix]" ai-logs/claude-kit-1216-02.txt and delete any line with
+     the actual token. Lines that only mention the word "[Bedrock key prefix]" are fine.
   3. Commit it.
 
   My redacted version is already on main as ai-logs/claude-kit-1216-02.md, so

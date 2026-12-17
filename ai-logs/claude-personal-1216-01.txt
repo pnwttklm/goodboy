@@ -71,7 +71,7 @@
     log them. The two conflict, so use the Kit token for all code and ask the
     organizers to confirm.
   - Export a log at the end of every session. Run /export
-    ai-logs/claude-kit-1216-01.txt. Then run grep -rn "ABSK" ai-logs/ to make
+    ai-logs/claude-kit-1216-01.txt. Then run grep -rn "[Bedrock key prefix]" ai-logs/ to make
     sure no token leaked, and commit the logs with the code.
   - Tag manual edits. Any hand edit must be a separate commit with [MANUAL] in
     the message.
@@ -581,7 +581,7 @@
 
   Before the next session ends:
   - Run /export ai-logs/claude-kit-1216-01.txt.
-  - Check for leaked tokens with grep -rn "ABSK" ai-logs/.
+  - Check for leaked tokens with grep -rn "[Bedrock key prefix]" ai-logs/.
   - Commit the log with the code.
 
   Next: have you switched Claude Code to the Kit token yet? If so, tell me what
@@ -633,7 +633,7 @@
   Steps
   1. Run /export ai-logs/claude-personal-1216-01.txt in this session. I can't
      run slash commands for you.
-  2. Check for tokens: grep -rn "ABSK" ai-logs/.
+  2. Check for tokens: grep -rn "[Bedrock key prefix]" ai-logs/.
   3. Check for your personal info: the log includes your email, because I quoted
      it in this chat. Look through it, or search for althanida. Delete that
      line if you don't want it public.
