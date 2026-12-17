@@ -385,7 +385,7 @@ function titles(config, k, spoken) {
 }
 
 window.patrolCut = async (config) => {
-  const { vertical, frequency: fps, challenge } = config
+  const { vertical, short, frequency: fps, challenge } = config
   const g = jam.game,
     k = g.watch
   const banks = [voiceBank(calls), voiceBank(voiceover)]
@@ -502,11 +502,11 @@ window.patrolCut = async (config) => {
     if (!k.w.success) throw Error('Call was not accepted')
     const shout = kind === 0 ? 'go' : kind === 1 ? 'chase' : 'hurry'
     const react = [say(1.6, 'safe' + kind)]
-    if (kind !== 2 || !vertical) react.unshift(say(0.36, shout))
-    await take('dash-' + kind, 'run', vertical ? 2.5 : 2.8, react)
+    if (kind !== 2 || !short) react.unshift(say(0.36, shout))
+    await take('dash-' + kind, 'run', short ? 2.5 : 2.8, react)
     if (k.w.phase === 'sent') jam.step(1, 2.86 - k.w.age)
     if (k.w.phase !== 'proof') throw Error('Replay failed')
-    if (!vertical) {
+    if (!short) {
       const tags = [
         [say(0.18, 'show'), say(2.12, 'first')],
         [say(1.02, 'star'), say(4.63, 'help')],
@@ -610,19 +610,19 @@ window.patrolCut = async (config) => {
     cue('play', 0.38, 0)
     cue('fx', 'pulse')
     cue('fx', 'countIn')
-    await take('one-bark', 'intro', vertical ? 13 / 6 : 2.65, [
+    await take('one-bark', 'intro', short ? 13 / 6 : 2.65, [
       say(0.105, 'intro'),
-      [vertical ? 1.97 : 2.1, () => cue('fx', 'bark')],
+      [short ? 1.97 : 2.1, () => cue('fx', 'bark')],
     ])
     k.run('pitch')
     for (let kind = 0; kind < 3; kind++) {
       if (k.w.file.kind !== kind) throw Error('Wrong call ' + kind)
-      await take('case-' + kind, 'card', vertical ? 14 / 6 : 2.67, [say(0.13, alert())])
+      await take('case-' + kind, 'card', short ? 14 / 6 : 2.67, [say(0.13, alert())])
       k.command('next')
       refresh()
       portraitZoom()
       if (kind === 0) {
-        if (vertical) {
+        if (short) {
           await take('terminal', 'camera', 6, [say(0.3, 'door'), say(4.75, 'look')])
           cutTo(4.12)
           await take('last-call', 'camera', 22 / 6, [
@@ -657,7 +657,7 @@ window.patrolCut = async (config) => {
           ])
         }
       } else if (kind === 1) {
-        if (vertical) {
+        if (short) {
           await take('square', 'camera', 8, [say(0.26, 'min'), say(3.52, 'lead'), say(6.36, 'wait')])
           cutTo(4.66)
           await take('last-call', 'camera', 25 / 6, [
@@ -696,7 +696,7 @@ window.patrolCut = async (config) => {
       } else {
         await take('witness', 'camera', 5, [say(0.23, 'fiveOnly'), say(3, 'face')])
         if (k.w.phase !== 'live') throw Error('The lineup must open at five seconds')
-        if (vertical) {
+        if (short) {
           await take('lineup', 'camera', 17 / 6, [say(0.1, 'number')])
           cutTo(3.97)
           await take('last-call', 'camera', 21 / 6, [
@@ -746,14 +746,14 @@ window.patrolCut = async (config) => {
     throw Error('Incomplete game capture')
   cue('play', 0, 0)
   cue('music', 'home')
-  const duration = challenge !== null ? 3 : vertical ? 18 / 6 : 4.46
+  const duration = challenge !== null ? 3 : short ? 18 / 6 : 4.46
   await take(
     'good-boy',
     'end',
     duration,
     challenge !== null
       ? [say(0.55, 'pet')]
-      : vertical
+      : short
         ? [say(0.49, 'ending')]
         : [say(0.27, 'ending'), say(2.81, 'home')]
   )

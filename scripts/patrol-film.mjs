@@ -9,28 +9,39 @@ import { build } from './build.mjs'
 const option = process.argv.find((s) => s.startsWith('--case='))
 const challenge = option ? Number(option.slice(7)) - 1 : null
 if (option && ![0, 1, 2].includes(challenge)) throw Error('Select --case=1, --case=2 or --case=3')
-const vertical = challenge !== null || process.argv.includes('--vertical')
+const wide = process.argv.includes('--wide')
+if (wide && process.argv.includes('--vertical')) throw Error('Choose either --wide or --vertical')
+const vertical = !wide && (challenge !== null || process.argv.includes('--vertical'))
+// Short cuts have the same shot timing and voice track in either orientation.
+const short = wide || vertical
+const compact = process.argv.includes('--compact')
+if (compact && short) throw Error('--compact is for the full length trailer only')
 const proof = process.argv.includes('--proof')
-const folder = 'qa/patrol/' + (challenge !== null ? 'case' + (challenge + 1) : vertical ? 'reel' : 'trailer')
+const cut = challenge !== null ? 'case' + (challenge + 1) : short ? 'reel' : 'trailer'
+const folder = 'qa/patrol/' + cut + (wide ? '-wide' : compact ? '-compact' : '')
 const file = folder + '/stage.html'
-const name =
+const base =
   challenge !== null
     ? 'K9-Challenges/' + ['01-Suvarnabhumi', '02-Siam', '03-Yaowarat'][challenge]
-    : vertical
+    : short
       ? 'Good-Boy-K9-Reel'
       : 'Good-Boy-K9-Trailer'
+const name = base + (wide ? '-16x9' : compact ? '-Compact' : '')
 const out = proof ? folder + '/proof.mp4' : 'release/' + name + '.mp4'
 const width = (vertical ? 1080 : 1920) / (proof ? 2 : 1),
   height = (vertical ? 1920 : 1080) / (proof ? 2 : 1)
 const frequency = proof ? 6 : 30
+// The two presentation copies target about 45–50 MB at full resolution.
+const bitrate = compact ? 3650000 : wide ? 6100000 : vertical ? 14500000 : 13500000
 const cfg = {
   width,
   height,
   frequency,
   vertical,
+  short,
   proof,
   challenge,
-  bitrate: proof ? 2000000 : vertical ? 14500000 : 13500000,
+  bitrate: proof ? 2000000 : bitrate,
 }
 await mkdir(folder, { recursive: true })
 await mkdir('release', { recursive: true })
@@ -84,6 +95,7 @@ try {
   if (result.bytes !== movie.length || movie.length < 500000) throw Error('Incomplete output')
   if (!result.mix.every(Number.isFinite) || result.mix[0] < 0.04) throw Error('Missing soundtrack')
   if (result.script.length < (challenge === null ? 18 : 7)) throw Error('Incomplete voice track')
+  if (cut === 'reel' && result.duration !== 60) throw Error('The reel must last exactly 60 seconds')
   const stamp = (seconds) => {
     const t = Math.round(seconds * 1000)
     return new Date(t).toISOString().slice(11, 23).replace('.', ',')

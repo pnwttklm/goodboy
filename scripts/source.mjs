@@ -69,6 +69,13 @@ for (const file of [
   'K9-Challenges/03-Yaowarat.mp4',
   'Good-Boy-K9-Trailer.srt',
   'Good-Boy-K9-Reel.srt',
+  ...[
+    'Good-Boy-K9-Trailer-Compact',
+    'Good-Boy-K9-Reel-16x9',
+    'K9-Challenges/01-Suvarnabhumi-16x9',
+    'K9-Challenges/02-Siam-16x9',
+    'K9-Challenges/03-Yaowarat-16x9',
+  ].flatMap((name) => [name + '.mp4', name + '.srt']),
   'K9-Challenges/01-Suvarnabhumi.srt',
   'K9-Challenges/02-Siam.srt',
   'K9-Challenges/03-Yaowarat.srt',

@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert'
 // Verify the files created by patrol:film, including proofs and the timed captions.
 // This check stays local and uses a video element and Web Audio in the chosen browser.
 const all = ['trailer', 'reel', 'case1', 'case2', 'case3']
+const allowed = all.concat('trailer-compact', all.slice(1).map((cut) => cut + '-wide'))
 const requested = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 const stamp = (text) => {
   const m = /^(\d\d):(\d\d):(\d\d),(\d{3})$/.exec(text)
@@ -37,9 +38,15 @@ try {
   await p.setContent('<input type=file /><video muted playsinline></video>')
   const proof = process.argv.includes('--proof')
   for (const folder of requested.length ? requested : all) {
-    assert.ok(all.includes(folder), 'Select one or more of ' + all.join(', '))
+    assert.ok(allowed.includes(folder), 'Select one or more of ' + allowed.join(', '))
     const loc = 'qa/patrol/' + folder + '/'
     const info = JSON.parse(await readFile(loc + (proof ? 'proof' : 'master') + '.json', 'utf8'))
+    if (folder.endsWith('-wide') || folder === 'trailer-compact') {
+      assert.deepEqual([info.width, info.height], proof ? [960, 540] : [1920, 1080])
+      assert.equal(info.frequency, proof ? 6 : 30)
+      assert.equal(info.wins, folder.startsWith('case') ? 1 : 3)
+      if (folder === 'reel-wide') assert.equal(info.duration, 60)
+    }
     await checkCaptions(info)
     const out = 'qa/patrol/' + (proof ? 'draft' : 'master') + folder + '-vo' + (apple ? '-wk' : '')
     await mkdir(out, { recursive: true })

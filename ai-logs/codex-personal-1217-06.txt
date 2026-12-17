@@ -1,0 +1,52 @@
+Good Boy · Team Infinite Corridor · Project conversation
+17 Dec 2026 · Bangkok · Widescreen K9 Patrol videos
+
+User-visible request and progress reports through local verification.
+
+====================================================
+
+Team
+
+make the video 16:9 then push and commit to github
+
+====================================================
+
+Codex
+
+I’ll check the video dimensions and Git changes first, then prepare the 16:9 export, verify playback, and push the commit to GitHub.
+
+====================================================
+
+Codex
+
+The 1:47 trailer is already 16:9. The 60-second reel is portrait, so I’ll render it again from the game at 1920 × 1080. That keeps the crowd, countdown, and captions in frame. I’ll preserve the portrait original and keep the separate teaser edits out of this commit.
+
+====================================================
+
+Codex
+
+The widescreen reel has reached its closing shot. I’ll check the exported MP4 against the original timing and narration. I’m also rendering the three individual challenges in 16:9 so you can use them on the same projector.
+
+====================================================
+
+Codex
+
+The reel is exactly 60 seconds. All 19 shots and 26 dialogue cues match the portrait edit, and all four widescreen exports passed playback and audio checks in Chrome and WebKit. I’ll include a smaller copy of the full trailer on GitHub too, since the original master is 172 MB.
+
+====================================================
+
+Codex
+
+The three challenge clips are packaged with their captions. A teammate pushed a log update while the videos rendered. I’ll bring that commit into the local branch before pushing, and leave the separate teaser work untouched.
+
+====================================================
+
+Codex
+
+All 62 game tests passed. I also checked the widescreen frames where the timer turns red and the thief lineup appears. The labels and clues stay visible. The full trailer is finishing its audio and video export now.
+
+====================================================
+
+Codex
+
+The compact trailer passed both browser checks at 1920 × 1080. It’s 49.5 MB and keeps all 46 spoken cues. I’ll commit the reel, trailer, captions, and export changes now. The three individual challenges are in a separate local ZIP.
