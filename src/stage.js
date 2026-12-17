@@ -1,6 +1,7 @@
 // A common lens and articulated pair for the terminal, market, pier and hospital.
 import * as T from 'three'
 import { surface, fit } from './surface.js'
+import { photograph } from './photography.js'
 import { biped } from './rig.js'
 import { dog, guardianDog, human } from './people.js'
 import { box, node, shadow } from './world.js'
@@ -216,6 +217,7 @@ export function stage({
   const hemi = new T.HemisphereLight(sky, ground, ambient),
     sun = new T.DirectionalLight(key, strength)
   sun.position.set(...sunPos)
+  scene.userData.optics = { sun: sun.position, punch: 0.51 }
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 0.1, far: 64 })
@@ -259,7 +261,7 @@ export function stage({
       grip.getWorldPosition(B)
       lead(A, B, clamp(1.58 - A.distanceTo(B) * 0.69, 0.035, sag), cord)
     } else lead(null)
-    renderer.render(scene, cam)
+    photograph(renderer,scene,cam,scene.userData.optics)
   }
   function project(p, y = 1.3) {
     v.set(p.x, y, p.z).project(cam)

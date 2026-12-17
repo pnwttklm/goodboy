@@ -67,6 +67,7 @@ export function searchScene(g, data = {}) {
         : { fog: 0xf7bd92, sky: 0xffe4d2, sunPos: [-8, 9, -13], strength: 2.9 }
   )
   const { scene, mochi, krit, frame, shot, render, project } = view
+  scene.userData.optics.district = cam ? 1 : street ? 3 : 0
   const back = cam ? airport(scene) : memory ? (street ? nightStreet(scene, true) : market(scene)) : pier(scene)
   const crowd = crowdArt(scene),
     group = backgroundCrowd(cam ? 35 : 13)

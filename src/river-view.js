@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { surface, fit } from './surface.js'
+import { photograph } from './photography.js'
 import { canal } from './canal.js'
 import { riverside } from './riverside.js'
 import { longtail } from './longtail.js'
@@ -132,6 +133,7 @@ export function createRiver() {
   let sky = new T.HemisphereLight(0xffdfc7, 0x9ab8c1, 1.84),
     sun = new T.DirectionalLight(0xffbe81, 3.13)
   sun.position.set(-14, 15, -35)
+  scene.userData.optics = { sun: sun.position, punch: 0.46 }
   scene.add(sky, sun)
   const rim = new T.DirectionalLight(0xffedce, 1.07)
   rim.position.set(5, 8, 13)
@@ -399,7 +401,7 @@ export function createRiver() {
     }
     cam.lookAt(focus)
     river.update(s, cam, time)
-    renderer.render(scene, cam)
+    photograph(renderer, scene, cam, scene.userData.optics)
   }
   function project(q, y = 1.2) {
     v.set(q.x, y, q.z).project(cam)

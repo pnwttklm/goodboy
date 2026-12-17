@@ -603,3 +603,15 @@ The garden is on GitHub at [5d45413](https://github.com/pnwttklm/goodboy/commit/
 Codex
 
 The first backup runs **4:18**, including the title screen and ending hold. I decoded it at 1600 × 900 and checked both audio channels for clipping. I’ll refresh it after the last visual changes so it matches the playable build.
+
+----------------------------------------------------
+
+Codex
+
+Cloud 11 is on GitHub at [172ff01](https://github.com/pnwttklm/goodboy/commit/172ff018e2862c721c049c32c8d9e6bb8d32dcd6). The river rescue also passed the campaign and chapter tests with moving reflections and a clearer hospital landing. I’m finishing the opening scenes now, then I’ll lock the build for recording.
+
+----------------------------------------------------
+
+Codex
+
+I’ve playtested the airport and motorway with the new morning light and vehicle reflections. I’m locking the art now and checking the offline build, recordings and ZIPs before 11am Bangkok time.

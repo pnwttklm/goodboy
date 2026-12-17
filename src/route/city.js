@@ -21,7 +21,6 @@ import { master } from './master.js'
 import { streetLight, shower, greenery } from './street.js'
 import { paragon } from './paragon.js'
 import { wet, pool, viaduct } from './air.js'
-import { plant } from './props.js'
 import { championPoster } from './poster.js'
 import { vehicle } from '../vehicles.js'
 
@@ -61,6 +60,9 @@ export function motorway(view, s) {
   const { scene } = view,
     stat = node(scene)
   // Trapezoid between the two decks. All road markings use deck local space.
+  const glaze = streetLight(view, [-1.68, 10.86, 21.1])
+  const deck = wet(scene, 19.82, 66, 42, 0.24, 7.8)
+  const crossing = wet(scene, 48, 34, -34.1, 0.285, -0.002)
   master(scene, 'motorway', pavement(scene, 20.8, 104, 0, '#57595c', 0.68, '#41444b', 'road'))
   const parts = [
     [9, 78, 7.8, 7.8],
@@ -109,7 +111,10 @@ export function motorway(view, s) {
   city.position.z = 38
   for (let i = 0; i < 23; i++) box(stat, 0xe9d9c0, -9.3 + i * 0.84, 0.016, -23.61, 0.44, 0.017, 5.7)
   for (const z of [-19.7, -27.45]) box(stat, 0xe2d2c4, 0, 0.016, z, 51, 0.016, 0.18)
-  for (let j = 0; j < 19; j++) plant(stat, j * 4 - 35, 0, -43, 1.43, j * 21, j % 4 === 0)
+  const trees = Array.from({ length: 19 }, (_, i) => [i * 4 - 35, -43, 1.02 + 0.28 * sin(i * 18)])
+  for (const side of [-1, 1])
+    for (let i = 0; i < 8; i++) trees.push([14.36 * side, -14.8 + i * 6.7, 1.36 + 0.16 * sin(i * 21)])
+  greenery(scene, { blocks: [] }, trees)
   for (const i of [-1, 1])
     for (let j = 0; j < 9; j++) {
       const x = (20 + 5 * (j % 2)) * i,
@@ -117,13 +122,37 @@ export function motorway(view, s) {
       box(stat, 0x9f9085, x, 1.99, z, 9, 7.62, 6.56)
       for (let level = 0; level < 3; level++) box(stat, 0x435865, x, 1 + level * 2, z, 9.08, 1.24, 6.64)
       box(stat, 0x8f8376, x, 6, z, 9.5, 0.52, 7.2)
-      plant(stat, 14 * i, -1, z, 1.26, j * 19)
+      for (let n = -3; n <= 3; n++) {
+        box(stat, 0xa4a6a7, x + n * 1.16, 2.33, z + 3.37, 0.093, 6.74, 0.11)
+        if ((n + j) % 4 === 0) box(stat, flat(0xffcd87), x + n * 1.16 + 0.44, 5.12, z + 3.34, 0.73, 0.87, 0.076)
+      }
     }
   panel(stat, 5, 3.12, -36, 7.78, 1.62, 'คลาวด์ อีเลฟเว่น  →', 'CLOUD 11     /     350 m')
   for (const i of [2, 8]) post(stat, 0x675d55, i, 1.5, -36, 0.099, 3)
   const van = vehicle(scene, 'pickup', 0xd2d3c9)
   van.position.set(0.55, 7.8, 43.46)
   van.rotation.y = PI
+  // Reflections of the lightbar run across the deck as the K9 pickup arrives.
+  const strobes = []
+  box(van, 0x202828, 0, 1.822, 0.23, 1.23, 0.078, 0.257)
+  for (const side of [-1, 1]) {
+    const red = side > 0,
+      c = red ? 0xf33423 : 0x438cff
+    box(van, flat(c), side * 0.371, 1.891, 0.23, 0.491, 0.084, 0.225)
+    const flare = glow(van, c, side * 0.44, 1.899, 0.224, 1.87, 0.73, 0.6)
+    const trail = pool(van, c, side * 1.14, 0.035, 1.33, 1.45, 5.13, 0.13)
+    strobes.push({ flare, trail, red })
+    box(van, 0x183349, side * 1.032, 0.811, 0.06, 0.037, 0.324, 3.81)
+    sign(van, 'K9   /   POLICE', '#183349', '#fff2c8', side * 1.056, 0.811, 0.18, 1.18, 0.282, (side * PI) / 2)
+  }
+  for (let j = 0; j < 28; j++) {
+    const z = 11 + j * 1.92
+    for (const side of [-1, 1]) {
+      box(stat, 0x373b38, side * 9.824, 8.082, z, 0.026, 0.35, 0.74)
+      const warn = box(stat, 0xe69535, side * 9.804, 8.082, z, 0.025, 0.363, 0.35)
+      warn.rotation.x = -0.54
+    }
+  }
   sign(van, 'AIRPORT   •   K9', '#1d354d', '#fff6dc', 0, 0.87, -2.58, 1.54, 0.32, PI)
   for (let i = 0; i < 9; i++) {
     const v = vehicle(scene, ['sedan', 'taxi', 'pickup'][i % 3], i % 2 ? 0x455468 : 0xa6b3b4)
@@ -142,6 +171,16 @@ export function motorway(view, s) {
   return {
     van,
     animate(t) {
+      glaze()
+      const z = s.player.z
+      deck(t, z > 1.3)
+      crossing(t, z <= 1.3)
+      const steady = document.body.classList.contains('lowmotion')
+      for (const { flare, trail, red } of strobes) {
+        const glow = steady ? 0.41 : 0.46 + 0.36 * sin(8.4 * t + (red ? PI : 0))
+        flare.material.opacity = glow
+        trail.material.opacity = 0.26 * glow
+      }
       moving.position.set(s.car.x, 0, s.car.z)
       moving.rotation.y = PI * 0.5 * s.car.sign
       const impact = Math.max(0, s.car.impact - 1.31)

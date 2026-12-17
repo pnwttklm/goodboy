@@ -158,7 +158,7 @@ try {
     note('Answer in darkness')
     await wait(1680)
     await press('e')
-    await cue('#subtitles', 'Mobile clinic')
+    await cue('#subtitles', 'Evacuation point')
     await wait(2280)
     await press('Enter')
     await cue('#objective', 'ramp')

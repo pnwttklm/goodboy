@@ -20,6 +20,7 @@ import {
   pavement,
   random,
 } from './stage.js'
+import { wet } from './route/air.js'
 import { master } from './route/master.js'
 import { skylineWalk } from './bangkok.js'
 import { vehicle } from './vehicles.js'
@@ -80,6 +81,8 @@ export function airport(scene) {
   const floor = pavement(scene, 64, 68, 0, '#929d9f', 1.2, '#697572')
   floor.material.roughness = 0.38
   const base = master(scene, 'airport', floor)
+  const polished = wet(scene, 33, 32, 0, 0.267, -0.005)
+  polished()
   const set = node(base),
     roof = base.userData.roof
   set.userData.roof = roof
@@ -99,6 +102,45 @@ export function airport(scene) {
   for (let x of [-3, 3]) post(set, steel, x, 6.19, -7.9, 0.044, 3.49)
   sign(set, '↑    C 10 – 16    |    SECURITY CHECK', '#102535', '#ffcf56', 0, 4.69, -7.9, 8.93, 1.06)
   sign(set, 'ผู้โดยสารขาออก    DEPARTURES', '#102535', '#ffffff', 0, 3.94, -7.9, 8.93, 0.48)
+  // Gate markers and clock strips stay to the sides of the search grid.
+  for (const i of [-1, 1]) {
+    const g = node(set, 12.68 * i, 0, -4.09)
+    g.rotation.y = -i * PI * 0.5
+    for (const j of [-1, 1]) {
+      const tab = node(g, j * 6.4, 0, 0)
+      box(tab, 0x1e3544, 0, 1.57, 0, 1.14, 3.14, 0.291)
+      box(tab, sun, 0, 2.88, 0.154, 0.973, 0.139, 0.035)
+      sign(tab, 'C' + (j < 0 ? '12' : '14'), '#132434', '#ffd873', 0, 2.32, 0.158, 1.04, 0.82)
+      sign(tab, 'BKK  /  06:14', '#19354c', '#d5f4ff', 0, 1.69, 0.158, 1.04, 0.259)
+      for (let k = 0; k < 12; k++) box(tab, 0x8f989b, 0, 0.172 + k * 0.089, 0.14, 1.02, 0.021, 0.058)
+    }
+  }
+  // Sun from the apron falls through successive panes. Fade out of the
+  // overhead CCTV angle so the silver case and moving clues stay legible.
+  const shaft = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    blending: T.AdditiveBlending,
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 v;void main(){
+      float edge=smoothstep(0.,.18,min(v.x,1.-v.x));
+      float stripe=.34+.43*smoothstep(.08,.17,abs(v.x-.4))+.21*sin(41.*v.x);
+      float alpha=.105*stripe*edge*smoothstep(0.,.42,v.y)*(1.-smoothstep(5.2,11.,cameraPosition.y));
+      gl_FragColor=vec4(1.,.71,.37,alpha);
+      #include <colorspace_fragment>
+    }`,
+  })
+  for (let j = 0; j < 9; j++) {
+    const ray = add(
+      scene,
+      new T.Mesh(new T.PlaneGeometry(2.74, 14), shaft),
+      -12.11 + 3.51 * j,
+      4.3,
+      -6.15 + (j % 3) * 3.11
+    )
+    ray.rotation.set(-0.74, 0.43, 0.57)
+  }
   for (let j = 0; j < 4; j++) box(set, brass, 0, 0.008, 4.2 + j * 0.055, 19, 0.01, 0.029)
   bake(set)
   glow(scene, 0xffd296, 2, 3.3, -8.99, 14, 10, 0.58)
@@ -118,6 +160,31 @@ export function suitcase(scene) {
     box(body, brass, 0.367 * j, 0.23, 0.327, 0.098, 0.109, 0.033)
     box(body, ink, 0.13 * j, 0.18, 0.369, 0.027, 0.03, 0.093)
   }
+  // Black gasket, cold-chain foam, slotted catches and the C12 luggage tag.
+  for (let i of [-1, 1]) {
+    box(body, 0x4f5862, 0, 0.084, 0.317 * i, 0.991, 0.012, 0.009)
+    box(body, 0x5f7078, 0, 0.221, 0.319 * i, 0.982, 0.007, 0.008)
+    box(body, 0x444d50, i * 0.499, 0.15, 0, 0.021, 0.233, 0.587)
+    box(body, 0x1c232a, i * 0.452, 0.307, 0, 0.031, 0.061, 0.574)
+    for (let k of [-1, 1]) {
+      box(body, 0x465161, i * 0.473, 0.131, k * 0.301, 0.073, 0.262, 0.047)
+      ball(body, cream, i * 0.474, 0.203, k * 0.326, 0.011, 0.011, 0.004)
+      ball(body, cream, i * 0.474, 0.064, k * 0.326, 0.011, 0.011, 0.004)
+      box(body, 0x49505b, i * 0.222, 0.306, k * 0.148, 0.287, 0.075, 0.087)
+      box(body, 0x253039, i * 0.222, 0.349, k * 0.148, 0.256, 0.019, 0.052)
+      box(lid, steel, i * 0.474, 0.082, k * 0.298, 0.068, 0.17, 0.047)
+    }
+    box(body, 0x574032, i * 0.367, 0.233, 0.348, 0.059, 0.079, 0.012)
+    box(body, 0xfad189, i * 0.367, 0.244, 0.356, 0.045, 0.029, 0.009)
+    post(body, 0x151c23, i * 0.449, 0.031, 0.241, 0.036, 0.045)
+    post(body, 0x151c23, i * 0.449, 0.031, -0.241, 0.036, 0.045)
+  }
+  const tag = node(body, 0.171, 0.16, 0.387)
+  tag.rotation.z = -0.16
+  box(tag, 0xf6ecd8, 0, -0.038, 0, 0.107, 0.141, 0.011)
+  sign(tag, 'BKK', '#e7ddc9', '#1a2732', 0, -0.002, 0.006, 0.098, 0.047)
+  for (let i = 0; i < 16; i++)
+    box(tag, ink, -0.041 + i * 0.0053, -0.067, 0.006, 0.0023 + 0.0018 * (i % 2), 0.039, 0.003)
   box(body, ink, 0, 0.18, 0.41, 0.28, 0.04, 0.034)
   for (let k = -3; k <= 3; k++) box(lid, cream, k * 0.103, 0.162, 0, 0.04, 0.018, 0.529)
   let vials = []
@@ -128,6 +195,9 @@ export function suitcase(scene) {
     post(vial, flat(i < 0 ? 0xff9a3a : 0x58fff3), 0, 0, 0, 0.053, 0.31)
     post(vial, cream, 0, 0.09, 0, 0.055, 0.072)
     post(vial, steel, 0, 0.17, 0, 0.058, 0.054)
+    for (const y of [-0.133, -0.116, 0.049, 0.143, 0.191]) post(vial, 0x344651, 0, y, 0, 0.057, 0.008)
+    post(vial, 0xe6d5b2, 0, -0.044, 0, 0.054, 0.061)
+    for (let k = 0; k < 3; k++) post(vial, 0x222c31, 0, -0.061 + k * 0.009, 0, 0.055, 0.004)
   }
   return { root, hinge, vials }
 }
