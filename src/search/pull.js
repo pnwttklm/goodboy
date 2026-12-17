@@ -52,7 +52,8 @@ export function evacuation(g, view, crowd, group, back, bag, fog) {
         })
     }
     crowd.finish()
-    mochi.place(t, x, z, PI + (hx - x) * 0.17, cool > 1.19 ? 'bark' : run.pulling ? 'pull' : 'listen', running)
+    const pose = cool > 1.19 ? 'bark' : run.pulling ? 'pull' : 'listen'
+    mochi.place(t, x, z, run.heading, pose, run.speed)
     krit.place(t, hx, hz, Math.atan2(x - hx, z - hz), 'weak', running)
     rim.visible = true
     rim.position.set(x, 0.047, z)
@@ -109,7 +110,7 @@ export function evacuation(g, view, crowd, group, back, bag, fog) {
   }
   function update(dt, move) {
     for (let n = dt; n > 1e-6; n -= 1 / 60) run.tick(Math.min(1 / 60, n), move.x, move.z, g.options.relaxed)
-    g.ambience(dt, run.running, 0.69)
+    g.ambience(dt, run.speed, 0.69)
     draw()
     if (!run.air) {
       g.fail(
@@ -130,9 +131,12 @@ export function evacuation(g, view, crowd, group, back, bag, fog) {
         [1.34, '', 'static'],
       ],
       (t) => {
-        const z = 11.85 + 0.79 * t
-        mochi.place(14 + t, run.x, z, PI, 'pull', 0.84)
-        krit.place(14 + t, run.hx, z - 1.4, 0, 'weak', 0.84)
+        // Carry the last stride and turn into the tracking shot.
+        const ease = Math.exp(-6 * t)
+        const z = run.z + 0.79 * t + ((run.running - 0.79) * (1 - ease)) / 6
+        const speed = 0.79 + (run.running - 0.79) * ease
+        mochi.place(run.t + t, run.x, z, run.heading * ease, 'pull', speed)
+        krit.place(run.t + t, run.hx, z - 1.36, Math.atan2(run.x - run.hx, 1.36), 'weak', speed)
         $('stage').classList.toggle('lostSignal', t > 1.33)
         frame([run.x - 2.41, 1.02, z + 2.15], [run.x, 0.78, z - 0.35], 43)
         back.userData.roof.visible = true

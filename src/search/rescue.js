@@ -1,4 +1,4 @@
-import { clamp } from '../math.js'
+import { clamp, damp } from '../math.js'
 // Pulling on the leash keeps it taut, so the player can concentrate on steering.
 // A bark clears the next crossing but the noise carries down the corridor.
 export class Evacuation {
@@ -19,6 +19,8 @@ export class Evacuation {
     this.hz = 0.31
     this.count = 0
     this.running = 0
+    this.heading = 0
+    this.speed = 0
     this.wait = false
   }
   get next() {
@@ -54,6 +56,7 @@ export class Evacuation {
     if (z > 0.1 || Math.abs(x) > 0.1) this.pulling = true
     if (this.done || !this.pulling || this.air <= 0) return
     if (!relaxed) this.air = Math.max(0, this.air - dt)
+    const previousX = this.x
     this.x = clamp(this.x + clamp(x, -1, 1) * dt * 4.45, -4.36, 4.36)
     let lane = this.next
     if (lane && this.distance < 1.16) {
@@ -65,6 +68,12 @@ export class Evacuation {
     }
     this.running = this.wait ? 0 : 1.68
     this.z += dt * this.running
+    // The exit is along +Z. Turn into each gap, even when the crowd stops
+    // forward motion. Measure displacement so the legs stop at the rail.
+    const lateral = dt > 0 ? (this.x - previousX) / dt : 0
+    this.speed = Math.hypot(lateral, this.running)
+    const target = Math.atan2(lateral, this.running)
+    this.heading = damp(this.heading, target, 16, dt)
     this.hz = this.z - 1.36
     this.hx += (this.x + 0.21 - this.hx) * (1 - Math.exp(-dt * 3.2))
   }

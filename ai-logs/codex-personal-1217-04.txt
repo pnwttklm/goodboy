@@ -1,0 +1,29 @@
+Good Boy · Team Infinite Corridor · Project conversation
+17 Dec 2026 · Bangkok · Airport evacuation and voiced teaser
+
+User-visible request and progress updates through verification.
+
+Team
+
+And the vdo trailer teaser must be around 30s and must have voice speeach and sound. And in reaching the corridor in suvannabhumi airport the dog is walking backward please change
+
+
+====================================================
+
+Codex
+
+I’ll check Mochi’s movement in the airport corridor, then cut a roughly 30-second teaser with narration, music and game sound. I’ll play back both changes before pushing them to GitHub.
+
+====================================================
+
+Codex
+
+I found the backward walk in two places. The airport gameplay and the following close-up both turned Mochi toward Krit while moving him toward the exit. I’ll fix both and check that he also faces into left and right turns.
+
+====================================================
+
+Codex
+
+Mochi now leads Krit nose-first through the corridor and into the close-up. All 62 unit tests passed, and I checked both shots in Chrome. I’ll use the corrected scene in the teaser, with spoken English and a Thai-captioned version for the pitch.
+
+![Mochi leading Krit out of Suvarnabhumi]([local path])

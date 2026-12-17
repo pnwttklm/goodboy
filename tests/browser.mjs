@@ -242,10 +242,29 @@ async function start() {
   await film()
   await step()
   await key('r')
+  // Test the rendered rig, including the separate tracking shot. Mochi's
+  // muzzle must lead his harness toward the exit, with Krit behind him.
+  const facesExit = () => run(() => {
+    const { mochi, krit } = jam.game.level.view
+    const at = mochi.root.position.clone()
+    const nose = mochi.mouth.getWorldPosition(at).z
+    const harness = mochi.harness.getWorldPosition(at).z
+    return nose > harness && harness > krit.root.position.z
+  })
+  let reached = false
   for (let i = 0; i < 19 && (await state()).mode === 'play'; i++) {
     if (await run(() => jam.game.level.rescue.state.wait)) await key('e')
     await step(0.48)
+    if (!reached && await run(() => jam.game.mode === 'play' && !jam.game.level.rescue.state.next)) {
+      assert(await facesExit(), 'Mochi leads toward the corridor during gameplay')
+      await snap('corridor')
+      reached = true
+    }
   }
+  assert(reached)
+  await step(0.08, 6)
+  assert(await facesExit(), 'Mochi keeps leading in the corridor close-up')
+  await snap('corridor-film')
   await film()
   await scene('motorway', 'dark')
   await stamp('Motorway')

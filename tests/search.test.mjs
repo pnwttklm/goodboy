@@ -114,6 +114,23 @@ test('The stampede can be steered through quietly or cleared by barking', () => 
       assert.equal(run.count, loud ? 2 : 0)
     }
 })
+test('Mochi faces his path and stops stepping at the rails', () => {
+  for (const side of [-1, 1]) {
+    const run = new Evacuation(7, () => {})
+    const steer = (x, count) => {
+      for (let i = 0; i < count; i++) run.tick(1 / 60, x, 0, false)
+    }
+    steer(side, 15)
+    assert(run.heading * side > 1 && run.speed > run.running)
+    steer(0, 30)
+    assert(Math.abs(run.heading) < 0.01 && run.speed === run.running)
+    steer(-1, 150)
+    assert(run.wait && run.speed === 0)
+    steer(1, 12)
+    assert(run.wait && run.heading > 1 && run.speed > 4)
+  }
+})
+
 test('Air drains only after you start and relaxed play removes the timer', () => {
   const run = new Evacuation(72, () => {})
   run.tick(25, 0, 0, false)
