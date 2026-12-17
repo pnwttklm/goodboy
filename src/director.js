@@ -7,12 +7,13 @@ import { canAnswer, grabRange } from './flood.js'
 // are no recorded transforms. It waits for the game to acknowledge an action
 // before moving on, even with a cold asset cache or uneven frame times.
 const still = { x: 0, z: 0, turn: 0, guide: false }
-const flareCues = [point(0.2,24),point(1.1,-4)]
-export const chapterOf = (id) => id === 'memory' ? 'yaowarat' : id === 'arrival' ? 'ward' : id
+const flareCues = [point(0.2, 24), point(1.1, -4)]
+export const chapterOf = (id) => (id === 'memory' ? 'yaowarat' : id === 'arrival' ? 'ward' : id)
 
 function stick(yaw, x, z, look) {
-  const c = Math.cos(yaw), s = Math.sin(yaw)
-  return { ...still, x:x*c+z*s, z:z*c-x*s, look }
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw)
+  return { ...still, x: x * c + z * s, z: z * c - x * s, look }
 }
 
 export class Presenter {
@@ -31,25 +32,25 @@ export class Presenter {
     this.arrived = 0
     this.evade = null
   }
-  answer(g,dt) {
+  answer(g, dt) {
     this.darkTime += dt
-    if(this.darkTime>1.85) {
-      this.darkTime=0
+    if (this.darkTime > 1.85) {
+      this.darkTime = 0
       g.answer()
     }
   }
-  once(key, after=0) {
-    if(this.age < after || this.marks.has(key)) return false
+  once(key, after = 0) {
+    if (this.age < after || this.marks.has(key)) return false
     this.marks.add(key)
     return true
   }
-  note(label, duration=1.45) {
+  note(label, duration = 1.45) {
     this.cue = label
     this.until = this.time + duration
   }
-  press(key, label, m=still) {
-    if(label) this.note(label)
-    this.level.action(key,m)
+  press(key, label, m = still) {
+    if (label) this.note(label)
+    this.level.action(key, m)
     return m
   }
   // Compensate for coasting at corners. Ask the local navigator for a
@@ -57,130 +58,149 @@ export class Presenter {
   walk(target, pace = 1, face = null) {
     const { s, cam } = this.level
     const p = s.player
-    if(!this.route || this.to !== target || this.refresh < this.time) {
+    if (!this.route || this.to !== target || this.refresh < this.time) {
       this.route = s.path(p, target, 0.42).slice(1)
       this.to = target
       this.refresh = this.time + 0.12
     }
-    const next = this.route.find(q=>gap(p,q)>0.32) || target
-    const v=unit({x:p.x+p.vx*0.049,z:p.z+p.vz*0.049},next)
-    const speed = Math.min(pace, gap(p,next)*1.65)
-    const look=face || next
-    return stick(cam.yaw,v.x*speed,v.z*speed,gap(p,look)>0.75?angleTo(p,look):undefined)
+    const next = this.route.find((q) => gap(p, q) > 0.32) || target
+    const v = unit({ x: p.x + p.vx * 0.049, z: p.z + p.vz * 0.049 }, next)
+    const speed = Math.min(pace, gap(p, next) * 1.65)
+    const look = face || next
+    return stick(cam.yaw, v.x * speed, v.z * speed, gap(p, look) > 0.75 ? angleTo(p, look) : undefined)
   }
-  step(g,dt) {
+  step(g, dt) {
     this.time += dt
     if (this.time >= this.until) this.cue = ''
-    const l=this.level, s=l.s
+    const l = this.level,
+      s = l.s
     const run = l.rescue?.state
     const phase = run ? 'pull' : s?.phase
-    if(phase!==this.phase) {
-      this.phase=phase
-      this.age=0
+    if (phase !== this.phase) {
+      this.phase = phase
+      this.age = 0
       this.marks.clear()
-      this.arrived=0
-      this.route=null
+      this.arrived = 0
+      this.route = null
     }
-    this.age+=dt
-    const a=this.age
-    if (!s || dt===0) return still
-    const p=s.player, plan=s.plan, near = s.near?.[0]
-    switch(g.id) {
+    this.age += dt
+    const a = this.age
+    if (!s || dt === 0) return still
+    const p = s.player,
+      plan = s.plan,
+      near = s.near?.[0]
+    switch (g.id) {
       case 'airport':
       case 'memory': {
-        if(run) {
-          if(!run.pulling && a>0.57) return this.press('paw','Pull Krit free')
-          if(run.wait && !run.cool) return this.press('bark','Clear the way')
-          if(run.pulling && run.next && !run.lanes[0].cleared) {
-            return { ...still, x:Math.max(-1,Math.min(1,(run.next.side*2.18-run.x)*2)) }
+        if (run) {
+          if (!run.pulling && a > 0.57) return this.press('paw', 'Pull Krit free')
+          if (run.wait && !run.cool) return this.press('bark', 'Clear the way')
+          if (run.pulling && run.next && !run.lanes[0].cleared) {
+            return { ...still, x: Math.max(-1, Math.min(1, (run.next.side * 2.18 - run.x) * 2)) }
           }
-          return {...still,x:Math.min(1,Math.max(-1,-run.x*1.85))}
+          return { ...still, x: Math.min(1, Math.max(-1, -run.x * 1.85)) }
         }
-        if(phase!=='search') return still
+        if (phase !== 'search') return still
         const memory = s.memory
-        if(this.once('scent',0.63)) this.press('sense',memory?'Trace the handoff':'Scent · silver cases')
-        if(!memory&&this.once('ears',1.98)) this.press('listen','Listen · two clicks')
-        if(this.once('identify',memory?1.58:3.45)) {
-          const target = memory ? s.answer : s.crowd.findIndex(q=>q.silver&&q.double)
-          if(target>=0) s.lock(target)
-          this.note(memory?'Last holder':'Both clues match')
+        if (this.once('scent', 0.63)) this.press('sense', memory ? 'Trace the handoff' : 'Scent · silver cases')
+        if (!memory && this.once('ears', 1.98)) this.press('listen', 'Listen · two clicks')
+        if (this.once('identify', memory ? 1.58 : 3.45)) {
+          const target = memory ? s.answer : s.crowd.findIndex((q) => q.silver && q.double)
+          if (target >= 0) s.lock(target)
+          this.note(memory ? 'Last holder' : 'Both clues match')
         }
-        if(a>(memory?2.62:4.61) && s.chosen) this.press('bark',memory?'Find the key':'Alert Krit')
+        if (a > (memory ? 2.62 : 4.61) && s.chosen) this.press('bark', memory ? 'Find the key' : 'Alert Krit')
         return still
       }
       case 'motorway':
-        if(!s.rescued) {
-          if(s.gripping) return still
-          if(near==='puppy') return this.press('paw','Free Mali')
+        if (!s.rescued) {
+          if (s.gripping) return still
+          if (near === 'puppy') return this.press('paw', 'Free Mali')
           return this.walk(plan.taxi)
         }
-        if(s.buddyStep<0.89) return still
-        if(p.z<0 && p.z>-6 && !s.cools.dash && this.once('sprint')) return this.press('dash','Break away',this.walk(plan.end))
+        if (s.buddyStep < 0.89) return still
+        if (p.z < 0 && p.z > -6 && !s.cools.dash && this.once('sprint'))
+          return this.press('dash', 'Break away', this.walk(plan.end))
         return this.walk(plan.end)
       case 'cloud': {
-        const shop = phase==='out'&&!s.story.shop
-        const want = shop?'shop':{start:'unlink',out:'lift',up:'radio',down:'lift',back:'link'}[phase]
-        if(near===want) {
-          if(!this.arrived) this.arrived=this.time
-          if(!s.cools.paw && this.time-this.arrived>0.21) {
-            this.arrived=0
-            return this.press('paw', ({shop:'Pack two red flares',link:'Clip the lead',unlink:'Wait here, Krit',radio:'Fetch the guidebook',lift:phase==='out'?'Up to 7F':'Back to 5F'})[want])
+        const shop = phase === 'out' && !s.story.shop
+        const want = shop
+          ? 'shop'
+          : { start: 'unlink', out: 'lift', up: 'radio', down: 'lift', back: 'link' }[phase]
+        if (near === want) {
+          if (!this.arrived) this.arrived = this.time
+          if (!s.cools.paw && this.time - this.arrived > 0.21) {
+            this.arrived = 0
+            return this.press(
+              'paw',
+              {
+                shop: 'Pack two red flares',
+                link: 'Clip the lead',
+                unlink: 'Wait here, Krit',
+                radio: 'Fetch the guidebook',
+                lift: phase === 'out' ? 'Up to 7F' : 'Back to 5F',
+              }[want]
+            )
           }
           return still
         }
-        this.arrived=0
-        if(!shop && phase!=='start' && this.once('trail',0.28)) this.press('sense',phase==='back'?'Follow his whistle':'Follow the scent')
-        return this.walk(shop?plan.shop:s.goal[1])
+        this.arrived = 0
+        if (!shop && phase !== 'start' && this.once('trail', 0.28))
+          this.press('sense', phase === 'back' ? 'Follow his whistle' : 'Follow the scent')
+        return this.walk(shop ? plan.shop : s.goal[1])
       }
       case 'siam': {
-        if(s.hp<3 && s.story.treats) this.press('snack','Catch your breath')
-        if(this.once('quiet')) this.press('quiet','Quiet steps')
-        const target=flareCues[this.flares]
-        if(target && s.story.beacons) {
-          if(gap(p,target)<0.62 || p.z<target.z) {
-            if(!s.cools.beacon) {
-              this.press('beacon','Red flare · draw them away')
+        if (s.hp < 3 && s.story.treats) this.press('snack', 'Catch your breath')
+        if (this.once('quiet')) this.press('quiet', 'Quiet steps')
+        const target = flareCues[this.flares]
+        if (target && s.story.beacons) {
+          if (gap(p, target) < 0.62 || p.z < target.z) {
+            if (!s.cools.beacon) {
+              this.press('beacon', 'Red flare · draw them away')
               this.flares++
-              this.sprintAt=this.time+1.03
+              this.sprintAt = this.time + 1.03
             }
             return still
           }
-          if(this.time<this.sprintAt) return still
-          if(this.flares && s.quiet) this.press('quiet')
+          if (this.time < this.sprintAt) return still
+          if (this.flares && s.quiet) this.press('quiet')
           return this.walk(target)
         }
-        if(this.time<this.sprintAt) return still
-        if(s.quiet) this.press('quiet')
-        if(p.z< -19 && this.once('escape')) return this.press('dash','Run for the exit',this.walk(plan.end))
+        if (this.time < this.sprintAt) return still
+        if (s.quiet) this.press('quiet')
+        if (p.z < -19 && this.once('escape')) return this.press('dash', 'Run for the exit', this.walk(plan.end))
         return this.walk(plan.end)
       }
       case 'yaowarat':
-        if(near==='footage') return this.press('paw','Watch the footage')
-        return this.walk(plan.end, p.z>2 && p.z<12 ? 0.52:1)
-      case 'field': return this.field(s)
+        if (near === 'footage') return this.press('paw', 'Watch the footage')
+        return this.walk(plan.end, p.z > 2 && p.z < 12 ? 0.52 : 1)
+      case 'field':
+        return this.field(s)
       case 'river':
-        if(canAnswer(s) || s.closeCall>0.21 && !s.cd.bark) return this.press('bark',canAnswer(s)?'Answer his whistle':'Clear the debris')
-        if(grabRange(s)) return this.press('paw','Grab the life ring')
-        if(!s.pilot && (phase==='find' || phase==='tow') && a>0.26) return this.press('paw',phase==='find'?'Swim to the call':'Tow to safety')
+        if (canAnswer(s) || (s.closeCall > 0.21 && !s.cd.bark))
+          return this.press('bark', canAnswer(s) ? 'Answer his whistle' : 'Clear the debris')
+        if (grabRange(s)) return this.press('paw', 'Grab the life ring')
+        if (!s.pilot && (phase === 'find' || phase === 'tow') && a > 0.26)
+          return this.press('paw', phase === 'find' ? 'Swim to the call' : 'Tow to safety')
         return still
       case 'ward':
-        if(phase==='choice' && a>1.74) return this.press('paw','Take the lead')
-        if(phase!=='search') return still
-        if(this.once('trail')) this.press('sense','Find Krit')
-        if(gap(p,bed)<1.67) return this.press('paw','Stay with him')
-        return {...still, guide:true,z:-1}
+        if (phase === 'choice' && a > 1.74) return this.press('paw', 'Take the lead')
+        if (phase !== 'search') return still
+        if (this.once('trail')) this.press('sense', 'Find Krit')
+        if (gap(p, bed) < 1.67) return this.press('paw', 'Stay with him')
+        return { ...still, guide: true, z: -1 }
       case 'campus':
-        if(phase==='hall' && a>4.2) return this.press('bark','Answer Krit')
-        return {...still,z:-1}
+        if (phase === 'hall' && a > 4.2) return this.press('bark', 'Answer Krit')
+        return { ...still, z: -1 }
       case 'park':
-        if(phase==='walk') {
-          if(s.returns) g.endShow()
-          else if(a>1.34) return this.press('bark','Ask to play')
+        if (phase === 'walk') {
+          if (s.returns) g.endShow()
+          else if (a > 1.34) return this.press('bark', 'Ask to play')
           return still
         }
-        if(phase==='fetch'||phase==='carry') {
-          if(s.near) return this.press('paw',phase==='carry'?'Give it back':'Fetch')
-          if(phase==='fetch' && this.once('scent')) this.press('sense','Find the ball')
+        if (phase === 'fetch' || phase === 'carry') {
+          if (s.near) return this.press('paw', phase === 'carry' ? 'Give it back' : 'Fetch')
+          if (phase === 'fetch' && this.once('scent')) this.press('sense', 'Find the ball')
           return this.walk(s.goal[1])
         }
         return still
@@ -188,29 +208,29 @@ export class Presenter {
     return still
   }
   field(s) {
-    const {player:p,boss:b,phase}=s
-    if(phase==='home') return s.near ? this.press('paw','Bring Krit home') : this.walk(s.krit)
-    if(phase==='amulet') return this.age>0.67 ? this.press('paw','Touch the amulet') : still
-    if(phase==='answer') return this.age>0.7 ? this.press('bark','Call the pack') : still
-    if(s.open>0 && b.modeTime>0.46) return this.press('bark','Now · call the pack')
-    if(b.move==='brace' || b.move==='charge') {
-      if(b.move==='brace' && b.timer>0.57) return still
-      if(this.evade!==b.mark) {
-        const v=unit(b,b.mark)
+    const { player: p, boss: b, phase } = s
+    if (phase === 'home') return s.near ? this.press('paw', 'Bring Krit home') : this.walk(s.krit)
+    if (phase === 'amulet') return this.age > 0.67 ? this.press('paw', 'Touch the amulet') : still
+    if (phase === 'answer') return this.age > 0.7 ? this.press('bark', 'Call the pack') : still
+    if (s.open > 0 && b.modeTime > 0.46) return this.press('bark', 'Now · call the pack')
+    if (b.move === 'brace' || b.move === 'charge') {
+      if (b.move === 'brace' && b.timer > 0.57) return still
+      if (this.evade !== b.mark) {
+        const v = unit(b, b.mark)
         // Keep the bell between the runner and the far side of the ring.
-        const side=phase==='lure' ? (p.x>b.x?-1:1) : (p.x*v.z-p.z*v.x)>0?-1:1
-        this.evade=b.mark
-        this.escape={x:v.z*side,z:-v.x*side}
-        this.stopAt=this.time+0.64
-        return this.press('dash','Dodge',stick(this.level.cam.yaw,this.escape.x,this.escape.z))
+        const side = phase === 'lure' ? (p.x > b.x ? -1 : 1) : p.x * v.z - p.z * v.x > 0 ? -1 : 1
+        this.evade = b.mark
+        this.escape = { x: v.z * side, z: -v.x * side }
+        this.stopAt = this.time + 0.64
+        return this.press('dash', 'Dodge', stick(this.level.cam.yaw, this.escape.x, this.escape.z))
       }
-      if(this.time<this.stopAt) return stick(this.level.cam.yaw,this.escape.x,this.escape.z)
+      if (this.time < this.stopAt) return stick(this.level.cam.yaw, this.escape.x, this.escape.z)
       return still
     }
-    if(phase==='lure' && !['stun','rally'].includes(b.move)) {
-      const bell=s.goal[1]
-      if(gap(p,bell)>2.24) return this.walk(bell,1,b)
-      if(!s.cools.bark) return this.press('bark','Lure him into the bell')
+    if (phase === 'lure' && !['stun', 'rally'].includes(b.move)) {
+      const bell = s.goal[1]
+      if (gap(p, bell) > 2.24) return this.walk(bell, 1, b)
+      if (!s.cools.bark) return this.press('bark', 'Lure him into the bell')
     }
     return still
   }

@@ -84,3 +84,57 @@ oh and also can you commit and push your latest version to our github first, the
 Codex
 
 I’ll checkpoint the current playable version on GitHub first. I’ll check for teammate updates, run the build and tests, and verify the remote commit. Then I’ll continue with the [Afterlight guide](https://learn.chatgpt.com/blog/building-afterlight-with-astra), starting with bounced light, reflections and material detail.
+
+----------------------------------------------------
+
+Codex
+
+The shared branch is up to date, and the build and all 47 tests passed. I’ll push the playable build, source, tests and redacted jam logs together. Local test captures and the large video exports will stay out of Git.
+
+----------------------------------------------------
+
+Codex
+
+Pushed [038b714](https://github.com/pnwttklm/goodboy/commit/038b714a1af71df53343c056caab5d202947ae9b) to `main` and verified GitHub reports the same commit. This is the playable checkpoint with hands-free demos and the Esc chapter menu. I’m continuing the graphics and action pass now.
+
+----------------------------------------------------
+
+Codex
+
+The guide’s most useful idea for Bangkok is to split the lighting work. I’ll calculate how fixed surfaces bounce light ahead of time, then let the browser update reflections, moving shadows and the red flare as Mochi moves. I’ll keep the lighting tools in JavaScript to fit the jam rules.
+
+----------------------------------------------------
+
+Codex
+
+I’ve written the first lighting pass. It samples the game’s actual walls, floors and signs and stores the result for the browser. Next I’ll compare the same view with the effect on and off, especially in the shade under Cloud 11 and around the neon shops.
+
+----------------------------------------------------
+
+Team
+
+wait in addition to afterlight guide, don't forget the earlier prompt i gave you too, and from now on wards, everytime u finish an iteration improvement, push update to github
+
+----------------------------------------------------
+
+Codex
+
+I’m keeping the full earlier request in scope, including the chapter demos, Cloud 11 guidebook, Paragon flare, Yaowarat street action and Muay Kai fight. I’ll push each finished, tested iteration to GitHub and verify the commit before moving on.
+
+----------------------------------------------------
+
+Codex
+
+The first lighting bake covers eight scenes, including the airport, Yaowarat and Siriraj. It adds about 1.4 MB of compressed lighting data. I’ve also added a native-resolution option and a G key toggle so you can see what the bounced light contributes from the same camera position.
+
+----------------------------------------------------
+
+Codex
+
+The first comparison showed that the bounce was barely visible on some streets. I’ve adjusted it and added wetter, sharper reflections where water collects, with softer highlights on scuffed pavement. I’m checking those changes in motion and testing that the new shaders compile across browsers before pushing.
+
+----------------------------------------------------
+
+Codex
+
+The offline build opened in Chrome and WebKit. The first rehearsal test then waited for a player button that’s intentionally hidden during autoplay. I’ve changed the test to take control with H and verify that the button returns, which also checks the handoff you might use during the pitch.

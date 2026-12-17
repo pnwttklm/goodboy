@@ -14,7 +14,9 @@ export function lens(view, s, g) {
   const center = new V(),
     eye = new V()
   let nextGuide = 0
-  let length = 1, shoulder=0, framing=0
+  let length = 1,
+    shoulder = 0,
+    framing = 0
   function focus(instant = false, held = false) {
     const goal = s.goal[1]
     if (held && gap(s.player, goal) < 1.35) {
@@ -56,9 +58,9 @@ export function lens(view, s, g) {
       turn = null
     }
     if (Number.isFinite(m.look)) {
-      const d=delta(heading,m.look)
-      heading+=d*(1-Math.exp(-dt*(g.options.reduced?4.6:6.6)))
-      turn=null
+      const d = delta(heading, m.look)
+      heading += d * (1 - Math.exp(-dt * (g.options.reduced ? 4.6 : 6.6)))
+      turn = null
     } else if (turn !== null) {
       const d = delta(heading, turn)
       heading += d * (1 - Math.exp(-11 * dt))
@@ -74,13 +76,13 @@ export function lens(view, s, g) {
       c = cos(heading)
     const height = s.height(p.x, p.z)
     const normal = incline(s.plan, p.x, p.z, 1.84)
-    const right=(k.x-p.x)*c+(k.z-p.z)*n
-    const tail=(p.x-k.x)*n+(k.z-p.z)*c
-    const tracking=s.linked && !arena && tail>0 && tail<4.5
-    const want = tracking ? (right<-.34?1:-1)*(.64+.7*clamp(1-Math.abs(right)*1.6)) : -.24
-    const aim=tracking ? clamp(right*.52,-.63,.63) : 0
-    shoulder=previous ? damp(shoulder,want,7,dt) : want
-    framing=previous ? damp(framing,aim,6,dt) : aim
+    const right = (k.x - p.x) * c + (k.z - p.z) * n
+    const tail = (p.x - k.x) * n + (k.z - p.z) * c
+    const tracking = s.linked && !arena && tail > 0 && tail < 4.5
+    const want = tracking ? (right < -0.34 ? 1 : -1) * (0.64 + 0.7 * clamp(1 - Math.abs(right) * 1.6)) : -0.24
+    const aim = tracking ? clamp(right * 0.52, -0.63, 0.63) : 0
+    shoulder = previous ? damp(shoulder, want, 7, dt) : want
+    framing = previous ? damp(framing, aim, 6, dt) : aim
     const back = (arena ? 6.69 : narrow ? 4.09 : 3.56) + zoom
     const side = arena ? 0 : shoulder
     const baseY = (arena ? 4.63 : narrow ? 2.14 : 1.58) + pitch + zoom * 0.42
@@ -130,9 +132,9 @@ export function lens(view, s, g) {
     const between = (p.x - k.x) * n + (k.z - p.z) * c
     return (
       between > 0 &&
-      gap(k, p) < back + .12 &&
+      gap(k, p) < back + 0.12 &&
       !qk.behind &&
-      Math.abs(qk.x - qp.x) < Math.min(0.26,0.129/view.cam.aspect) &&
+      Math.abs(qk.x - qp.x) < Math.min(0.26, 0.129 / view.cam.aspect) &&
       Math.abs(qk.y - qp.y) < 0.244
     )
   }
@@ -166,15 +168,16 @@ export function curvedLead(view, s) {
   let fade = 1
   return (dt, occluded) => {
     const old = fade
-    fade=dt===0 ? 1:damp(fade, occluded ? 0.19 : 1, 20, dt)
-    if(fade>0.985) fade=1
-    if(old!==fade) for(const m of skins.values()) {
-      // A dithered cut-out keeps the far side of the same mesh hidden.
-      m.alphaHash = fade<1
-      if((old===1)!==(fade===1)) m.needsUpdate=true
-      m.opacity=fade
-    }
-    if(!dt) return null
+    fade = dt === 0 ? 1 : damp(fade, occluded ? 0.19 : 1, 20, dt)
+    if (fade > 0.985) fade = 1
+    if (old !== fade)
+      for (const m of skins.values()) {
+        // A dithered cut-out keeps the far side of the same mesh hidden.
+        m.alphaHash = fade < 1
+        if ((old === 1) !== (fade === 1)) m.needsUpdate = true
+        m.opacity = fade
+      }
+    if (!dt) return null
     if (!s.linked) return null
     const p = s.player,
       k = s.krit

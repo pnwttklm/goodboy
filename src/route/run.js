@@ -413,26 +413,35 @@ export class Route {
     if (this.linked || this.recalling) {
       // Krit takes the outside shoulder when both can pass. Collapse to
       // single file before a pinch point and never pull him through a corner.
-      const forward = unit({x:0,z:0},{x:p.vx,z:p.vz})
-      const across = point(-forward.z*1.03, forward.x*1.03)
-      const side=point(p.x+across.x,p.z+across.z)
-      const clear = !this.recalling && !this.heart && gap(p,k)<3.1 && visible(p,side,this.blocks,k.r+.08) && visible(k,side,this.blocks,k.r+.04)
-      if(p.speed>0.2 || this.heart || this.recalling) {
-        this.shoulder.x=damp(this.shoulder.x,clear?across.x:0,clear?6:14,dt)
-        this.shoulder.z=damp(this.shoulder.z,clear?across.z:0,clear?6:14,dt)
+      const forward = unit({ x: 0, z: 0 }, { x: p.vx, z: p.vz })
+      const across = point(-forward.z * 1.03, forward.x * 1.03)
+      const side = point(p.x + across.x, p.z + across.z)
+      const clear =
+        !this.recalling &&
+        !this.heart &&
+        gap(p, k) < 3.1 &&
+        visible(p, side, this.blocks, k.r + 0.08) &&
+        visible(k, side, this.blocks, k.r + 0.04)
+      if (p.speed > 0.2 || this.heart || this.recalling) {
+        this.shoulder.x = damp(this.shoulder.x, clear ? across.x : 0, clear ? 6 : 14, dt)
+        this.shoulder.z = damp(this.shoulder.z, clear ? across.z : 0, clear ? 6 : 14, dt)
       }
-      const track=point(p.x+this.shoulder.x,p.z+this.shoulder.z)
-      const offset=!this.heart && !this.recalling && visible(p,track,this.blocks,k.r+.01) && visible(k,track,this.blocks,k.r-.01)
+      const track = point(p.x + this.shoulder.x, p.z + this.shoulder.z)
+      const offset =
+        !this.heart &&
+        !this.recalling &&
+        visible(p, track, this.blocks, k.r + 0.01) &&
+        visible(k, track, this.blocks, k.r - 0.01)
       const stop = this.heart > 0 ? 0.73 : offset ? 1.27 : 1.48
       followPath(
         k,
-        offset?track:p,
+        offset ? track : p,
         Math.max(this.quiet ? 2.27 : 4.58, p.speed * 0.98) + (gap(p, k) > 2 ? 1.57 : 0),
         dt,
         this,
         stop
       )
-      if(offset && k.speed<0.24) k.a+=delta(k.a,direction(k,p))*Math.min(dt*3.6,1)
+      if (offset && k.speed < 0.24) k.a += delta(k.a, direction(k, p)) * Math.min(dt * 3.6, 1)
     } else drive(k, 0, 0, 0, dt, this.blocks)
     if (gap(p, k) < 0.72) {
       // A partner following the lead yields to a turning dog. Always pushing

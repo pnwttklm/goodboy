@@ -40,7 +40,9 @@ export function districtScene(g, data = {}) {
   const hud = routeHud(g, s, view, cam, fx)
   const story = films({ g, id, s, view, world, cam, fx, objects, pose, ambience })
   const at = new V()
-  let nextStep = 0, glance = 0, tension = 0
+  let nextStep = 0,
+    glance = 0,
+    tension = 0
   krit.wrap.visible = true
   krit.radio.visible = !!g.story.radio || ['siam', 'yaowarat', 'field'].includes(id)
   mochi.sample.visible = true
@@ -102,19 +104,28 @@ export function districtScene(g, data = {}) {
               : k.stagger > 0
                 ? 'weak'
                 : 'idle'
-    const taut=s.linked?clamp((gap(p,k)-1.6)*.87):0
-    tension=damp(tension,taut,12,dt)
-    const check=s.linked && (tension>.36 || k.stagger || p.speed<.26 && sin(t*1.72)>.59)
-    const turn=delta(p.a,Math.atan2(p.vx,p.vz))
-    glance=damp(glance,check?clamp(delta(p.a,direction(p,k)),-.72,.72):p.speed>.3?clamp(turn*.64,-.51,.51):0,9,dt)
-    const dog = mochi.place(t, p.x, p.z, p.a, dogPose, Math.min(8, p.speed), y + 0.026,glance)
+    const taut = s.linked ? clamp((gap(p, k) - 1.6) * 0.87) : 0
+    tension = damp(tension, taut, 12, dt)
+    const check = s.linked && (tension > 0.36 || k.stagger || (p.speed < 0.26 && sin(t * 1.72) > 0.59))
+    const turn = delta(p.a, Math.atan2(p.vx, p.vz))
+    glance = damp(
+      glance,
+      check
+        ? clamp(delta(p.a, direction(p, k)), -0.72, 0.72)
+        : p.speed > 0.3
+          ? clamp(turn * 0.64, -0.51, 0.51)
+          : 0,
+      9,
+      dt
+    )
+    const dog = mochi.place(t, p.x, p.z, p.a, dogPose, Math.min(8, p.speed), y + 0.026, glance)
     dog.root.rotation.x = incline(s.plan, p.x, p.z)
     dog.root.rotation.order = 'XYZ'
     dog.root.rotation.z = s.pain * 0.038 * sin(32 * t) + p.stagger * 0.88 * sin(p.a) * cos(t * 8)
     const impact = clamp(p.stagger / 0.21)
     dog.root.position.y += 0.119 * sin(PI * impact)
     dog.root.rotation.x += 0.21 * sin(PI * impact)
-    dog.shade.rotation.x = -PI/2 + incline(s.plan, p.x, p.z)
+    dog.shade.rotation.x = -PI / 2 + incline(s.plan, p.x, p.z)
     dog.shade.position.y = y + 0.048
     const seated = hPose === 'seated'
     const man = krit.place(
@@ -127,13 +138,16 @@ export function districtScene(g, data = {}) {
       ky + 0.013
     )
     if (seated) krit.head.rotation.y -= 0.5
-    else if(s.linked && !movie && !s.heart && !k.stagger) {
+    else if (s.linked && !movie && !s.heart && !k.stagger) {
       // Draw the actual grip toward the harness under load.
-      const reach=direction(k,p)
-      krit.head.rotation.y += clamp(delta(k.a,reach),-.55,.55)*.61
-      krit.touch(at.set(k.x+.51*sin(reach),ky+1.026+.09*tension,k.z+.51*cos(reach)),.32+.63*tension)
+      const reach = direction(k, p)
+      krit.head.rotation.y += clamp(delta(k.a, reach), -0.55, 0.55) * 0.61
+      krit.touch(
+        at.set(k.x + 0.51 * sin(reach), ky + 1.026 + 0.09 * tension, k.z + 0.51 * cos(reach)),
+        0.32 + 0.63 * tension
+      )
     }
-    man.shade.rotation.x = -PI/2 + incline(s.plan, k.x, k.z)
+    man.shade.rotation.x = -PI / 2 + incline(s.plan, k.x, k.z)
     man.shade.position.y = ky + 0.043
     if (s.heart > 0.18) {
       mochi.head.localToWorld(at.set(0.032, 0.136, -0.027 + 0.063 * sin(t * 10.4)))
@@ -151,7 +165,7 @@ export function districtScene(g, data = {}) {
     if (kennel) kennel.update(s, t, mochi.mouth.getWorldPosition(at))
   }
   function ambience(t, movie = false) {
-    if(movie) leash(0,false)
+    if (movie) leash(0, false)
     const p = s.player
     walkers?.(t)
     world.animate(t, movie)

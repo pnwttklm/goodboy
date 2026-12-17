@@ -1,3 +1,4 @@
+import { microSurface, puddle } from '../patina.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import {
   T,
@@ -186,46 +187,66 @@ export function atmosphere(view, id) {
 // tarmac. The mobile fallback is a set of painted light pools.
 export function wet(scene, w, d, z, amount = 0.36) {
   const base = Reflector.ReflectorShader
-  const rough = noise(211)
+  const rough = microSurface()
   const shader = {
     name: 'AfterRain',
-    uniforms: { ...base.uniforms, rough: { value: rough }, strength: { value: amount } },
+    uniforms: { ...base.uniforms, gbWear: { value: null }, clock: { value: 0 }, strength: { value: amount } },
     vertexShader: base.vertexShader
-      .replace('void main()', 'varying vec2 street; void main()')
-      .replace('vUv = textureMatrix', 'street=position.xy; vUv = textureMatrix'),
+      .replace('void main()', 'varying vec3 street; void main()')
+      .replace('vUv = textureMatrix', 'street=(modelMatrix * vec4(position,1.)).xyz; vUv = textureMatrix'),
     fragmentShader: `
-   uniform sampler2D tDiffuse,rough;
-   uniform float strength;
-   varying vec4 vUv; varying vec2 street;
+   uniform sampler2D tDiffuse,gbWear;
+   uniform float strength,clock;
+   varying vec4 vUv; varying vec3 street;
+   ${puddle}
+   vec2 rings(vec2 uv,float t) {
+      vec2 id=floor(uv);
+      vec4 rnd=texture2D(gbWear,fract(id*vec2(.1353,.0711)));
+      float age=fract(t*(.8+.4*rnd.z)+rnd.x);
+      vec2 centre=fract(uv)-.5-(rnd.yw-.5)*.46;
+      float radius=length(centre);
+      float crest=radius-age*.29;
+      return centre*exp(-2400.*crest*crest)*(1.-age)*step(.49,rnd.a);
+   }
    void main(){
+    vec2 p=street.xz;
     vec2 tex=vUv.xy/vUv.w;
-    vec3 a=texture2D(rough,street*.0097).rgb;
-    vec2 q=texture2D(rough,street*vec2(.07,.167)).rg-.5;
-    float wet=smoothstep(.27,.84,a.r+.13*q.x);
-    vec2 uv=tex+q*vec2(.005,.038)*(.48+1.-wet);
-    vec2 offset=vec2(.0,.006+.012*a.b);
-    vec3 col=texture2D(tDiffuse,uv).rgb*.36;
-    col+=.23*(texture2D(tDiffuse,uv-offset).rgb+texture2D(tDiffuse,uv+offset).rgb);
+    vec3 V=cameraPosition-street;
+    float distanceToEye=length(V);
+    float grazing=pow(1.-clamp(V.y/distanceToEye,0.,1.),3.6);
+    vec4 a=texture2D(gbWear,p*.0827);
+    float wet=rainDepth(p,a);
+    float sharp=wet*(.57+.43*grazing);
+    vec2 q=texture2D(gbWear,p*vec2(.32,.16)).ba-.5;
+    vec2 detail=texture2D(gbWear,p*.087+.32).ba-.5;
+    float near=1.-smoothstep(3.,16.,distanceToEye);
+    vec2 ripple=rings(p*1.84,clock*1.55)*near*wet;
+    vec2 uv=tex+(q*.56+detail*.44)*vec2(.007,.039)*(1.19-.88*sharp)+ripple*vec2(.044,.12);
+    vec2 offset=vec2(.00098,.0019+.015*(1.-sharp));
+    vec3 col=texture2D(tDiffuse,uv).rgb*.38;
+    col+=.22*(texture2D(tDiffuse,uv-offset).rgb+texture2D(tDiffuse,uv+offset).rgb);
     col+=.09*(texture2D(tDiffuse,uv-offset*2.).rgb+texture2D(tDiffuse,uv+offset*2.).rgb);
-    gl_FragColor=vec4(col,strength*(.24+.74*wet)*(.72+.28*a.g));
+    float alpha=strength*mix(.095,.95,wet)*(.39+.98*grazing)+.07*grazing;
+    gl_FragColor=vec4(col+length(ripple)*1.34,min(.87,alpha));
     #include <colorspace_fragment>
    }`,
   }
   const pane = new Reflector(new T.PlaneGeometry(w, d), {
-    textureWidth: 512,
-    textureHeight: 288,
+    textureWidth: 864,
+    textureHeight: 486,
     clipBias: 0.001,
     multisample: 0,
     shader,
   })
-  pane.material.uniforms.rough.value = rough
+  pane.material.uniforms.gbWear.value = rough
   pane.material.transparent = true
   pane.material.depthWrite = false
   pane.rotation.x = -PI / 2
   pane.position.set(0, 0.008, z)
   pane.renderOrder = -2
   scene.add(pane)
-  return () => {
+  return (t = 0) => {
+    pane.material.uniforms.clock.value = t
     pane.visible = !globalThis.LOW
   }
 }

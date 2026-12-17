@@ -1,7 +1,8 @@
 import { $, hide, text, html, caption, resetHud } from './ui.js'
 import { dialogue } from './dialogue.js'
 import { prepareCast } from './cast.js'
-import { quality, monitor, disposeScene } from './surface.js'
+import { quality, monitor, disposeScene, resolution } from './surface.js'
+import { lightSet, bouncedLight } from './light.js'
 import { inputs } from './input.js'
 import { Sound } from './sound.js'
 import { speechCue, speechTick } from './people.js'
@@ -37,7 +38,8 @@ const stops = Object.keys(chapters).filter(
   (id) => id !== 'pier' && id !== 'memory' && id !== 'arrival' && id !== 'park'
 )
 const allStops = [...stops, 'park']
-const durationLabel = seconds => Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0')
+const durationLabel = (seconds) =>
+  Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 const fresh = () => ({
   seed: crypto.getRandomValues(new Uint32Array(1))[0],
   puppy: false,
@@ -69,6 +71,7 @@ const options = {
   reduced: matchMedia('(prefers-reduced-motion:reduce)').matches,
   relaxed: false,
   quality: 'auto',
+  bounce: true,
   ...get('options'),
 }
 const sound = new Sound(),
@@ -136,6 +139,7 @@ class Journey {
   }
   preferences() {
     quality(options.quality)
+    bouncedLight(options.bounce)
     music.enabled = options.score
     sound.mute(options.muted)
     document.body.classList.toggle('lowmotion', !!options.reduced)
@@ -151,9 +155,9 @@ class Journey {
     save('options', options)
   }
   setPresenter(driver = null) {
-    this.presenter=driver
-    document.body.classList.toggle('presenting',!!driver)
-    text('showCue','')
+    this.presenter = driver
+    document.body.classList.toggle('presenting', !!driver)
+    text('showCue', '')
     hide('showCue')
     this.input.clear()
   }
@@ -176,37 +180,41 @@ class Journey {
         ['Play demo yourself', () => this.newGame('airport', true)],
         ['Back', () => this.home()],
       ],
-      () => this.home(),
+      () => this.home()
     )
   }
   show(id, single = false) {
-    this.newGame(id==='ward'?'arrival':id,true,new Presenter(single?id:null))
+    this.newGame(id === 'ward' ? 'arrival' : id, true, new Presenter(single ? id : null))
   }
   advanceDemo() {
-    if (!this.demo || !['play','movie','dark'].includes(this.mode)) return
-    const id = allStops[allStops.indexOf(chapterOf(this.id))+1]
-    if(this.mode==='dark') sound.hush(false)
-    if(this.presenter?.single) {
-      if(id) this.show(id,true)
+    if (!this.demo || !['play', 'movie', 'dark'].includes(this.mode)) return
+    const id = allStops[allStops.indexOf(chapterOf(this.id)) + 1]
+    if (this.mode === 'dark') sound.hush(false)
+    if (this.presenter?.single) {
+      if (id) this.show(id, true)
       else this.endShow()
-    } else if(id && id!=='campus') this.enter(id,id==='river'?{saved:2}:{})
+    } else if (id && id !== 'campus') this.enter(id, id === 'river' ? { saved: 2 } : {})
     else this.trials()
   }
   endShow() {
     const id = chapterOf(this.id)
-    const next = allStops[allStops.indexOf(id)+1]
-    const clock=durationLabel(this.demoClock)
+    const next = allStops[allStops.indexOf(id) + 1]
+    const clock = durationLabel(this.demoClock)
     this.clearDemo()
     this.menuFrom = 'title'
-    this.panel('Chapter demo   /   '+clock, chapters[id][1],
+    this.panel(
+      'Chapter demo   /   ' + clock,
+      chapters[id][1],
       '<p>Demo complete. Your story checkpoint is unchanged.</p>',
       [
-        ...(next?[['Next demo · '+chapters[next][1],()=>this.show(next,true)]]:[]),
-        ['Replay demo',()=>this.show(id,true)],
-        ['Play chapter',()=>this.newGame(id)],
-        ['Chapters',()=>this.chapters()],
-        ['Title',()=>this.home()],
-      ],()=>this.chapters())
+        ...(next ? [['Next demo · ' + chapters[next][1], () => this.show(next, true)]] : []),
+        ['Replay demo', () => this.show(id, true)],
+        ['Play chapter', () => this.newGame(id)],
+        ['Chapters', () => this.chapters()],
+        ['Title', () => this.home()],
+      ],
+      () => this.chapters()
+    )
   }
   home() {
     this.watch?.close()
@@ -266,18 +274,18 @@ class Journey {
     sound.hush(false)
     sound.pause(false)
     this.score('silence')
-    this.watch = new Patrol(this, sound, music, get('patrol') || {}, best => save('patrol', best))
+    this.watch = new Patrol(this, sound, music, get('patrol') || {}, (best) => save('patrol', best))
     this.watch.open()
   }
   finishTrial(s) {
     trialWon(this, s, get('times') || {}, (best) => save('times', best))
   }
-  chapters(paused=false, back=paused ? () => this.pause() : () => this.home()) {
+  chapters(paused = false, back = paused ? () => this.pause() : () => this.home()) {
     const buttons = allStops.flatMap((id) => {
-      const [idx,name]=chapters[id]
+      const [idx, name] = chapters[id]
       return [
         [idx + '   ' + name, () => this.newGame(id)],
-        ['Demo', () => this.show(id,true)],
+        ['Demo', () => this.show(id, true)],
       ]
     })
     this.panel(
@@ -288,13 +296,14 @@ class Journey {
       back,
       'chapter-list'
     )
-    const list=$('options').children
-    allStops.forEach((id,i)=>{
-      const play=list[2*i], demo=list[2*i+1]
-      play.dataset.play=id
-      demo.dataset.show=id
-      demo.setAttribute('aria-label','Demo · '+chapters[id][1])
-      if(paused && chapterOf(this.id)===id) play.setAttribute('aria-current','step')
+    const list = $('options').children
+    allStops.forEach((id, i) => {
+      const play = list[2 * i],
+        demo = list[2 * i + 1]
+      play.dataset.play = id
+      demo.dataset.show = id
+      demo.setAttribute('aria-label', 'Demo · ' + chapters[id][1])
+      if (paused && chapterOf(this.id) === id) play.setAttribute('aria-current', 'step')
     })
   }
   credits() {
@@ -306,6 +315,10 @@ class Journey {
       () => this.home()
     )
   }
+  toggleLighting() {
+    options.bounce = !options.bounce
+    this.preferences()
+  }
   settings() {
     let back = () => (this.menuFrom === 'title' ? this.home() : this.pause())
     const flip = (k) => () => {
@@ -314,7 +327,7 @@ class Journey {
       this.settings()
     }
     const cycle = () => {
-      options.quality = { auto: 'low', low: 'high', high: 'auto' }[options.quality]
+      options.quality = { auto: 'low', low: 'high', high: 'native', native: 'auto' }[options.quality] || 'auto'
       this.preferences()
       this.settings()
     }
@@ -322,7 +335,9 @@ class Journey {
     this.panel(
       'Local preferences',
       'Settings',
-      '<p>Relaxed mode removes search timers and gives more time to react. All important sound cues also appear on screen.</p>',
+      '<p>Relaxed mode removes search timers and gives more time to react. Sound cues also appear on screen.</p><p><small>WebGL 2 &nbsp; / &nbsp; ' +
+        resolution() +
+        ' &nbsp; · &nbsp; G toggles bounced light in supported scenes.</small></p>',
       [
         ['Sound · ' + on(!options.muted), flip('muted')],
         ['Music · ' + on(options.score), flip('score')],
@@ -338,6 +353,7 @@ class Journey {
         ['Reduced motion · ' + on(options.reduced), flip('reduced')],
         ['Relaxed · ' + on(options.relaxed), flip('relaxed')],
         ['Graphics · ' + options.quality, cycle],
+        ['Bounced light · ' + on(options.bounce), flip('bounce')],
         ['Back', back],
       ],
       back,
@@ -367,11 +383,21 @@ class Journey {
       ['Resume', resume],
       ['Controls', () => this.help()],
       ['Settings', () => this.settings()],
-      [this.presenter?'Restart demo chapter':'Retry checkpoint',this.presenter?()=>this.show(chapterOf(this.id),!!this.presenter.single):restart],
+      [
+        this.presenter ? 'Restart demo chapter' : 'Retry checkpoint',
+        this.presenter ? () => this.show(chapterOf(this.id), !!this.presenter.single) : restart,
+      ],
       ['Chapters', () => this.chapters(true)],
       ['Title', () => this.home()],
     ]
-    if (this.presenter) items.splice(1,0,['Take control',()=>{this.setPresenter();this.resume()}])
+    if (this.presenter)
+      items.splice(1, 0, [
+        'Take control',
+        () => {
+          this.setPresenter()
+          this.resume()
+        },
+      ])
     if (this.level.map && this.menuFrom === 'play') items.splice(1, 0, ['Map', () => this.map()])
     const last = this.history
       .slice(-3)
@@ -463,7 +489,7 @@ class Journey {
   }
   async enter(id, data = {}, retry = false) {
     if (this.mode === 'loading') return
-    if(this.presenter?.single && chapterOf(id)!==this.presenter.single) return this.endShow()
+    if (this.presenter?.single && chapterOf(id) !== this.presenter.single) return this.endShow()
     if (!this.presenter && (id === 'park' || id === 'campus')) this.clearDemo()
     const fromTitle = this.mode === 'title' || (this.menuFrom === 'title' && this.mode === 'menu')
     this.mode = 'loading'
@@ -511,6 +537,7 @@ class Journey {
       sound.hush(false)
       sound.scene(id)
       this.level = chapters[id][2](this, data)
+      lightSet(id, this.level.view)
       this.presenter?.reset(this.level)
       this.level.start?.()
       this.frame(0)
@@ -631,22 +658,22 @@ class Journey {
     if (!['play', 'movie', 'dark'].includes(this.mode)) return
     if (this.demo) {
       this.demoClock += dt
-      text('stageClock', (this.presenter?'AUTO   ':'DEMO   ')+durationLabel(this.demoClock)+'   N  ›')
+      text('stageClock', (this.presenter ? 'AUTO   ' : 'DEMO   ') + durationLabel(this.demoClock) + '   N  ›')
     }
     speechTick(dt)
     if (this.mode === 'movie') this.playFilm(dt)
     else if (this.mode === 'play') {
       this.time += dt
       hide('talk', this.sayUntil <= this.time)
-      const m = this.presenter ? this.presenter.step(this,dt) : this.input.move()
-      if(this.mode==='play') this.level.update(dt,m)
-      if(this.presenter) {
-        text('showCue',this.presenter.cue)
-        hide('showCue',!this.presenter.cue)
+      const m = this.presenter ? this.presenter.step(this, dt) : this.input.move()
+      if (this.mode === 'play') this.level.update(dt, m)
+      if (this.presenter) {
+        text('showCue', this.presenter.cue)
+        hide('showCue', !this.presenter.cue)
       }
     } else {
       this.level.black?.(dt)
-      this.presenter?.answer(this,dt)
+      this.presenter?.answer(this, dt)
     }
     music.play(this.danger, this.mode === 'movie')
   }
@@ -659,7 +686,7 @@ class Journey {
     }
     const showing = !!this.presenter
     const single = this.presenter?.single
-    const total=durationLabel(this.demoClock)
+    const total = durationLabel(this.demoClock)
     this.clearDemo()
     if (options.score) this.fx('win')
     const st = this.story
@@ -689,7 +716,7 @@ class Journey {
       ['Credits', () => this.credits()],
       ['Title', () => this.home()],
     ]
-    if(showing) entries.splice(0,1,['Replay demo',()=>this.show(single||'airport',!!single)])
+    if (showing) entries.splice(0, 1, ['Replay demo', () => this.show(single || 'airport', !!single)])
     if (photo) {
       photo.setAttribute('role', 'img')
       photo.setAttribute(
@@ -708,7 +735,7 @@ class Journey {
       ['Scent trials', () => this.trials()]
     )
     this.panel(
-      showing?'Demo complete   /   '+total:'Bangkok   /   The other end of the leash',
+      showing ? 'Demo complete   /   ' + total : 'Bangkok   /   The other end of the leash',
       'Good boy.',
       ending +
         (details ? '<p lang="' + (options.thai ? 'th' : 'en') + '"><small>' + details + '</small></p>' : ''),

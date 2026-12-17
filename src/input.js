@@ -73,6 +73,11 @@ export function inputs(g) {
       $('sound').click()
       return
     }
+    if(k==='KeyG' && ['play','movie'].includes(g.mode)){
+      e.preventDefault()
+      g.toggleLighting()
+      return
+    }
     if(k==='KeyH' && g.presenter && ['play','movie','dark'].includes(g.mode)){
       e.preventDefault()
       g.setPresenter()

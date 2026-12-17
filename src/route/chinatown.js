@@ -247,7 +247,7 @@ export function yaowarat(view, s) {
     dao,
     animate(t) {
       wall(t)
-      mirror()
+      mirror(t)
       air(t)
       dao.place(t, s.plan.dao.x, s.plan.dao.z, -0.73, 'wave')
       for (const [i, a] of escapees.entries()) {

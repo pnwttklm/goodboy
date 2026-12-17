@@ -231,6 +231,7 @@ export function wardScene(g, save) {
 
   // The open hand is deliberately held until the player answers.
   function sunrise() {
+    view.endLighting?.()
     set.room.visible = false
     daylight = plaza(scene, true)
     scene.background.setHex(0xffe3ad)

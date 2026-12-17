@@ -54,32 +54,64 @@ export const edits = {
 // rescue, the round trip upstairs and both stages of the fight) playable.
 // Preserve a little quiet on the last shot even when the pitch is tight.
 export const showEdits = {
- ...edits,
- morning:[[4.95,7.52],[8.6,10.98]],
- case:[[6.04,7.5],[8.72,13.92]],
- shuttle:[[2.78,5.5]],
- clinic:[[0,2.37]],
- unclip:[[0,5.77]],
- lift:[[0.22,1.01],[1.8,3.12]],
- radio:[[0,2.75]],
- train:[[2.57,8.86],[16.82,18.34]],
- siam:[[3.42,8.51]],
- buckle:[[0,0.94]],
- video:[[0,2.25],[5.12,8.51]],
- ride:[[0,2.18],[7.65,10.13]],
- crow:[[2.73,5.98]],
- shield:[[1.33,2.69],[3.28,5.18],[6.7,8.88]],
- gate:[[0,5.72]],
- victory:[[0,3.32]],
- overboard:[[2.66,6.76]],
- family:[[3.56,9.28]],
- admit:[[5.54,8.29]],
- ward:[[0,1.42]],
- bedside:[[5.15,7.83],[8.14,11.67]],
- sight:[[3.31,6.53],[9.33,12.77]],
- leash:[[1.19,5.91],[8.91,11.17],[16.76,20.64]],
+  ...edits,
+  morning: [
+    [4.95, 7.52],
+    [8.6, 10.98],
+  ],
+  case: [
+    [6.04, 7.5],
+    [8.72, 13.92],
+  ],
+  shuttle: [[2.78, 5.5]],
+  clinic: [[0, 2.37]],
+  unclip: [[0, 5.77]],
+  lift: [
+    [0.22, 1.01],
+    [1.8, 3.12],
+  ],
+  radio: [[0, 2.75]],
+  train: [
+    [2.57, 8.86],
+    [16.82, 18.34],
+  ],
+  siam: [[3.42, 8.51]],
+  buckle: [[0, 0.94]],
+  video: [
+    [0, 2.25],
+    [5.12, 8.51],
+  ],
+  ride: [
+    [0, 2.18],
+    [7.65, 10.13],
+  ],
+  crow: [[2.73, 5.98]],
+  shield: [
+    [1.33, 2.69],
+    [3.28, 5.18],
+    [6.7, 8.88],
+  ],
+  gate: [[0, 5.72]],
+  victory: [[0, 3.32]],
+  overboard: [[2.66, 6.76]],
+  family: [[3.56, 9.28]],
+  admit: [[5.54, 8.29]],
+  ward: [[0, 1.42]],
+  bedside: [
+    [5.15, 7.83],
+    [8.14, 11.67],
+  ],
+  sight: [
+    [3.31, 6.53],
+    [9.33, 12.77],
+  ],
+  leash: [
+    [1.19, 5.91],
+    [8.91, 11.17],
+    [16.76, 20.64],
+  ],
 }
-export function editFilm(name, duration, cues, draw, presenting=false) {
+export function editFilm(name, duration, cues, draw, presenting = false) {
   const windows = (presenting ? showEdits : edits)[name]
   if (!windows) return { length: duration, cues, draw }
   let length = 0

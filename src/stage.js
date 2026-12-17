@@ -146,6 +146,7 @@ export function tether(scene, color = 0xf44726) {
     rows = Array.from({ length: 20 }, () => box(parts, mat, 0, 0, 0, 0.027, 0.024, 1))
   const v = new V(),
     u = new V()
+  parts.userData.dynamic = true
   return (a, b, tension = 0.34, via = null) => {
     parts.visible = !!a
     if (!a) return
@@ -176,6 +177,7 @@ export function actor(scene, kind, costume) {
           : ['worker', 'dao', 'yak'].includes(kind)
             ? biped(scene, kind)
           : human(scene, kind, costume)
+  a.root.userData.dynamic = true
   a.root.traverse((m) => {
     if (m.isMesh) m.castShadow = true
   })
@@ -319,6 +321,9 @@ export function pavement(p, width, length, z, base, cell = 1, seam = '#364148', 
     z
   )
   m.rotation.x = -PI / 2
+  m.material.userData.pavement=true
+  m.material.bumpMap=map
+  m.material.bumpScale=type==='road'?.037:type==='tile'?.058:.027
   m.receiveShadow = true
   return m
 }

@@ -29,7 +29,7 @@ export function rideOut(g, view, crowd, key) {
       [10.04, '', 'horn'],
     ],
     (t) => {
-      mirror()
+      mirror(t)
       if (t < 7.57) {
         taxi.position.set(1.92, 0, -2.14)
         mochi.place(t, -0.24, 0.81, 2.12, 'wag')

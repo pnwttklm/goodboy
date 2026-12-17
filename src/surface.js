@@ -27,6 +27,19 @@ export function surface() {
   document.getElementById('view').replaceChildren(r.domElement)
   return r
 }
+function ratio(w, h) {
+  if (mode === 'native') return devicePixelRatio
+  const limit = mode === 'high' ? 3800000 : mode === 'low' ? 850000 : 1760000
+  return Math.min(devicePixelRatio, 1.8, Math.sqrt(limit / (w * h))) * scale
+}
+export function resolution() {
+  const dpr = ratio(innerWidth, innerHeight)
+  return (
+    (screen?.domElement.width || Math.floor(innerWidth * dpr)) +
+    ' × ' +
+    (screen?.domElement.height || Math.floor(innerHeight * dpr))
+  )
+}
 export function fit(cam) {
   const r = surface(),
     w = innerWidth,
@@ -35,8 +48,7 @@ export function fit(cam) {
     cam.aspect = w / h
     cam.updateProjectionMatrix()
   }
-  const limit = mode === 'high' ? 2800000 : mode === 'low' ? 850000 : 1760000
-  const dpr = Math.min(devicePixelRatio, 1.8, Math.sqrt(limit / (w * h))) * scale
+  const dpr = ratio(w, h)
   if (Math.abs(r.getPixelRatio() - dpr) > 0.001) r.setPixelRatio(dpr)
   if (r.domElement.width !== Math.floor(w * dpr) || r.domElement.height !== Math.floor(h * dpr))
     r.setSize(w, h, false)
@@ -53,6 +65,8 @@ export function monitor(dt) {
   }
 }
 export function disposeScene(scene) {
+  scene.userData.indirect?.dispose()
+  delete scene.userData.indirect
   const resources = new Set()
   scene.traverse((o) => {
     if (o.isReflector || o.userData?.renderSurface) resources.add(o)

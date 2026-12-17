@@ -203,7 +203,7 @@ export function siam(view, s) {
     can,
     rail,
     animate(t) {
-      mirror()
+      mirror(t)
       cloud(t)
       rail.position.z = 16.36
     },
