@@ -615,3 +615,29 @@ Cloud 11 is on GitHub at [172ff01](https://github.com/pnwttklm/goodboy/commit/17
 Codex
 
 I’ve playtested the airport and motorway with the new morning light and vehicle reflections. I’m locking the art now and checking the offline build, recordings and ZIPs before 11am Bangkok time.
+
+----------------------------------------------------
+
+Codex
+
+The opening now shows Krit sharing a biscuit with Mochi before the outbreak. I’m keeping that quieter moment so the hospital scene has something to call back to. The game still has a stylized look, especially in the human characters.
+
+![Mochi and Krit at Suvarnabhumi]([local path])
+
+----------------------------------------------------
+
+Codex
+
+All ten chapter demos and the full story passed in Chrome. I also checked that demos preserve the player’s save. The one-minute recorder was waiting for an old line of dialogue, so I updated its cue and started a fresh take.
+
+----------------------------------------------------
+
+Codex
+
+The visual pass is [on GitHub](https://github.com/pnwttklm/goodboy/commit/ffd0fa4a9b3408d0d2b7b31e1bb2290812b2e654), including your teammate’s new presentation renders. The live rehearsal is running from that exact offline build. I’m timing it from **Start demo** to the family photo.
+
+----------------------------------------------------
+
+Codex
+
+The rehearsal reached Paragon at 1:33 and Muay Kai at 2:23. I’m using the actual scene changes for a short presenter guide, with pauses for the whistle and the ending.

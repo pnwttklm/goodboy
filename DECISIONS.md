@@ -42,13 +42,15 @@ Krit wears a service pack, a Thai shoulder patch and the red thread on his wrist
 
 The same entrance frames the urgent night handover and the quiet walk home. The morning camera catches light through cassia flowers and the reflection on wet tiles. The gilded roofs in the distance echo the earlier fight. The print uses a separate camera and resolution, so the laptop window does not crop the family.
 
+The terminal skylights cast bands across the floor and the morning sky reflects in the traffic outside. The final camera pass keeps bright details in linear light, softens glare and leaves the interface sharp. Low graphics and devices without floating-point colour buffers use the direct renderer. The river reflects the skyline and pier lights as the rescue moves toward Siriraj.
+
 ## Presentation and checks
 
 Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case, save Mali, retrieve the guidebook, cast two flares, recover the key, counter Muay Kai, rescue Krit and take the leash. The photo ends the pitch. The MIT epilogue and Sunday fetch have separate demos.
 
 **Esc → Chapters** offers a hands-free run beside each playable stop. Times are rounded standalone rehearsal measurements. A chapter name starts manual play and replaces the campaign checkpoint, except in the two bonus locations. Each Demo preserves it. **H** takes over a live demo while retaining that protection. **Enter** skips a film, **N** advances one stop and **Esc** pauses.
 
-A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. Rehearse on the pitch laptop since hardware and shader caches affect timing.
+A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. The final 1600 × 900 offline Chrome capture reached the photograph in 4:07 including loading. Rehearse on the pitch laptop since hardware and shader caches affect timing.
 
 For a backup, run `npm run build`, then `npm run uncut -- --story`. It records the offline Chrome game tab at 1600 × 900 with stereo sound, checks for the ending photograph and preserves the checkpoint. The separate `npm run uncut` records the one-minute gameplay submission.
 

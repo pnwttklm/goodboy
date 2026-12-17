@@ -193,6 +193,28 @@ try {
   }
   const bytes = await p.evaluate(() => window.takeFinished)
   assert(bytes > 2e6)
+  // Chrome may end capture while the tab keeps playing. Check the encoded
+  // media timeline before replacing a complete take with a partial one.
+  const expected = story ? elapsed() : 60
+  const duration = await p.evaluate(async () => {
+    const video = document.createElement('video')
+    const url = URL.createObjectURL(window.recording)
+    try {
+      video.muted = true
+      await new Promise((resolve, reject) => {
+        video.onloadeddata = resolve
+        video.onerror = () => reject(new Error('Recording did not decode'))
+        video.src = url
+      })
+      return video.duration
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  })
+  assert(
+    Number.isFinite(duration) && Math.abs(duration - expected) < (story ? 2.5 : 0.5),
+    'Capture duration ' + duration.toFixed(2) + ' differs from ' + expected.toFixed(2) + ' seconds. Keeping the previous take.'
+  )
   assert.deepEqual(errors, [])
   if (story) {
     const pending = p.waitForEvent('download')

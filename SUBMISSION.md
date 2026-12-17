@@ -17,9 +17,29 @@ Team Infinite Corridor · Bangkok Bank × MIT Media Lab · Save the World
 
 The continuous capture uses a fresh offline Chrome tab and Playwright keyboard and pointer inputs. The driver reads visible clues and uses the game’s own Enter control to skip portions of films. It applies no test hooks, speed change, replacement audio, graphic overlays or post-production cuts. The edited films use a separate timeline with staged camera and action cues.
 
+## Five-minute story rehearsal
+
+Open **index.html** locally in Chrome, enter fullscreen and check the whistle through the room speakers. Choose **Demo → Start demo**. The dog plays automatically. Leave the keys alone while you narrate. The family photograph appeared **4:07 after Start demo** in a 1600 × 900 offline Chrome run. The complete backup runs **4:18** including the title and closing hold. It shows the same route from an earlier rehearsal, before the final airport, Cloud 11 and river polish. Follow the screen if the laptop runs at a different speed.
+
+| From Start demo | Scene | Presenter |
+| --- | --- | --- |
+| 0:00 | Suvarnabhumi | “Krit shares his breakfast with Mochi every morning. Listen for the two notes he whistles.” Let the whistle play. |
+| 0:27 | Motorway | “Krit can’t see. The same leash that kept Mochi close is how he leads Krit through traffic.” Watch for Mali beside the taxi. |
+| 0:42 | Cloud 11 | “You have to leave him here.” Let the clip open. “The guidebook is two floors up. How do you find your way back?” |
+| 1:33 | Siam Paragon | “Watch the crowd when the first red flare lands.” Wait for the turn. “You’ve got one left.” |
+| 1:55 | Yaowarat | “While everyone watches the show, keep your eye on the key.” Let the audience follow the handoff. |
+| 2:23 | Sanam Luang | “A bark can bring Muay Kai straight at you. Now watch what happens when the other dogs answer.” Give the bell room to ring. |
+| 3:13 | Chao Phraya | Stop talking. Let the audience hear the two notes again and Mochi answer. |
+| 3:34 | Siriraj | “Remember the promise at the airport?” Leave the biscuit and the photograph quiet. |
+| 4:07 | Photograph | “For a dog, one person can be the whole world.” Hold for a beat, then invite the room to play. |
+
+**If the room needs a pause**, press Esc. **Esc → Chapters → Demo** restarts a particular scene without touching your save. Choosing the main chapter name starts manual play and replaces your checkpoint. Press N to advance a stop or Enter to skip a film. H takes over the controls for the rest of the run.
+
+**Backup** · Open Good-Boy-Story.mp4 in a separate player before the talk. Allow a few seconds for the title and small timing differences. Good-Boy-Gameplay-60s.mp4 is the separate uncut submission.
+
 ## Ten-minute pitch
 
-**Before the timer.** Launch the local release, open it fullscreen, and verify the room can hear the two-note whistle. Keep the local ZIP and one-minute recording on the laptop. Choose Thai captions if useful. Have one person drive and another person tell the story. The presenter calls time. The driver can press Enter to leave a film, or N to move to the next stop only in Demo. The clock is game time. Use a separate timer for the stage.
+**Before the timer.** Launch the local release, open it fullscreen, and verify the room can hear the two-note whistle. Keep the local ZIP and one-minute recording on the laptop. Choose Thai captions if useful. Have one person drive and another person tell the story. The presenter calls time. The driver can press Enter to leave a film, or N to move to the next stop only in Demo. The automatic timer includes loading and excludes pauses. Keep a separate stage timer.
 
 ### 0:00–0:30 · Team and theme
 
@@ -27,13 +47,13 @@ The continuous capture uses a fresh offline Chrome tab and Playwright keyboard a
 
 ### 0:30–6:30 · Live story
 
-Choose **Demo → Start demo**. This route keeps all five challenges, shortens the films, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. Hold **Q** while walking with **W** to keep the next turn in view. Release Q to look around.
+For the automatic route, use the five-minute cues above. For the longer hands-on walkthrough below, choose **Demo → Play demo yourself**. This route keeps all five challenges, shortens the films, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. Hold **Q** while walking with **W** to keep the next turn in view. Release Q to look around.
 
 | Stage time | Driver | Presenter cue |
 | --- | --- | --- |
 | 0:30–1:05 | Watch the biscuit and whistle. F then Q. Click the one person with a gold diamond and two mint dots. E. After the case opens, R and E at each crossing. | “Mochi combines smell and hearing. That last alert changes who leads.” |
 | 1:05–1:30 | In the dark, give the room a beat. E. Walk down between the vehicles. Optional R at the puppy on the left. | “When he calls, the game waits for you.” |
-| 1:30–2:45 | At the clinic press R to unclip. Shop on the right if time allows. F for the trail. Optional R at the middle green stand for a drone. R for the lift, the radio, the lift down and the clip. | “This is the building we’re playing in. A volunteer left the radio in a jam room very much like ours.” |
+| 1:30–2:45 | At the fifth-floor food hall press R to unclip. Shop on the right if time allows. F for the trail. Optional R at the middle green stand for a drone. R for the lift, the guidebook, the lift down and the clip. | “This is the building we’re playing in. A volunteer clipped the radio to a guidebook in the jam room.” |
 | 2:45–3:15 | X to demonstrate soft steps. Choose the service lane or B and the short crossing. Point out the mint markers when the crowd turns away. B again if stocked. Keep Krit near the exit. | “Listen to the footsteps. Leaving him behind is easy. Calling him back tells everyone where we are.” |
 | 3:15–4:00 | Approach the tuk-tuk. R for the recording. Remember the last recipient. F narrows the crowd. Select and E. Use R for one replay if needed. | “Who ends up with the key? Dao can get us all the way to the old city.” |
 | 4:00–4:55 | Move to a bell. E and dash sideways with A or D and Shift. After Krit steps in, R to bow and E to call. Dodge, then E on gold. R beside Krit. | “Krit steps in front of us. Remember the little tap on Mochi’s collar?” Let the palace doors and the pack have the room. |
@@ -42,7 +62,7 @@ Choose **Demo → Start demo**. This route keeps all five challenges, shortens t
 
 **If time slips** use Enter on the approach films and save the bow, gate, whistle and leash choice. N is the emergency jump between stops. For an interrupted start choose **Demo → Start at Cloud 11**. The end screen offers two optional postscripts. If time permits, show **Next · Infinite Corridor** for the Great Dome, walk into the corridor and bark. Sunday walk is a calm free-play alternative.
 
-A scripted browser rehearsal with the game clock accelerated for testing, including the shop and a dashcam replay, reached the photograph in about **5 minutes 17 seconds of simulated time** without skipping any film or stop. This included the new radio handoff and used the ordinary beacon. The target live slot is six minutes, leaving about 43 seconds for the presenter and driver to adjust. Loading, deliberation and live narration vary.
+The six-minute window above allows for audience choices and manual movement. If the photograph appears early, move straight to the trials.
 
 ### 6:30–9:30 · Pass the controls
 
