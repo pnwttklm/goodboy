@@ -209,7 +209,7 @@ export function greenery(scene, plan, grove = null) {
       leaves.push(stem)
     }
   }
-  for (const [x, z, scale] of grove || [
+  for (const [x, z, scale, baseY = 0] of grove || [
     [19.7, 22, 0.92],
     [21.5, 13, 1.31],
     [20.7, 5, 0.94],
@@ -218,7 +218,7 @@ export function greenery(scene, plan, grove = null) {
     [-25, -31, 1.02],
     [-25, 31, 0.9],
   ]) {
-    const trunk = node(g, x, 0, z)
+    const trunk = node(g, x, baseY, z)
     trunk.scale.setScalar(scale)
     if (!grove) {
       box(trunk, 0x4d4a43, 0, 0.44, 0, 1.83, 0.86, 1.88)

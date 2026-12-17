@@ -21,8 +21,8 @@ import {
 } from '../stage.js'
 import { surface } from '../surface.js'
 import { microSurface } from '../patina.js'
-import { pool } from './air.js'
-import { plant } from './props.js'
+import { pool, wet } from './air.js'
+import { greenery } from './street.js'
 
 const yellow = 0xfcb313,
   black = 0x1f292a,
@@ -306,32 +306,25 @@ function park(scene, g, plan) {
     0xeab02b
   )
   const rng = random(7143)
-  // Small leaves are single two-sided clusters grouped with the existing beds.
-  for (const { kind, x, z, w, d, h } of plan.blocks)
-    if (kind === 'garden') {
-      for (let j = 0; j < Math.floor((w + d) * 9); j++) {
-        const i = j % 4
-        const u = x + (i < 2 ? (i === 0 ? 0.5 : -0.5) : rng(-0.51, 0.51)) * w
-        const t = z + (i < 2 ? rng(-0.51, 0.51) : i === 2 ? 0.5 : -0.5) * d
-        const v = add(g, new T.Mesh(leaf, paint(rng.pick(greens))), u, 1.25 + h + rng(-0.12, 0.16), t)
-        v.scale.set(0.09, rng(0.14, 0.37), 0.119)
-        v.rotation.set(rng(-1, 1), rng(0, TAU), rng(-1.3, 1.3))
-      }
-    }
+  const grove = [],
+    beds = []
+  for (const b of plan.blocks) {
+    if (b.kind === 'trunk') grove.push([b.x, b.z, 1.19, 1.23])
+    if (b.kind !== 'garden') continue
+    beds.push({ ...b, h: b.h + 1.35 })
+    if (b.z < 0 || Math.abs(b.x) > 8) grove.push([b.x, b.z, rng(0.76, 1.19), b.h + 1.22])
+  }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
       const z = 17 - i * 10.47
       if (side > 0 && z < -40) continue
-      plant(g, side * 20.84, 1.21, z, rng(0.79, 1.62), rng.int(300), i % 3 === 0)
+      grove.push([side * 19.55, z, rng(0.88, 1.42), 1.22])
     }
     // Perimeter handrail at the opening to the city.
     box(g, alloy, side * 13.28, 2.46, 32.26, 20, 0.063, 0.073)
     for (let j = 0; j < 13; j++) post(g, steel, side * (3.31 + j * 1.66), 1.83, 32.26, 0.025, 1.22)
   }
-  for (const { kind, x, z } of plan.blocks)
-    if (kind === 'trunk') {
-      plant(g, x, 1.24, z, 1.29, rng.int(500))
-    }
+  greenery(scene, { blocks: beds }, grove)
 }
 function stools(p, count, x, z, spacing) {
   for (let i = 0; i < count; i++) {
@@ -480,6 +473,7 @@ export function commons(view, plan) {
   const { scene } = view,
     g = node(scene)
   const glass = facade(view)
+  const reflection = wet(scene, 31, 9.5, 12.6, 0.279, 1.248)
   courts(g, glass)
   park(scene, g, plan)
   counters(g)
@@ -542,5 +536,6 @@ export function commons(view, plan) {
       cup.visible = true
     }
     glass.update()
+    reflection(t, s.player.z > -1 && s.player.z < 28)
   }
 }

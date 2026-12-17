@@ -583,3 +583,17 @@ u doing the final polish right? make sure you get everything as good as possible
 Codex
 
 Yes. I’m doing the final polish and will finish by **11:00 a.m. Bangkok time**. I’m using your references for lighting, reflections, foliage, surface detail and camera framing. The character models still have a stylized look, so I’ll judge the result from the actual gameplay footage.
+
+----------------------------------------------------
+
+Codex
+
+The new ending passed the full story and touch tests, including both versions of the family photo. I’ve started an offline backup recording with live stereo game audio. This is the new final walk.
+
+![Krit and Mochi walking through the morning garden after rain]([local path])
+
+----------------------------------------------------
+
+Codex
+
+The garden is on GitHub at [5d45413](https://github.com/pnwttklm/goodboy/commit/5d4541329c9d8a5954da6e46abceb4abdc812532). I’ve also run Cloud 11 from the food hall to the seventh floor and back. You can see the new shelves and refrigerated drinks at Mochi’s eye level, and the trees now cast broken shadows across the yellow path.

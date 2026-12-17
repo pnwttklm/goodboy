@@ -1,3 +1,4 @@
+import { minimart } from './market.js'
 import { commons } from './commons.js'
 import { jamRoom } from './jam.js'
 import { master } from './master.js'
@@ -25,7 +26,6 @@ import { pool, viaduct } from './air.js'
 
 const cream = 0xe6ddc8,
   steel = 0x504940,
-  white = 0xe6e4de,
   brass = 0xb58a59,
   oak = 0xad6f47
 const line = flat(0xffe5a4),
@@ -95,8 +95,7 @@ function lift(scene, p, b) {
     halo.material.opacity = 0.21 + 0.19 * open
   }
 }
-function miniMart(g) {
-  const rng = random(101)
+function miniMart(g, market) {
   const front = node(g, 9.05, 1.25, 14.29)
   box(front, 0x2a4343, 0, 3.22, 0, 9, 0.9, 0.27)
   box(front, 0x40736b, 0, 3.52, 0.15, 9, 0.056, 0.045)
@@ -112,18 +111,7 @@ function miniMart(g) {
     box(g, 0x262b30, x, 2.49, z, 1.12, 2.46, 1.57)
     box(g, 0xd1e6df, x - 0.58, 2.63, z, 0.096, 2.14, 1.42)
     box(g, flat(0xe4fbf0), x - 0.64, 3.45, z, 0.066, 0.28, 1.47)
-    for (let row = 0; row < 4; row++)
-      for (let col = 0; col < 7; col++)
-        box(
-          g,
-          rng.pick([0xad4632, 0xf9c044, 0x57a4bd, 0xe3ecb6, 0x91c874]),
-          x - 0.66,
-          1.81 + row * 0.442,
-          z - 0.61 + col * 0.205,
-          0.089,
-          0.326,
-          0.149
-        )
+    market.cooler(g, x, z, j)
   }
 }
 function room(scene) {
@@ -239,6 +227,7 @@ export function cloud(view, s) {
   const rng = random(7722)
   master(scene, 'cloud')
   const commonsLife = commons(view, s.plan)
+  const market = minimart(scene)
   const doors = []
   for (const side of [-1, 1]) {
     for (let j = 0; j < 12; j++) {
@@ -316,32 +305,15 @@ export function cloud(view, s) {
       for (let j = 0; j < 3; j++) box(p, oak, 0, 0.68 + j * 0.119, -0.36, w, 0.09, 0.094)
       box(p, line, 0, 0.387, 0.315, w * 0.88, 0.04, 0.037)
     }
-    if (kind === 'goods') {
-      const shelf = node(g, x, s.height(x, z), z)
-      box(shelf, white, 0, 0.68, 0, w, 1.36, 0.056)
-      for (let j = 0; j < 4; j++) {
-        box(shelf, 0xded7c6, 0, 0.19 + j * 0.326, 0, w, 0.058, d)
-        for (let i = 0; i < 14; i++)
-          for (const side of [-1, 1])
-            box(
-              shelf,
-              rng.pick([0xfd9a31, 0xc54229, 0x679e79, 0xefe8da, 0xccbd3b]),
-              -1.29 + i * 0.2,
-              0.338 + j * 0.326,
-              0.184 * side,
-              0.16,
-              rng(0.13, 0.24),
-              0.178
-            )
-      }
-    }
+    if (kind === 'goods') market.aisle(p, b, s.height(x, z))
     if (kind === 'counter') {
       box(p, 0xe5dcd0, 0, 0.5, 0, w, 1, d)
       box(p, oak, 0, 1.05, 0, w + 0.09, 0.1, d + 0.08)
       box(p, 0x3c3b35, 0, 1.31, -1.55, 0.57, 0.41, 0.76)
     }
   }
-  miniMart(g)
+  miniMart(g, market)
+  market.stock()
   const jam = room(scene)
   const students = jamPrototypes(scene, g, s)
   // The same jasmine garland ties the waiting place to the upstairs desk.

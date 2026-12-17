@@ -255,6 +255,7 @@ export function props(scene, plan) {
       box(p, 0xd9ceba, 0, h * 0.86, 0, w + 0.16, 0.16, d + 0.16)
       box(p, 0x40382b, 0, h, 0, w, 0.12, d)
       box(p, flat(0xffd471), 0, 0.09, 0, w + 0.03, 0.038, d + 0.03)
+      if (plan.id === 'cloud') continue
       const count = Math.round(w * d * (plan.id === 'siam' ? 2 : 5))
       for (let j = 0; j < count; j++) {
         const l = add(
