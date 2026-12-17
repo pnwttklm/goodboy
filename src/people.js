@@ -1822,7 +1822,17 @@ export function human(parent, variant = 'krit', costume = null) {
           : side * 0.43 * step
       fore.rotation.x = wave ? -1.47 : krit ? (side === 1 ? -0.65 - 0.19 * bow : -0.85) : -0.18 - 0.5 * run
       fore.rotation.z = wave ? 0.24 * sin(8 * t) : -side * 0.066
-      palm.rotation.x = 0.13
+      palm.rotation.set(0.13, 0, 0)
+      if (wave && !krit) {
+        // Signal with a bent elbow. The other arm steadies the passenger.
+        const right = variant === 'survivor' ? -1 : 1
+        const call = sin(t * 4.5 + right)
+        arm.rotation.z = side * (side === right ? 0.91 + 0.065 * call : 0.13)
+        arm.rotation.x = side === right ? -0.29 : 0.08
+        fore.rotation.x = side === right ? -0.19 : -0.28
+        fore.rotation.z = side === right ? side * (1.97 + 0.23 * call) : 0
+        palm.rotation.z = side === right ? side * 0.19 * call : 0
+      }
       if (unsteady) {
         arm.rotation.x = -1.05 + side * 0.39 + 0.22 * sin(t * 4.2 + side)
         fore.rotation.x = -0.23 + 0.115 * sin(t * 6 + side)

@@ -161,7 +161,7 @@ export function riverHUD(s, world, yaw, touch, stamp, notice, presenting = false
   $('meters').textContent = q.name + ' · ' + Math.ceil(d) + ' m'
   $('arrow').textContent = edge ? '➤' : '◆'
   $('arrow').style.transform = 'rotate(' + (edge ? aim - Math.PI / 2 : 0) + 'rad)'
-  $('senseGlow').style.opacity = s.listening > 0 ? 0.9 : 0
+  $('senseGlow').style.opacity = s.listening > 0 ? 0.54 : 0
   $('red').style.opacity = s.flash > 0 ? Math.min(0.83, s.flash) : s.closeCall * 0.19
   let name = gameAction(s)
   label('pawkey', name)

@@ -597,3 +597,9 @@ The new ending passed the full story and touch tests, including both versions of
 Codex
 
 The garden is on GitHub at [5d45413](https://github.com/pnwttklm/goodboy/commit/5d4541329c9d8a5954da6e46abceb4abdc812532). I’ve also run Cloud 11 from the food hall to the seventh floor and back. You can see the new shelves and refrigerated drinks at Mochi’s eye level, and the trees now cast broken shadows across the yellow path.
+
+----------------------------------------------------
+
+Codex
+
+The first backup runs **4:18**, including the title screen and ending hold. I decoded it at 1600 × 900 and checked both audio channels for clipping. I’ll refresh it after the last visual changes so it matches the playable build.

@@ -1,5 +1,5 @@
-// High Water. All effects use ordinary indexed meshes and data textures,
-// including the sky and the spray, to keep the software renderer usable.
+// The low setting keeps the moving vertex-colour surface and its foam.
+import { Reflector } from 'three/addons/objects/Reflector.js'
 import { shore, reach } from './route/riverbanks.js'
 import * as T from 'three'
 const { sin, cos, exp, abs, max, min, sqrt, PI, floor } = Math,
@@ -155,6 +155,75 @@ function ripples() {
   tx.wrapT = tx.wrapS = T.RepeatWrapping
   return tx
 }
+// Reflect the boat, people, bridge and hospital in the undulating surface.
+// Keep the still plane just above the displacement crests. Two travelling
+// slope fields break up the image in the same direction as the current.
+function reflection(scene, water) {
+  const source = Reflector.ReflectorShader
+  const pane = new Reflector(new T.PlaneGeometry(153, 96.82), {
+    textureWidth: 768,
+    textureHeight: 432,
+    clipBias: 0.002,
+    multisample: 0,
+    shader: {
+      name: 'WangLang',
+      uniforms: { ...source.uniforms, ripple: { value: null }, tide: { value: 0 } },
+      vertexShader: source.vertexShader
+        .replace('void main()', 'varying vec3 hit; void main()')
+        .replace('vUv = textureMatrix', 'hit=(modelMatrix*vec4(position,1.)).xyz;vUv = textureMatrix'),
+      fragmentShader: `
+      uniform sampler2D ripple,tDiffuse;
+      uniform float tide;
+      varying vec4 vUv;
+      varying vec3 hit;
+      void main(){
+        vec3 eye=cameraPosition-hit;
+        float dist=length(eye);
+        vec3 view=eye/dist;
+        float grazing=pow(1.-clamp(view.y,0.,1.),3.);
+        vec2 uv=hit.xz;
+        float t=tide;
+        float swell=sin(uv.x*1.94+t*.97)*sin(uv.y*3.71+t*2.4)+cos(uv.x*2.38-t*1.11)*sin(uv.y*.9-t*1.4);
+        vec2 p=uv*vec2(.128,.186)+vec2(t*.012,-t*.045)+swell*.012;
+        float h=texture2D(ripple,p).r;
+        float g=texture2D(ripple,p*vec2(.77,.71)-vec2(.16,t*.016)).r;
+        vec2 slopes=vec2(h-.34,g-.34)+.21*swell;
+        float falloff=1.-smoothstep(15.,88.,dist);
+        vec2 offset=vec2(.021,.063)*slopes*(.27+.73*falloff);
+        vec2 tex=vUv.xy/vUv.w+offset;
+        vec2 spread=vec2(.0016,.0045+.007*falloff);
+        vec3 reflected=texture2D(tDiffuse,tex).rgb*.56;
+        reflected+=.22*(texture2D(tDiffuse,tex-spread).rgb+texture2D(tDiffuse,tex+spread).rgb);
+        vec3 N=normalize(vec3(slopes.x*.39,1.,slopes.y*.57));
+        float gloss=pow(max(0.,dot(reflect(-view,N),normalize(vec3(-.127,.228,-1.)))),95.);
+        vec3 col=reflected*vec3(.81,.94,1.)+vec3(1.68,1.04,.47)*gloss;
+        float alpha=.136+.49*grazing+.16*gloss;
+        gl_FragColor=vec4(col,alpha*smoothstep(.62,1.82,dist));
+        #include <colorspace_fragment>
+      }`,
+    },
+  })
+  pane.position.set(0, 0.073, -13.57)
+  pane.rotation.x = -PI * 0.5
+  pane.material.transparent = true
+  pane.material.depthWrite = false
+  pane.material.uniforms.ripple.value = water.material.map
+  pane.renderOrder = -5
+  scene.add(pane)
+  const reflect = pane.onBeforeRender
+  pane.onBeforeRender = function (...args) {
+    water.visible = false
+    try {
+      reflect.apply(this, args)
+    } finally {
+      water.visible = true
+    }
+  }
+  return (t) => {
+    pane.visible = !globalThis.LOW
+    pane.material.uniforms.tide.value = t
+  }
+}
 function sheet(scene, low) {
   // Subdivide the original cross-sections. Spend most of the vertices in
   // the section of water the player can reach and taper toward the skyline.
@@ -179,9 +248,11 @@ function sheet(scene, low) {
   )
   water.renderOrder = 1
   scene.add(water)
+  const mirror = low ? null : reflection(scene, water)
   const dx = new Float32Array(w + 1),
     dy = new Float32Array(w + 1)
   return (cam, t) => {
+    mirror?.(t)
     const h = max(0.55, cam.position.y),
       cx = cam.position.x,
       cz = cam.position.z

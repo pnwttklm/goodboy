@@ -50,6 +50,8 @@ Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case
 
 A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. Rehearse on the pitch laptop since hardware and shader caches affect timing.
 
+For a backup, run `npm run build`, then `npm run uncut -- --story`. It records the offline Chrome game tab at 1600 × 900 with stereo sound, checks for the ending photograph and preserves the checkpoint. The separate `npm run uncut` records the one-minute gameplay submission.
+
 Run `node tests/chapters.mjs` for hands-free coverage at a stepped clock, including every stop, the full route and checkpoint safety. `npm run test:browser` covers the ordinary campaign. `DEMO=1 npm run test:browser` covers **Play demo yourself**. The latter keeps the player in charge and its clock counts game time.
 
 * Keep the cinematic campaign and the timed pitch route separate. Starting a demo or trial leaves the story checkpoint alone.

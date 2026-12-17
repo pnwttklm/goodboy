@@ -518,7 +518,40 @@ export function riverside(scene) {
   const hospital = master(scene, 'bank')
   hospital.position.set(15.22, 0.68, -63.45)
   master(scene, 'craft')
+  // Light a real disembarkation point against the long glass face.
   begin(0, -62.6)
+  for (let i = -14; i <= 14; i++) {
+    const x = i * 2.09
+    box(0x516666, x, 2.08, -0.841, 0.139, 4.96, 0.21)
+    for (let j = 0; j < 3; j++) {
+      const y = 3.22 + j * 3.98
+      box(0x1e3d41, x, y, -1.08, 2.07, 2.44, 0.29)
+      box(0x21444a, x, y, -0.794, 0.086, 3.31, 0.48)
+      box(0x849897, x, y - 1.31, -0.721, 2.105, 0.086, 0.72)
+      if ((i + 17 * j) % 7 === 1 || (i + 4 * j) % 4 === 0)
+        glow((i + j) % 2 ? 0xffd6a3 : 0xbff0ef, x + 0.24, y + 0.43, -0.912, 1.24, 0.399, 0.087)
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 6; j++) {
+      const x = side * (8.81 + j * 2.62)
+      box(0x56382a, x, 0.03, 1.64, 0.39, 2.66, 0.41)
+      box(0x805335, x, 1.01, 1.64, 0.411, 0.216, 0.438)
+      glow(0xffb365, x, 1.33, 1.64, 0.267, 0.21, 0.28)
+      haze(x, 1.46, 1.74, 2.39, true)
+      if (j < 5) cord(x, 1.25, 1.62, x + side * 2.62, 1.25, 1.62, 0.376, 0.053)
+    }
+    const x = 6.44 * side
+    box(0x264345, x, 3.34, 1.93, 0.113, 3.1, 0.125)
+    box(0x345c62, x, 4.63, 1.93, 2.44, 2.42, 0.143)
+    glow(0xffebe0, x, 4.63, 2.04, 1.66, 0.48, 0.068)
+    glow(0xffebe0, x, 4.63, 2.04, 0.48, 1.66, 0.068)
+    haze(x, 4.63, 2.1, 3.87)
+    box(0x513928, x, 2.48, 2, 0.15, 1.16, 0.21)
+  }
+  box(0x20404e, 0, 6.03, 1.04, 16.22, 0.217, 3.33)
+  glow(0xffd196, 0, 5.91, 2.66, 16.04, 0.063, 0.117)
+  for (let i = -7; i <= 7; i++) box(0xab7657, i, 0.88, 2.46, 0.181, 2.17, 0.119)
   box(0x644435, 0, 0.78, 0, 17.64, 2.21, 4.89)
   for (const i of [-1, 1]) {
     box(0x294c4e, i * 3.19, 3.57, 1.82, 0.25, 4.53, 0.25)
