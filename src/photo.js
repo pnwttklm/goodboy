@@ -19,13 +19,17 @@ export function printPhoto(view, pose, puppy, thai) {
   })
   const pixels = new Uint8Array(w * h * 4)
   const previous = gpu.getRenderTarget(),
-    aspect = cam.aspect
+    aspect = cam.aspect,
+    lens = view.scene.userData.optics
   try {
     gpu.setRenderTarget(target)
     cam.aspect = w / h
+    // A print gets its own pixel grid, independent of preview size and grain.
+    view.scene.userData.optics = null
     pose()
     gpu.readRenderTargetPixels(target, 0, 0, w, h, pixels)
   } finally {
+    view.scene.userData.optics = lens
     target.dispose()
     gpu.setRenderTarget(previous)
     cam.aspect = aspect

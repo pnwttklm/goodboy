@@ -40,6 +40,8 @@ We used [Shuto Edenfall](https://shuto-edenfall.tokengremlin.chatgpt.site/) to s
 
 Krit wears a service pack, a Thai shoulder patch and the red thread on his wrist. The gauze follows his face and clears his ears. When he recognizes the scarf, his eyes and mouth animate with the dialogue. The chapter test measures his hand against Mochi’s head at the bedside and his muzzle when the biscuit changes hands.
 
+The same entrance frames the urgent night handover and the quiet walk home. The morning camera catches light through cassia flowers and the reflection on wet tiles. The gilded roofs in the distance echo the earlier fight. The print uses a separate camera and resolution, so the laptop window does not crop the family.
+
 ## Presentation and checks
 
 Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case, save Mali, retrieve the guidebook, cast two flares, recover the key, counter Muay Kai, rescue Krit and take the leash. The photo ends the pitch. The MIT epilogue and Sunday fetch have separate demos.

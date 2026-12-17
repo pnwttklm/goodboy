@@ -1,3 +1,4 @@
+import { garden } from './garden.js'
 import { master } from './route/master.js'
 // A fictional east entrance. The same facade is seen again in daylight.
 import {
@@ -103,8 +104,16 @@ export function plaza(scene, day = false) {
     set = node(scene),
     lampsFx = []
   const life = day ? skylineWalk(scene, set, true) : null
-  const floor = pavement(scene, 76, 58, 0, day ? '#cdaf84' : '#465773', 1.25, day ? '#9b8870' : '#273b56')
-  floor.material.roughness = day ? 0.91 : 0.28
+  const floor = pavement(
+    scene,
+    76,
+    58,
+    0,
+    day ? '#ae9d88' : '#465773',
+    day ? 0.68 : 1.25,
+    day ? '#82715a' : '#273b56'
+  )
+  floor.material.roughness = day ? 0.45 : 0.28
   skyline(set, -38, day ? 0x9aabab : 0x425673)
   const faculty = master(set, 'bank')
   faculty.position.set(11.4, 0, -10.96)
@@ -148,7 +157,7 @@ export function plaza(scene, day = false) {
       if (!day) glow(scene, 0xbeffef, x, 3.79, -7.43, 4, 3, 0.47)
     }
     sign(set, 'ฉุกเฉิน|EMERGENCY', '#ac4032', '#fff1d1', s * 9.5, 4.25, -6.51, 4.23, 0.91)
-    for (let i = 0; i < 4; i++) tree(set, s * (day ? 6.31 : 23) + r(-1.7, 1.7), i * 7 - 5, r)
+    if (!day) for (let i = 0; i < 4; i++) tree(set, s * 23 + r(-1.7, 1.7), i * 7 - 5, r)
     if (!day) {
       for (let i = 0; i < 6; i++) barrier(set, s * (3 + i * 2.17), -6.22, 2.06)
       for (let i = 0; i < 4; i++) {
@@ -179,24 +188,6 @@ export function plaza(scene, day = false) {
       box(set, 0xd0b264, s * 1.8, 0.014, 1.47, 0.074, 0.019, 15.78)
       for (let j = 0; j < 20; j++)
         box(set, j % 2 ? 0x203340 : 0xdcb25a, (j * 0.59 + 1.94) * s, 0.016, -5.2, 0.5, 0.019, 0.44, 0.21)
-    } else {
-      const lawn = node(set, s * 9, 0, 5.71)
-      box(lawn, 0xd5b07a, 0, 0.12, 0, 10, 0.25, 22)
-      box(lawn, 0x83a540, 0, 0.28, 0, 9.75, 0.22, 21.7)
-      for (let j = 0; j < 60; j++)
-        ball(lawn, j % 2 ? 0x78893d : 0x527435, r(-4.3, 4.3), 0.42, r(-10, 10), 0.6, 0.44, 0.64)
-      for (let j = 0; j < 116; j++)
-        ball(lawn, j % 2 ? 0xf38c5f : 0xffc869, r(-4.82, 4.82), r(0.59, 0.8), r(-9.81, 9.81), 0.127)
-      for (let j = 0; j < 4; j++) {
-        const bench = node(set, s * 3.53, 0, j * 5 - 3)
-        bench.rotation.y = (-s * PI) / 2
-        for (let k = 0; k < 4; k++) box(bench, 0x915136, 0, 0.45, 0.16 * k - 0.27, 2.58, 0.1, 0.14)
-        for (let k = 0; k < 3; k++) box(bench, 0x985439, 0, 0.677 + 0.153 * k, -0.352, 2.57, 0.14, 0.1)
-        for (let x of [-1, 1]) {
-          box(bench, steel, x, 0.21, 0, 0.065, 0.44, 0.41)
-          post(bench, steel, x, 0.57, -0.41, 0.038, 0.95)
-        }
-      }
     }
   }
   const halves = []
@@ -210,11 +201,8 @@ export function plaza(scene, day = false) {
       bake(part)
       halves.push(part)
     }
-  if (day) {
-    for (let j = 0; j < 118; j++)
-      box(set, j % 3 ? 0xdda338 : 0xc67237, r(-4, 4), 0.018, r(-6, 14), 0.059, 0.017, 0.169, r(0, 6))
-    for (let x of [-3, 3]) box(set, 0xe3ab50, x, 0.01, 3.1, 0.32, 0.015, 18)
-  } else {
+  const breeze = day ? garden(scene, set) : null
+  if (!day) {
     for (let j = 0; j < 72; j++) {
       const x = r(-12.7, 12.7),
         z = r(-5.15, 9.29)
@@ -235,6 +223,7 @@ export function plaza(scene, day = false) {
     lampsFx.forEach((l, i) => (l.material.opacity = reduced ? 0.71 : 0.57 + 0.32 * cos(t * 5 + i * PI)))
     specks(t)
     life?.(t)
+    breeze?.(t)
   }
 }
 

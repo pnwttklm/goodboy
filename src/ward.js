@@ -1,3 +1,4 @@
+import { light, atmosphere } from './route/air.js'
 import { halfBiscuit } from './biscuit.js'
 import { T, V, stage, PI, actor, add, node, tether, flat, clamp, ramp, sin, cos } from './stage.js'
 import { plaza, nightWard, scentTrail } from './siriraj.js'
@@ -22,6 +23,9 @@ export function wardScene(g, save) {
   const set = nightWard(scene),
     tracks = scentTrail(set.room)
   const s = { phase: 'search', player: body(wardStart.x, wardStart.z), t: 0, sniff: 0, howl: 0, reminder: 0 }
+  function portrait(d = 0, iris = 0) {
+    if (scene.userData.optics) Object.assign(scene.userData.optics, { focus: d, iris })
+  }
   const p = s.player
   const a = new V(),
     b = new V(),
@@ -198,6 +202,7 @@ export function wardScene(g, save) {
           mochi.head.localToWorld(a.set(0.032, 0.153, -0.042 + 0.047 * sin(t * 6))),
           ramp(2.12, 4.16, t)
         )
+        portrait(t < 4.12 ? 2.47 : t < 8.18 ? 1.39 : 1.82, 1.19)
         if (t < 4.12)
           shot(
             t,
@@ -235,17 +240,27 @@ export function wardScene(g, save) {
   function sunrise() {
     view.endLighting?.()
     set.room.visible = false
-    daylight = plaza(scene, true)
-    scene.background.setHex(0xffe3ad)
-    scene.fog.color.setHex(0xffdbad)
-    scene.fog.density = 0.022
-    view.hemi.color.setHex(0xfff6db)
-    view.hemi.groundColor.setHex(0xe4ae81)
-    view.hemi.intensity = 1.65
-    view.sun.color.setHex(0xffdb8d)
-    view.sun.intensity = 2.34
-    view.sun.position.set(6, 9, -8)
-    view.rim.intensity = 0.62
+    const life = plaza(scene, true),
+      morning = atmosphere(view, 'dawn')
+    const sky = light.dawn
+    scene.background.setHex(sky.fog)
+    scene.fog.color.setHex(sky.fog)
+    scene.fog.density = sky.density
+    view.hemi.color.setHex(sky.sky)
+    view.hemi.groundColor.setHex(sky.ground)
+    view.hemi.intensity = sky.ambient
+    view.sun.color.setHex(sky.key)
+    view.sun.intensity = sky.strength
+    view.sun.shadow.normalBias = 0.014
+    view.rim.color.setHex(0xfff1d6)
+    view.rim.intensity = 1.51
+    view.sun.shadow.map?.setSize(1536, 1536)
+    const rim = add(scene, new T.PointLight(0xffc275, 5.35, 5, 1.75), -1.56, 2.37, 1.25)
+    daylight = (t) => {
+      life(t)
+      morning(t, { x: 0, z: 3 }, 0)
+      rim.position.z = 1.27 + clamp(t - 32.93, 0, 10)
+    }
     krit.wrap.visible = false
     krit.cane.visible = false
     dr = actor(scene, 'medic')
@@ -282,7 +297,7 @@ export function wardScene(g, save) {
     offer(a, c, 0.126)
   }
   function tableau(t, dt) {
-    dr.place(t, -2.65, -6.43, 0.17)
+    dr.place(t, -1.62, -6.43, 0.17)
     krit.place(t, -0.42, 0.04, 0.32, 'offer')
     mochi.place(t, 0.88, 2.72, PI + 0.44, 'sit')
     pup(t, dt)
@@ -305,8 +320,9 @@ export function wardScene(g, save) {
       ],
       (t, dt) => {
         const u = ramp(0.4, 9.1, t)
+        portrait(t < 6.78 ? 6.2 : t < 10.01 ? 2.05 : 3.88, t < 6.78 ? 0.24 : 1.16)
         if (t < 10.01) {
-          dr.place(t, -2.65, -6.43, 0.17, t < 7.4 ? 'wave' : 'idle')
+          dr.place(t, -1.62, -6.43, 0.17, t < 7.4 ? 'wave' : 'idle')
           krit.place(
             t,
             -0.42,
@@ -354,7 +370,11 @@ export function wardScene(g, save) {
     )
   }
   function choice() {
+    text('district', '')
+    text('objective', '')
+    text('controls', '')
     g.remember('ward', { leash: true })
+    portrait(3.8, 0.71)
     s.phase = 'choice'
     s.t = 0
     for (let k of [
@@ -421,6 +441,7 @@ export function wardScene(g, save) {
         krit.touch(mochi.mouth.getWorldPosition(b), ramp(7.51, 9.61, t) * ramp(11.28, 10.47, t))
         pup(t, dt, walk)
         daylight(21 + t)
+        portrait(t < 3.67 ? 1.74 : t < 6.21 ? 2.91 : t < 11.4 ? 2.14 : 3.89, t < 11.4 ? 1.4 : 0.12)
         if (t < 3.67) loose(t, ramp(1.06, 1.83, t))
         else {
           offer(null)
@@ -465,7 +486,7 @@ export function wardScene(g, save) {
             16.7,
             21.78,
             [1.73, 1.06, 1.29, 0.33, 1.14, 5.76, 47],
-            [0.24, 1.08, 1.63, 0.03, 1.48, 11.04, 52]
+            [0.24, 1.08, 1.63, 0.03, 1.97, 11.04, 53]
           )
         render(t >= 3.67, 0.45, krit.freeHand)
       },
@@ -484,7 +505,7 @@ export function wardScene(g, save) {
           offer(null)
           dr.hide()
           krit.cane.visible = false
-          const turn = 1.07,
+          const turn = 3.46,
             co = cos(turn),
             si = sin(turn)
           const x = (x, z) => x * co + z * si,
@@ -503,7 +524,9 @@ export function wardScene(g, save) {
             Object.assign(stay.puppy, { x: x(-0.51, 0.71), z: z(-0.51, 0.71), speed: 0, a: turn + 0.29 })
             mali(stay, 4.61, 0.01, 1)
           }
-          view.rim.intensity = 1.26
+          daylight(26)
+          view.rim.position.set(-3, 4, -8)
+          view.rim.intensity = 1.89
           view.frame([x(0.08, 3.31), 1.06, z(0.08, 3.31)], [x(0, 0.28), 0.638, z(0, 0.28)], 34.5)
           render(true, 0.38, krit.freeHand)
         },

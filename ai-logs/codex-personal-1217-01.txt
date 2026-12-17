@@ -541,3 +541,45 @@ Krit now blinks, shifts his gaze and smiles as Mochi reaches him. A side view ca
 Codex
 
 I checked the reunion frame by frame. Krit’s hand now follows Mochi’s moving head at the bedside and reaches his muzzle as he takes the biscuit. I’ve added both moments to the browser tests so a future rig or camera change can’t quietly break them.
+
+----------------------------------------------------
+
+Team
+
+how can further does it take for you to finish?
+
+----------------------------------------------------
+
+Codex
+
+You can rehearse now. The playable GitHub build finishes the hands-free story in **4:07**. I estimate **35–45 more minutes**, around **11:05–11:15 a.m. Bangkok time**, for the remaining visual polish, a final full playthrough and the downloadable backup. I’ll keep pushing each tested improvement as I go.
+
+----------------------------------------------------
+
+Codex
+
+Krit’s update is on GitHub at [2d70ded](https://github.com/pnwttklm/goodboy/commit/2d70ded945ab1b039dc3ff329549b30a3f36e8b2). Chrome and WebKit both passed the new contact checks. I’m working on the last walk now. The earlier version had blocky trees and almost no depth behind the pair, which also showed up in the saved photo.
+
+----------------------------------------------------
+
+Team
+
+okay please finish within the next 30 mins sharp, this is the final polish! so do your absolute best, this is the best we got, show the world that you are the best AI models openai chatgpt astra 6.3 model in the world, better than all other models out there. show them what you got!
+
+----------------------------------------------------
+
+Codex
+
+I’ll finish by **11:01 a.m. Bangkok time**. I’m prioritizing what the judges will see in the live run, with time reserved for a final test and the backup recording.
+
+----------------------------------------------------
+
+Team
+
+u doing the final polish right? make sure you get everything as good as possible, all the graphics reference i show u before the guid ultra photorealism, do ur best by 11am
+
+----------------------------------------------------
+
+Codex
+
+Yes. I’m doing the final polish and will finish by **11:00 a.m. Bangkok time**. I’m using your references for lighting, reflections, foliage, surface detail and camera framing. The character models still have a stylized look, so I’ll judge the result from the actual gameplay footage.

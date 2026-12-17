@@ -116,7 +116,7 @@ export function tower(root, metal, x, y, z, k) {
 }
 
 // Three overlapping roofs with a gilded bargeboard and upswept finials.
-function hall(parent, x, z, size, yaw) {
+export function hall(parent, x, z, size, yaw) {
   const g = node(parent, x, 0, z)
   g.scale.setScalar(size)
   g.rotation.y = yaw

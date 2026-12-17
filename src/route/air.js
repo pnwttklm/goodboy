@@ -22,6 +22,18 @@ import {
 
 // Time passes westward across the city. The darkest scene has the warmest rim.
 export const light = {
+  dawn: {
+    fog: 0xffdeb0,
+    density: 0.017,
+    sky: 0xfff7e6,
+    ground: 0xbb8375,
+    ambient: 1.43,
+    key: 0xffd398,
+    strength: 3.94,
+    sunPos: [-13, 9, 16],
+    dome: 0x4d8bb2,
+    cloud: 0xffebe1,
+  },
   motorway: {
     fog: 0xeeb485,
     density: 0.0122,
@@ -130,7 +142,7 @@ export function atmosphere(view, id) {
           zenith: { value: new T.Color(l.dome) },
           cloud: { value: new T.Color(l.cloud) },
           day: { value: id === 'field' ? 0 : n ? 0.06 : 1 },
-          sunset: { value: new V(vector.x, n ? 8 : 3, -21).normalize() },
+          sunset: { value: (id === 'dawn' ? new V(-8, 5.4, 25) : new V(vector.x, n ? 8 : 3, -21)).normalize() },
           noiseMap: { value: tex },
           tick: { value: 0 },
         },

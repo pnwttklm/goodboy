@@ -249,4 +249,5 @@ export function greenery(scene, plan, grove = null) {
   sprays.receiveShadow = true
   scene.add(sprays)
   bake(g)
+  return sprays
 }
