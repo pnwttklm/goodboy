@@ -128,6 +128,9 @@ export function hunters(scene, s) {
     a.asset.traverse((ob) => {
       if (!ob.isMesh) return
       ob.material.color.set(colors[i % colors.length])
+      ob.material.userData.uniformTint = [0x8c7960, 0xe15d20, 0x2b737f, 0xd4ac61, 0x135372, 0xa34b2c, 0x708457][
+        i % 7
+      ]
       ob.castShadow = !globalThis.LOW
     })
     a.root.scale.set(0.93 + 0.138 * sin(i * 8), 0.99 + 0.061 * cos(i * 32), 1)
@@ -152,13 +155,27 @@ export function hunters(scene, s) {
       if (dist > 43 || (!dist && s.time < 0.12)) return a.hide()
       // A deterministic phase per body keeps arms and feet out of unison.
       const at = t + i * 4.79
-      a.place(at, h.x, h.z, h.a, h.stagger > 0 ? 'weak' : 'stumble', Math.min(4, h.speed))
+      const recoil = i === 1 && s.canCue ? s.canCue : 0
+      a.place(
+        at,
+        h.x,
+        h.z,
+        h.a + (0.25 - h.a) * recoil,
+        h.stagger > 0 ? 'weak' : 'stumble',
+        Math.min(4, h.speed)
+      )
       a.head.rotation.z = 0.17 * sin(i * 1.73) + 0.05 * cos(at * 1.88)
       a.root.position.y = y
       a.shade.position.y = y + 0.042
       a.torso.rotation.x += alert ? 0.16 : 0.075 * cos(i + 2 * t)
       a.torso.rotation.y += 0.14 * cos(i + at * 2.4)
-      a.head.rotation.x -= alert ? 0.42 : 0.27
+      a.head.rotation.x -= (alert ? 0.42 : 0.27) + 0.28 * recoil
+      a.head.rotation.y += 0.28 * recoil
+      if (alert && h.focus === 'beacon' && s.beacon) {
+        const aim = Math.atan2(s.beacon.x - h.x, s.beacon.z - h.z) - h.a
+        a.head.rotation.y += clamp(Math.atan2(sin(aim), cos(aim)), -0.72, 0.72)
+        a.torso.rotation.x += 0.11 * sin(Math.min(1, s.beacon.age - 0.7) * PI)
+      }
       for (const { arm, fore, side } of a.arms) {
         arm.rotation.x = attack
           ? -1.68 - 0.67 * sin(h.swing * 8)

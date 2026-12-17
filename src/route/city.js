@@ -18,6 +18,8 @@ import {
   dust,
 } from '../stage.js'
 import { master } from './master.js'
+import { streetLight, shower, greenery } from './street.js'
+import { paragon } from './paragon.js'
 import { wet, pool, viaduct } from './air.js'
 import { plant } from './props.js'
 import { championPoster } from './poster.js'
@@ -157,10 +159,14 @@ export function siam(view, s) {
     stat = node(scene),
     rng = random(746)
   master(scene, 'siam')
+  const glints = streetLight(view, [0.1, 3.68, 3.25])
+  const downpour = shower(scene, s.plan, 46, 75, { count: 9680 })
+  greenery(scene, s.plan)
+  const storm = paragon(view, s)
   const bus = s.plan.blocks.find((b) => b.model === 'bus' && b.turn === 2)
   championPoster(stat, bus)
   const rail = viaduct(scene, -27, 3, 0, 111)
-  const mirror = wet(scene, 38, 75, 0, 0.344)
+  const mirror = wet(scene, 48, 75, 0, 0.61)
   pavement(scene, 50, 81, 0, '#4c545d', 0.92, '#343743', 'road').position.y = -0.091
   for (let i = -2; i <= 3; i++)
     for (let z = -32; z < 36; z += 4.55)
@@ -197,14 +203,16 @@ export function siam(view, s) {
   }
   const can = post(scene, 0xa0948c, -1.1, 0.115, 18, 0.11, 0.33)
   can.rotation.z = PI / 2
-  const cloud = dust(scene, 803, 18, 0, 36, 0xcceeff, true)
+
   bake(stat)
   return {
     can,
     rail,
     animate(t) {
+      glints()
       mirror(t)
-      cloud(t)
+      downpour(t)
+      storm(t)
       rail.position.z = 16.36
     },
   }

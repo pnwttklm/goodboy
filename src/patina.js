@@ -70,6 +70,16 @@ export const weather = `
  roughnessFactor=clamp(roughnessFactor+.14*(gbC.g-.5)+.052*gbA.b,.13,1.);
  if(gbStreet.w>.01 && pavement && abs(gbH)<.074){
    float wetness=rainDepth(gbWorld.xz,gbA)*gbStreet.w;
+   if(gbStreet.w<.9){
+     // Dark granite in the drop-off zone. Worn wheel tracks collect more
+     // water, while the raised crosswalk paint remains legible.
+     float tire=abs(mod(gbWorld.x+2.5+.21*sin(.4*gbWorld.z),5.)-2.5);
+     float track=1.-smoothstep(.084,.243,abs(tire-.83)+.1*(gbC.r-.5));
+     float grit=.27*(gbA.r-.5)+.36*(gbB.g-.5)+.4*(gbC.a-.5);
+     float grout=max(step(.994,fract(gbWorld.z*.72)),step(.996,fract(gbWorld.x*.86)));
+     diffuseColor.rgb*=mix(vec3(.38,.43,.56),vec3(.89,.87,.78),step(.012,gbH))*(1.+grit-.23*track-.35*grout);
+     wetness=max(wetness,.31+.26*track);
+   }
    roughnessFactor=mix(roughnessFactor,.12+.18*gbB.r,wetness);
    diffuseColor.rgb*=1.-.25*wetness;
  }

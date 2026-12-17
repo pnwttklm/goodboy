@@ -29,6 +29,20 @@ const sample = `
  irradiance*=mix(1.,.36+.68*gb.a,gbWeight);
  irradiance+=gb.rgb*(${radianceRange.toFixed(3)}*gbWeight*gbGain*gbRegion)*(.86-.25*gbNormal.y);
 `
+const coachwork = `
+ // Parallax-corrected city on the windscreen and clear coat. The small
+ // vertex attribute keeps rubber, paint, trim and lights in a single draw.
+ vec3 toEye=normalize(cameraPosition-gbWorld);
+ vec3 ray=reflect(-toEye,gbN);
+ float finish=gbCoat>1.01?.57:gbCoat;
+ vec3 backdrop=textureCube(gbCity,normalize(ray+(gbWorld-gbCapture)/33.+.015*(gbB.rgb-.5)),(1.-finish)*2.6).rgb;
+ float grazing=pow(1.-clamp(dot(gbN,toEye),0.,1.),3.);
+ roughnessFactor=mix(.77,.148,finish)+.067*gbB.a;
+ metalnessFactor=mix(.12,.46,finish);
+ totalEmissiveRadiance+=min(backdrop,vec3(1.7))*finish*(.07+.22*finish*finish+.43*grazing);
+ if(gbCoat>2.5)totalEmissiveRadiance+=vec3(.93,.76,.52);
+ else if(gbCoat>1.5)totalEmissiveRadiance+=vec3(.62,.017,.003);
+`
 const gains = {
   airport: 1.78,
   motorway: 2.1,
@@ -72,12 +86,19 @@ export function lightSet(id, view) {
     gbSpacing: { value: spacing },
     gbLift: { value: id === 'cloud' ? upperDeckOffset : 0 },
   }
+  const city = view.scene.userData.reflectedCity
+  if (city) {
+    bindings.gbCity = { value: city.sky }
+    bindings.gbCapture = { value: city.origin }
+  }
   const done = new Set()
   view.scene.traverse((o) => {
     const m = o.material
     if (!m?.isMeshStandardMaterial || done.has(m)) return
     done.add(m)
     const detail = (m.vertexColors || m.userData.pavement) && !o.isSkinnedMesh && !m.transparent
+    const car = !!(m.userData.coachwork && city)
+    const tint = m.userData.uniformTint
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, bindings)
       if (detail)
@@ -87,10 +108,43 @@ export function lightSet(id, view) {
             '#include <lights_physical_fragment>',
             weather + '\n#include <lights_physical_fragment>'
           )
+      if (tint) {
+        shader.uniforms.jacket = { value: new T.Color(tint) }
+        shader.fragmentShader =
+          'uniform vec3 jacket;\n' +
+          shader.fragmentShader.replace(
+            '#include <map_fragment>',
+            `
+        #include <map_fragment>
+        // Shift the high-chroma orange work vest, preserving the face and
+        // neutral check pattern of the scanned character.
+        float hiVis=smoothstep(.025,.19,diffuseColor.r-2.77*diffuseColor.g-.031);
+        diffuseColor.rgb=mix(diffuseColor.rgb,jacket*(diffuseColor.r*1.6+.03),hiVis*.87);
+        `
+          )
+      }
+      if (car) {
+        shader.vertexShader =
+          'attribute float finishType; varying float gbCoat;\n' +
+          shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n gbCoat=finishType;')
+        shader.fragmentShader =
+          'uniform samplerCube gbCity; uniform vec3 gbCapture; varying float gbCoat;\n' +
+          shader.fragmentShader.replace(
+            '#include <lights_physical_fragment>',
+            coachwork + '\n#include <lights_physical_fragment>'
+          )
+      }
       shader.fragmentShader =
         uniforms + shader.fragmentShader.replace('#include <lights_fragment_maps>', sample)
     }
-    m.customProgramCacheKey = () => (detail ? 'bangkok-radiance-masonry' : 'bangkok-radiance-actor')
+    m.customProgramCacheKey = () =>
+      tint
+        ? 'bangkok-hunter'
+        : car
+          ? 'bangkok-gloss'
+          : detail
+            ? 'bangkok-radiance-masonry'
+            : 'bangkok-radiance-actor'
     m.needsUpdate = true
   })
 }

@@ -126,7 +126,7 @@ export const controls = {
     '<p><b>F</b> follows the route. <b>Q</b> faces the next corner. Try <b>X</b> to tread quietly. Free Mali beside the taxi with <b>R</b>. Wait for the crossing to clear.</p>',
   cloud:
     '<p>Use <b>R</b> or <b>Space</b> in the 5F food hall to unclip. <b>F</b> follows jasmine up to the jam room and the whistle back. The shop on the right has extra supplies. Use <b>R</b> by the counter, lift doors, guidebook and Krit. A volunteer radio is clipped to the book. Upstairs you can borrow one K9 prototype. Use <b>R</b> by a green stand to equip it or swap before you leave.</p>',
-  siam: '<p><b>X</b> toggles quiet steps. <b>Space</b> asks Krit to wait or follow. Calling from far away makes a noise. Return to his side to reclip quietly. <b>B</b> sends a noisy beacon off to one side. <b>E</b> draws attention to you and startles anyone close. <b>T</b> uses a treat. Reach the far exit together.</p>',
+  siam: '<p><b>X</b> toggles quiet steps. <b>Space</b> asks Krit to wait or follow. Calling from far away makes a noise. Return to his side to reclip quietly. <b>B</b> sets off a red flare to one side. Run when the crowd turns. The service lane on the left offers a quiet way through. <b>E</b> draws attention to you and startles anyone close. <b>T</b> uses a treat. Reach the far exit together.</p>',
   yaowarat: '<p>Follow the lights to Dao. Press <b>R</b> at the tuk-tuk to watch her dashcam clip.</p>',
   field:
     '<p>Reach a gold bell and <b>E</b> to draw a charge. Move across the red line or <b>Shift</b> to dodge. Use a different bell on the next rush. After the Keepers arrive, dodge and <b>E</b> when the ring turns gold.</p>',
@@ -269,9 +269,9 @@ export function routeHud(g, s, view, cam, fx) {
     action(
       'beacon',
       (phase === 'lure' || id === 'siam') && s.story.beacons !== undefined
-        ? (s.story.gear === 'drone' ? 'Drone ×' : 'Beacon ×') + s.story.beacons
+        ? (s.story.gear === 'drone' ? 'Drone ×' : 'Flare ×') + s.story.beacons
         : '',
-      false,
+      id === 'siam' && s.cools.beacon <= 0 && s.story.beacons > 0,
       !s.story.beacons,
       s.cools.beacon / (s.story.gear === 'drone' ? relayDuration + 0.1 : cools.beacon)
     )
@@ -288,13 +288,28 @@ export function routeHud(g, s, view, cam, fx) {
       else if (id === 'cloud' && s.wait && !s.sense && s.time > 4)
         info = touch() ? 'Tap Scent for the trail' : 'F  ·  Follow the trail'
       else if (id === 'siam' && s.beacon && s.beacon.age > 0.7 && s.diverted)
-        info = (s.beacon.drone ? 'Drone' : 'Beacon') + '   ·   ' + Math.ceil(s.beacon.life - s.beacon.age) + 's'
-      else if (id === 'siam' && t < 6) info = 'Service lane left   /   Shortcut ahead'
+        info =
+          (s.beacon.drone ? 'Flare drone' : 'Red flare') +
+          '   ·   ' +
+          Math.ceil(s.beacon.life - s.beacon.age) +
+          's'
+      else if (id === 'siam' && s.story.beacons && s.cools.beacon <= 0 && !s.wait && p.x > -15 && p.z > -26)
+        info = g.presenter
+          ? 'They follow sound'
+          : (touch() ? 'Tap Flare' : 'B   ·   Red flare') + '   /   Draw them away'
+      else if (id === 'siam' && t < 6) info = 'Quiet route   /   Service lane left'
       else if (sound && s.chasing > 0 && s.nearest < 3 && !s.quiet) info = 'They heard you'
       else if (id === 'motorway' && t < 5) info = 'Watch their heads turn'
       else if (field && !active) info = phase === 'amulet' ? 'Bow to the amulet' : 'Let him hear you'
       else if (atBell && s.boss.move !== 'brace')
         info = touch() ? 'Tap Bark by the bell' : 'E  ·  Bark by the bell'
+    }
+    if (g.presenter && id === 'siam' && s.beacon?.age > 0.69 && s.diverted) {
+      info =
+        (s.beacon.age < 1.79 ? 'They’re turning' : 'Red flare') +
+        '   ·   ' +
+        Math.ceil(s.beacon.life - s.beacon.age) +
+        's'
     }
     if (field && active && !home) {
       if (s.boss.move === 'brace' || s.boss.move === 'charge')

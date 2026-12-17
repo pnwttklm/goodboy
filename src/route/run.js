@@ -26,7 +26,7 @@ const stages = {
     down: 'Carry the guidebook to the lift.',
     back: 'Follow his whistle.',
   },
-  siam: { start: 'Get both of you across Siam.' },
+  siam: { start: 'Draw them away. Get Krit across.' },
   yaowarat: { start: 'Find the last tuk-tuk.' },
   field: {
     lure: 'Bark by a bell. Dodge the rush.',
@@ -308,9 +308,9 @@ export class Route {
       const life = drone ? relayDuration : signalDuration
       this.beacon = { ...decoy(this), from: point(p.x, p.z), age: 0, pulse: 0, life, drone }
       this.story.beacons--
-      this.fx(drone ? 'rotors' : 'click')
+      this.fx(drone ? 'rotors' : 'flareCast', this.beacon)
       this.cools.beacon = life + 0.1
-      this.info(drone ? 'Drone away' : 'Beacon away', 0.79)
+      this.info(drone ? 'Flare drone away' : 'Red flare away', 0.79)
     }
     if (key === 'snack' && this.story.treats > 0 && this.hp < 3) {
       this.story.treats--
@@ -380,7 +380,8 @@ export class Route {
       const b = this.beacon
       b.age += dt
       if (b.age > 0.7 + b.pulse * 0.93) {
-        this.fx('beep', b)
+        this.fx(b.pulse === 0 ? 'flareBloom' : b.drone ? 'beep' : 'flareCall', b)
+        if (!b.pulse) this.rumble = Math.max(this.rumble, 0.48)
         b.pulse++
       }
       if (b.age > b.life) this.beacon = null

@@ -637,6 +637,22 @@ export class Sound {
           this.burst(2870, 1170, 0.082, 0.084, d, 0.003, p)
         }
         break
+      case 'flareCast':
+        this.burst(568, 3240, .173, .93, 0, .194, p)
+        this.note(219, 63, .056, .53, .046, 'triangle', .028, p)
+        break
+      case 'flareBloom':
+        this.burst(162, 76, .34, .71, 0, .015, p)
+        this.note(96, 40, .148, .62, .005, 'sine', .023, p)
+        this.burst(3850, 1220, .233, 2.08, 0, .036, p)
+        this.note(901, 1580, .049, .42, .019, 'sine', .077, p)
+        break
+      case 'flareCall':
+        // A repeating electronic distress call and the hiss of rain.
+        this.burst(2930, 1700, .096, 1.47, 0, .063, p)
+        this.note(1245, 1108, .032, .39, 0, 'sine', .012, p)
+        this.note(931, 988, .022, .26, .152, 'triangle', .026, p)
+        break
       case 'rotors':
         this.burst(925, 2600, 0.076, 0.66, 0, 0.09, p)
         this.note(121, 361, 0.072, 0.76, 0, 'triangle', 0.13, p)

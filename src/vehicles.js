@@ -10,6 +10,7 @@ const finish = new T.MeshStandardMaterial({
   roughness: 0.67,
   metalness: 0.16,
 })
+finish.userData.coachwork = true
 const tire = 0x1c1e1d,
   steel = 0x96a09a,
   dark = 0x2d3736,
@@ -22,6 +23,7 @@ const tire = 0x1c1e1d,
   rocker = 0x454a44
 function build(kind, color, damaged, low) {
   let vertices = [],
+    enamel = [],
     colours = [],
     palette = new Map(),
     seed = 454
@@ -34,6 +36,19 @@ function build(kind, color, damaged, low) {
       palette.set(c, a)
     }
     vertices.push(...p)
+    enamel.push(
+      c === glass
+        ? 1
+        : c === rearLight
+          ? 2
+          : c === pale
+            ? 3
+            : c === tire
+              ? 0.02
+              : c === chrome || c === steel
+                ? 0.77
+                : 0.49
+    )
     colours.push(a.r * k, a.g * k, a.b * k)
   }
   function triangle(a, b, c, col, ka = 1, kb = 1, kc = 1) {
@@ -130,7 +145,7 @@ function build(kind, color, damaged, low) {
   const pipe = (a, b, r = 0.02, c = steel) => cylinder(a, b, r, c, low ? 3 : 6, false)
   function wheel(x, z, r, width, s = 1) {
     let f = x + (s * width) / 2,
-      n = low ? 12 : 20
+      n = low ? 14 : 30
     cylinder([x - (s * width) / 2, r, z], [f, r, z], r, tire, n)
     cylinder([f, r, z], [f + s * 0.016, r, z], r * 0.595, steel, n)
     if (low) {
@@ -145,10 +160,25 @@ function build(kind, color, damaged, low) {
           dark
         )
     } else {
-      cylinder([f + s * 0.016, r, z], [f + s * 0.035, r, z], r * 0.27, rocker, 10)
-      for (let i = 0; i < 6; i++) {
-        let a = ((i + 0.12) * Math.PI) / 3
-        side(f + s * 0.019, r + 0.42 * r * Math.sin(a), z + 0.42 * r * Math.cos(a), r * 0.155, r * 0.16, dark)
+      const rim = (dr, a, depth) => [f + depth * s, r + dr * r * Math.cos(a), z + dr * r * Math.sin(a)]
+      cylinder([f + s * 0.014, r, z], [f + s * 0.018, r, z], r * 0.53, 0x222826, 20)
+      cylinder([f + s * 0.018, r, z], [f + s * 0.036, r, z], r * 0.177, steel, 12)
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5
+        q(
+          rim(0.123, a - 0.23, 0.033),
+          rim(0.153, a + 0.23, 0.033),
+          rim(0.55, a + 0.19, 0.023),
+          rim(0.55, a + 0.057, 0.023),
+          i % 2 ? chrome : steel
+        )
+        q(
+          rim(0.8, a - 0.07, 0.001),
+          rim(0.8, a + 0.07, 0.001),
+          rim(0.85, a + 0.057, 0.001),
+          rim(0.85, a - 0.057, 0.001),
+          0x292a28
+        )
       }
     }
   }
@@ -213,8 +243,10 @@ function build(kind, color, damaged, low) {
       R = w - 0.195
     hull([
       [0.205, w - 0.111, b + 0.116, f - 0.165, 0.18],
+      [0.31, w - 0.048, b + 0.029, f - 0.066, 0.18, rocker],
       [0.45, w, b, f, 0.136, paint],
       [mid - 0.221, w, b, f, 0.136, paint],
+      [mid - 0.111, w - 0.016, b + 0.025, f - 0.028, 0.167, paint],
       [mid - 0.044, w - 0.05, b + 0.063, f - 0.131, 0.156, paint],
       [mid, w - 0.079, b + 0.098, f - 0.164, 0.174, upper],
     ])
@@ -289,6 +321,12 @@ function build(kind, color, damaged, low) {
     for (let s of [-1, 1]) {
       end(0.561 * s, y, f + 0.012, 0.351, 0.149, damaged && s === -1 ? dark : pale, 0.52, 1.31)
       end(0.737 * s, y, f + 0.015, 0.044, 0.119, signal)
+      if (!low) {
+        end(0.544 * s, y - 0.053, f + 0.022, 0.318, 0.011, chrome)
+        for (let k = 0; k < 4; k++) end(s * (0.44 + 0.073 * k), y + 0.012, f + 0.021, 0.008, 0.087, steel)
+        end(0.648 * s, y + 0.042, b - 0.014, 0.204, 0.013, pale)
+        end(0.676 * s, y + 0.064, b - 0.014, 0.167, 0.011, signal)
+      }
       q(
         [0.752 * s, y - 0.057, f + 0.008],
         [s * (w - 0.019), y - 0.057, f - 0.113],
@@ -426,6 +464,7 @@ function build(kind, color, damaged, low) {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
+  g.setAttribute('finishType', new T.Float32BufferAttribute(enamel, 1))
   g.computeVertexNormals()
   g.computeBoundingSphere()
   return g

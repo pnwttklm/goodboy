@@ -255,7 +255,7 @@ export function props(scene, plan) {
       box(p, 0xd9ceba, 0, h * 0.86, 0, w + 0.16, 0.16, d + 0.16)
       box(p, 0x40382b, 0, h, 0, w, 0.12, d)
       box(p, flat(0xffd471), 0, 0.09, 0, w + 0.03, 0.038, d + 0.03)
-      const count = Math.round(w * d * 5)
+      const count = Math.round(w * d * (plan.id === 'siam' ? 2 : 5))
       for (let j = 0; j < count; j++) {
         const l = add(
           p,
@@ -264,10 +264,10 @@ export function props(scene, plan) {
           h + 0.12,
           rng(-d * 0.49, d * 0.49)
         )
-        l.scale.set(0.23, rng(0.18, 0.51), 0.31)
+        l.scale.set(0.23, rng(plan.id === 'siam' ? 0.12 : 0.18, plan.id === 'siam' ? 0.21 : 0.51), 0.31)
         l.rotation.set(rng(-0.68, 0.68), rng(0, TAU), rng(-0.65, 0.65))
       }
-      if (d > 2 || w > 5) plant(p, 0, h, 0, rng(0.75, 1.2), rng.int(2000), d < 2.9)
+      if (plan.id !== 'siam' && (d > 2 || w > 5)) plant(p, 0, h, 0, rng(0.75, 1.2), rng.int(2000), d < 2.9)
       continue
     }
     if (kind === 'pillar') {

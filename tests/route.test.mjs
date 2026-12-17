@@ -263,7 +263,7 @@ test('Each prototype modifies one familiar control without stacking bonuses or s
   assert.equal(s.story.beacons, 0)
 })
 
-test('Hearing distinguishes footsteps, soft steps, a bark, and the stronger red beacon', () => {
+test('Hearing distinguishes footsteps, soft steps, a bark and the stronger red flare', () => {
   const { s, act, advance } = district('siam', { seed: 6238 })
   const target = s.enemies[0]
   s.enemies = [target]
@@ -285,6 +285,62 @@ test('Hearing distinguishes footsteps, soft steps, a bark, and the stronger red 
   assert.equal(s.diverted, 0)
   assert.equal(s.chasing, 1)
   assert.equal(target.urge, 4)
+})
+
+test('Paragon flares land in sight at both crossings, pull crowds away and expire', () => {
+  for (const seed of [0, 41, 6238, 587967]) {
+    for (const [x, z] of [
+      [0.45, 30.5],
+      [0.22, 24.56],
+      [1.14, -3.82],
+    ]) {
+      const { s, advance } = district('siam', { seed })
+      s.player = agent(x, z)
+      s.krit = agent(x + 1, z + 1.24)
+      s.action('beacon')
+      const b = s.beacon
+      assert.ok(b.z < z - 6 && Math.abs(b.x - x) > 4.2)
+      assert.ok(visible(s.player, b, s.blocks, 0.09))
+      assert.ok(!s.blocks.some((block) => overlaps(b, block, 0.54)))
+      s.action('beacon')
+      assert.equal(s.story.beacons, 1)
+      advance(0.6)
+      assert.ok(!s.diverted)
+      advance(0.32)
+      assert.ok(s.diverted >= 4)
+      const h = s.enemies.find((h) => h.focus === 'beacon' && gap(h, b) > 6 && visible(h, b, s.blocks, 0.42))
+      assert.ok(h)
+      const d = gap(h, b)
+      advance(1.24)
+      assert.ok(gap(h, b) < d - 1)
+      if (x === 0.45) {
+        advance(b.life)
+        assert.equal(s.beacon, null)
+        assert.equal(s.diverted, 0)
+      }
+    }
+  }
+})
+
+test('A red flare interrupts a reach before it can hurt Krit', () => {
+  const { s, advance } = district('siam', { seed: 41 })
+  s.action('beacon')
+  advance(0.67)
+  const h = s.enemies[0]
+  s.enemies = [h]
+  Object.assign(h, agent(s.krit.x - 0.69, s.krit.z), {
+    mode: 'swing',
+    swing: 0.205,
+    target: s.krit,
+    focus: 'foot',
+    urge: 1,
+    remember: 2,
+  })
+  advance(0.43)
+  assert.equal(s.hp, 3)
+  assert.equal(h.focus, 'beacon')
+  assert.equal(h.mode, 'hunt')
+  assert.equal(h.swing, 0)
 })
 
 test('A long recall makes sound, keeps the lead off until Krit is close and cannot end the level alone', () => {

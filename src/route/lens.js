@@ -110,6 +110,14 @@ export function lens(view, s, g) {
     if (s.id === 'park') ey = Math.min(ey, 2.68)
     if (lookingAtKrit) ey = Math.max(ey, height + 2.08)
     const look = arena ? 1.62 : 1.6
+    // Follow the light a little without changing WASD heading. Any
+    // manual camera input or reduced motion takes priority.
+    const b = s.id === 'siam' && s.beacon
+    const pull =
+      b && !g.options.reduced && (g.presenter || manual <= s.time)
+        ? clamp(b.age * 2.13) * clamp((2.64 - b.age) / 0.96) * clamp((p.z - b.z + 2) * 0.29)
+        : 0
+    const focusLight = pull * (g.presenter ? 0.26 : narrow ? 0.2 : 0.095)
     const cx = p.x + n * (look * length) + c * framing,
       cz = p.z - c * (look * length) + n * framing
     const cy = height + 0.744 - pitch * 0.66 + (arena ? 0.4 : 0) + normal * c * look
@@ -118,6 +126,10 @@ export function lens(view, s, g) {
     // obstacle response have damping, so changing direction never drags.
     eye.set(ex, snap ? ey : damp(eye.y, ey, 13, dt), ez)
     center.set(cx, snap ? cy : damp(center.y, cy, 21, dt), cz)
+    if (focusLight > 0) {
+      center.x += clamp((b.x - p.x) * focusLight, -1.84, 1.84)
+      center.y += focusLight * (1.14 + 0.46 * sin(PI * clamp(b.age / 0.7)))
+    }
     previous = point(p.x, p.z)
     const shake = g.options.reduced ? 0 : s.rumble ** 2 * 0.11
     view.frame(
@@ -125,6 +137,7 @@ export function lens(view, s, g) {
       center.toArray(),
       (arena ? 59 : 54) +
         short * 9 +
+        pull * 5.4 +
         (!g.options.reduced && s.dash > 0 ? sin(PI * clamp(s.dash / 0.39)) * 4 : 0)
     )
     const qk = view.project(k, height + 0.91)

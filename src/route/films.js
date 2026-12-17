@@ -399,12 +399,13 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
     roll(
       'siam',
       11.71,
-      ['02    /    SIAM PARAGON', 'Quiet feet'],
+      ['02    /    SIAM PARAGON', 'Red light'],
       [
         [0.09, 'Train PA|All passengers, please leave the train.', 'static'],
         [3.79, '', 'can'],
         [4.89, '', 'growl'],
-        [6.13, 'Krit|They heard that. Let’s try the service lane.'],
+        [5.53, 'Krit|They follow sound. Use the red flare.', 'click'],
+        [8.54, 'Krit|When they turn, we run.'],
       ],
       (t) => {
         if (t < 3.45) {
@@ -412,6 +413,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
           shot(t, 0, 3.44, [-9.29, 15.87, 22, -15, 9.12, 6, 47], [-9.3, 11.52, 19.14, -15, 8.61, 2.22, 49])
         } else if (t < 6.03) {
           const f = ramp(3.52, 5.37, t)
+          s.canCue = ramp(4.07, 4.62, t)
           world.can.position.x = -1.14 + 1.77 * f
           world.can.rotation.y = 10 * f
           shot(
@@ -419,7 +421,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
             3.5,
             6.05,
             [0.39, 0.21, 19.54, -1, 0.56, 17.86, 40],
-            [1.42, 0.59, 20.05, 0.36, 1.07, 17.49, 36]
+            [1.1, 0.82, 20.16, 0.25, 1.34, 17.31, 37]
           )
         } else if (t < 8.02) {
           shot(
@@ -434,11 +436,14 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
             t,
             8.02,
             11.71,
-            [7.92, 7.31, 31.43, 0.38, 3.87, 2.01, 61],
-            [1.31, 3.95, 34.25, 0.39, 2.08, 17.2, 59]
+            [1.65, 3.66, 27.12, -1.37, 4.98, -5.01, 63],
+            [0.34, 2.22, 32.71, 0.16, 1.87, 16.3, 62]
           )
       },
-      score
+      () => {
+        s.canCue = 0
+        score()
+      }
     )
   }
   function arriveChinatown() {

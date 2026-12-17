@@ -1,7 +1,8 @@
-import { T, add, glow, ring, ball, node, flat, PI, sin, cos, mix, clamp } from '../stage.js'
+import { T, add, glow, ring, ball, node, flat, PI, sin, cos, clamp } from '../stage.js'
 import { scentTrail } from '../siriraj.js'
 import { booth } from './gear.js'
-import { incline, beaconModel, rescueGuide, gadget } from './props.js'
+import { incline, rescueGuide, gadget } from './props.js'
+import { signal } from './signal.js'
 import { gap, point } from './paths.js'
 export function effects(view, s) {
   const { scene, mochi } = view
@@ -13,11 +14,7 @@ export function effects(view, s) {
   const hint = glow(marks, 0xffb849, 0, 0.17, 0, 2.12, 1.84, 0.47)
   const buddy = ring(marks, 0x6cfdea, 0.85, 0.052, 0.79)
   const bonus = ring(marks, 0x9affd4, 0.65, 0.055, 0.81)
-  const ping = ring(marks, 0xff423e, 1, 0.038, 0.89)
-  const allowsGear = ['siam', 'field'].includes(s.id)
-  const beacon = beaconModel(marks)
-  const drone = allowsGear ? gadget(marks, 'decoy-drone', 0.86) : null
-  if (drone) drone.visible = false
+  const flare = ['siam', 'field'].includes(s.id) ? signal(marks, s) : null
   const carried = new Map()
   function equip(key) {
     for (const piece of carried.values()) piece.visible = false
@@ -31,13 +28,6 @@ export function effects(view, s) {
     }
     carried.get(key).visible = true
   }
-  const light = add(marks, new T.PointLight(0xff2216, 0, 7.57, 1.77))
-  const shine = glow(marks, 0xff3015, 0, 0, 0, 3, 3.4, 0.94)
-  // A brief trail shows the throw in peripheral vision. A low red pulse
-  // stays legible beyond a parked car without stealing the camera.
-  const trace = allowsGear
-    ? Array.from({ length: 12 }, (_, i) => glow(marks, i < 3 ? 0xffb191 : 0xff3526, 0, 0, 0, 0.71, 0.68, 0.65))
-    : []
   const radio = s.id === 'cloud' ? rescueGuide(mochi.mouth) : node(mochi.mouth)
   radio.scale.setScalar(1.04)
   radio.position.set(0, -0.109, -0.008)
@@ -127,61 +117,7 @@ export function effects(view, s) {
       ripple.scale.setScalar(0.17 + 12 * (8.5 - s.sense))
       ripple.material.opacity = (s.sense - 7.42) * 0.7
     }
-    beacon.visible = !!b && !b.drone
-    if (drone) drone.visible = !!b?.drone
-    shine.visible = light.visible = ping.visible = !!b
-    for (const e of trace) e.visible = false
-    if (b) {
-      const u = clamp(b.age / 0.7),
-        x = mix(b.from.x, b.x, u),
-        z = mix(b.from.z, b.z, u)
-      const emitter = b.drone ? drone : beacon
-      const height = b.drone
-        ? mix(0.77, 1.64, u) + 0.094 * sin(t * 5) + 1.08 * sin(u * PI)
-        : 0.085 + 0.51 * (1 - u) + 3.6 * sin(u * PI)
-      emitter.position.set(x, s.height(x, z) + height, z)
-      if (b.drone) {
-        emitter.rotation.set(
-          0.16 * sin(t * 6),
-          Math.atan2(b.from.x - b.x, b.from.z - b.z) + sin(t * 2.34) * 0.54,
-          0.06 * cos(t * 3)
-        )
-      } else emitter.rotation.z = 2 * PI * u
-      light.position.copy(emitter.position)
-      light.position.y += b.drone ? -0.24 : 0.59
-      shine.position.copy(emitter.position)
-      shine.position.y += b.drone ? 0.04 : 0.16
-      const pulse = cos(((b.age - 0.7) * PI * 2) / 0.93)
-      shine.material.opacity = 0.77 + 0.21 * pulse
-      light.intensity = 26 * (0.82 + 0.48 * pulse)
-      for (const [i, e] of trace.entries()) {
-        const age = b.age - i * 0.023
-        if (age < 0) continue
-        if (age < 0.7) {
-          const h = age / 0.7
-          const ex = mix(b.from.x, b.x, h),
-            ez = mix(b.from.z, b.z, h)
-          const y = b.drone
-            ? mix(0.77, 1.64, h) + 1.08 * sin(PI * h)
-            : 0.085 + 0.51 * (1 - h) + 3.6 * sin(h * PI)
-          e.position.set(ex, s.height(ex, ez) + y, ez)
-          e.material.opacity = 0.86 * (1 - i / 13)
-          e.visible = true
-        } else if (!b.drone) {
-          const fade = (age * 0.85 + i * 0.37) % 1
-          e.position.set(
-            b.x + sin(i * 2.4 + age) * fade * 0.32,
-            s.height(b.x, b.z) + 0.21 + fade * 2.13,
-            b.z + cos(i * 2.4 + age) * fade * 0.32
-          )
-          e.material.opacity = (1 - fade) * 0.61
-          e.visible = true
-        }
-      }
-      place(ping, b, 0.096)
-      ping.scale.setScalar(0.86 + ((b.age + 0.15) % 0.93) * 8)
-      ping.material.opacity = 1 - ((b.age + 0.15) % 0.93)
-    }
+    flare?.(t, b)
   }
   return {
     update,

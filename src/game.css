@@ -1161,6 +1161,12 @@
   color: #ffada0;
   border-color: #ff9e85;
 }
+#kit #beacon.hot {
+  background: linear-gradient(160deg,#ac2925,#601221);
+  color: #fff5e3;
+  border-color: #ffae86;
+  box-shadow: 0 0 17px #ff381946;
+}
 #resonance {
   position: absolute;
   top: calc(var(--top) + 2px);

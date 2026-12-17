@@ -247,3 +247,57 @@ The hands-free run completed Cloud 11 in about a minute. Reviewing the frames ca
 Codex
 
 The lift doors now open onto a visible cabin on both floors, and the book stays in contact with Mochi’s mouth as he backs away. I’ve rebuilt the lighting for the new geometry. I’m checking the result with keyboard and mouse controls, then I’ll verify the offline build.
+
+----------------------------------------------------
+
+Codex
+
+The offline test caught a camera problem when the pointer crossed the route marker. A fix was already in the shared workspace, so I included it in the build and confirmed that mouse look now passes. I’m checking the rest of the story against that exact build.
+
+----------------------------------------------------
+
+Codex
+
+Cloud 11 is [on GitHub](https://github.com/pnwttklm/goodboy/commit/5b6e671774d419201550bb024979e91afdb45981). All 48 tests and the offline Chrome story run passed. I’m moving to Siam Paragon, where the audience should see the red flare land, the crowd turn and the path open for Krit.
+
+----------------------------------------------------
+
+Codex
+
+::browser-complete{title="Reviewed four playable visual references"}
+
+----------------------------------------------------
+
+Codex
+
+I could open the Palace, Shuto, Rice Valley and Strada references in the browser. Shuto’s reflections still leave the road markings readable, and Rice Valley’s foreground detail gives the rain scale. I’ll use both ideas in Paragon, with the flare as the brightest point in the street.
+
+----------------------------------------------------
+
+Codex
+
+The flare now draws zombies forward and to one side. They turn toward its sound, and a zombie that turns away can’t still hit Krit. The tests also confirm you can take the quieter service lane if you run out of flares. I’m adding the smoke and lighting that make the diversion visible from across the room.
+
+----------------------------------------------------
+
+Codex
+
+The Paragon demo now gets Mochi and Krit through both groups without losing health. In the first recording, a beam blocked the last shot of the intro and the flare blended into the bright paving. I’ll reframe that shot and adjust the street lighting before the next run.
+
+----------------------------------------------------
+
+Codex
+
+Paragon now has rain streaks, splashes, shop interiors and reflections of the surrounding buildings on car windows and paint. I’m checking the shots from Mochi’s height, especially whether the flare stays visible behind the parked vehicles.
+
+----------------------------------------------------
+
+Codex
+
+The first flare sometimes landed behind a pickup. I changed how the game picks a landing spot and gave the presenter a little more time to show the crowd turning. I’ll test both diversions again and check that the change holds across different starting conditions.
+
+----------------------------------------------------
+
+Codex
+
+I played the Paragon crossing with the keyboard and checked the hands-free route. The first flare drew ten pursuers, the second drew five, and Mochi got Krit through with all three hearts. I’ll run the offline build before pushing this chapter.

@@ -160,7 +160,7 @@ export function planFor(id) {
     add(4.66, -84, 8.11, 1.85, 0.4, 'stage')
   } else if (id === 'siam') {
     Object.assign(plan, {
-      title: 'Quiet feet',
+      title: 'Red light',
       district: '02   /   Siam Paragon',
       bounds: [-23.35, -36.65, 17.6, 35],
       start: P(0.45, 30.5),

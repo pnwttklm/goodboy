@@ -38,6 +38,13 @@ function hear(s, h, source, volume, duration, kind, priority = 1) {
   const d = gap(h, source)
   if (d > volume || h.urge > priority || h.refractory > 0) return false
   if (d > volume * (kind === 'foot' ? 0.43 : 0.86) && !visible(h, source, s.blocks, 0.04)) return false
+  // Interrupt a reach as soon as a signal turns the listener away.
+  if (kind === 'beacon' && h.mode === 'swing') {
+    h.swing = 0
+    h.mode = 'hunt'
+    h.wind = 0.15
+    h.target = null
+  }
   if (h.mode !== 'hunt' && h.mode !== 'swing') {
     h.wind = 0.42
     if (s.growl <= 0) {
@@ -59,7 +66,13 @@ export function decoy(s) {
   // There is no aiming UI to fight with the free camera.
   const candidates = []
   const yaw = s.id === 'field' ? direction(p, s.boss) : direction(p, s.plan.end)
-  for (const off of [-1.2, 1.2, -1.62, 1.62, -0.86, 0.86, -2, 2]) {
+  // Favour a sight line down the next car-length so players see the
+  // signal and the resulting turn without aiming a second camera.
+  const plaza = s.id === 'siam'
+  const angles = plaza
+    ? [-0.37, 0.37, -0.42, 0.42, -0.57, 0.57, -0.68, 0.68, -0.78, 0.78, -0.94, 0.94, -1.23, 1.23]
+    : [-1.2, 1.2, -1.62, 1.62, -0.86, 0.86, -2, 2]
+  for (const off of angles) {
     for (const d of [13, 10, 7.5, 5]) {
       const q = forward(p, yaw + off, d)
       const [x0, z0, x1, z1] = s.plan.bounds
@@ -83,6 +96,11 @@ export function decoy(s) {
       let score = gap(q, s.krit) * 0.43 + d * 0.28
       for (const h of weights) score += clamp((23 - gap(h.p, q)) * 0.16, 0, 2)
       if (s.id === 'field') score -= gap(q, s.boss) * 0.26
+      if (plaza) {
+        score += 4.6 - 8 * Math.abs(0.59 - Math.abs(off))
+        score += visible(p, q, s.blocks, 0.18) ? 4.26 : 0
+        if (Math.abs(q.x) < 4.8 && Math.abs(p.x) < 4.8) score -= 4
+      }
       candidates.push({ q, score })
     }
   }
@@ -129,7 +147,7 @@ export function patrol(s, dt) {
       s.growl = 0.9
     }
     if (s.beacon && s.beacon.age > 0.7 && s.beacon.age < s.beacon.life)
-      hear(s, h, s.beacon, s.beacon.drone ? 30 : 24, 0.73, 'beacon', 3)
+      hear(s, h, s.beacon, s.beacon.drone ? 31 : 26, 0.73, 'beacon', 3)
     if (k.speed > 0.36) hear(s, h, k, (quiet ? (padded ? 1.46 : 1.93) : 7.46) * radius, 2.63, 'foot')
     if (s.noise && s.bark < 0.07) hear(s, h, p, s.noise * radius, 2.85, 'foot')
     // Only the last couple of metres are visual. A statue beyond cover is safe.
@@ -167,10 +185,13 @@ export function patrol(s, dt) {
         h.a = direction(h, near)
         s.fx('snarl', h)
       }
+      if (h.wind > 0 && h.focus === 'beacon') h.a += delta(h.a, direction(h, h.mark)) * (1 - Math.exp(-dt * 12))
       followPath(
         h,
         h.mark,
-        h.wind > 0 ? 0.26 : h.pace * (relaxed ? 0.74 : s.id === 'motorway' ? 0.84 : 1),
+        h.wind > 0
+          ? 0.26
+          : h.pace * (h.focus === 'beacon' ? 1.28 : 1) * (relaxed ? 0.74 : s.id === 'motorway' ? 0.84 : 1),
         dt,
         s,
         0.18

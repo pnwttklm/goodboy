@@ -35,6 +35,7 @@ function color(o, i, face, uv) {
   if (/^(Main polished concourse|Motorway 7 |Sanam Luang - field|Asphalt carriageway 17)/.test(o.name))
     return 6 << 24
   let mode = light > 0.05 ? 1 : a < 0.8 || /clear glass|transparent|entrance door glazing/i.test(name) ? 2 : 0
+  if (/Polished warm brass \| emblem and letters/.test(name)) return (1 << 24) | 0xffdc89
   if (o.roof) mode += 3
   if (/roof membrane|bark|concrete|Reflecting pool basin/i.test(name)) mode = 0
   if (/Mown grass/.test(name)) {

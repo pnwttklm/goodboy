@@ -24,7 +24,7 @@ export class Presenter {
     this.level = level
     this.phase = ''
     this.darkTime = 0
-    this.time = this.flares = 0
+    this.sprintAt = this.time = this.flares = 0
     this.marks = new Set()
     this.cue = ''
     this.until = 0
@@ -158,7 +158,7 @@ export class Presenter {
             if (!s.cools.beacon) {
               this.press('beacon', 'Red flare · draw them away')
               this.flares++
-              this.sprintAt = this.time + 1.03
+              this.sprintAt = this.time + (this.flares === 1 ? 1.86 : 1.58)
             }
             return still
           }
