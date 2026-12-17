@@ -505,3 +505,39 @@ The selector now shows an estimated time beside each Demo. I checked it on deskt
 Codex
 
 The pre-push check caught a startup error in the isolated build. One line depended on camera code still being edited in the shared workspace. I’ve kept that line with the camera work and will rerun the offline tests before pushing. The GitHub version is unaffected.
+
+----------------------------------------------------
+
+Codex
+
+The isolated build now starts and completes every chapter. A separate test found that hiding automatic prompts also hid the button for answering Krit in the dark. I restored that interaction. Mochi still answers on his own, and the keyboard hint returns when you take control.
+
+----------------------------------------------------
+
+Codex
+
+The staged build passed all 56 tests and the browser checks. I also ran all ten chapter demos on touch controls and verified that only choosing Play replaces the checkpoint. I’m pushing this iteration now, then I’ll review the close-ups and ending against your visual references.
+
+----------------------------------------------------
+
+Codex
+
+The pitch update is on GitHub at [bd00ba8](https://github.com/pnwttklm/goodboy/commit/bd00ba816f30e63a03e1a3ca0ff9e00528923cb4). In the close-ups, Krit’s belt sticks out through the shirt, the bandage floats behind his head, and his face loses detail next to Mochi. I’ll fix those first because they’re visible from the opening scene through the reunion.
+
+----------------------------------------------------
+
+Codex
+
+I timed the exact GitHub build in a fresh offline Chrome tab. It reached “Good boy” in **4 minutes 7 seconds**, leaving 53 seconds for live commentary or a pause. The new uniform also passed the first close-up review. I’m checking the facial animation and hand contact next.
+
+----------------------------------------------------
+
+Codex
+
+Krit now blinks, shifts his gaze and smiles as Mochi reaches him. A side view caught the bandage disappearing into his hair. I’ll adjust the wrap and check the silhouette from the player’s camera, including when Krit kneels.
+
+----------------------------------------------------
+
+Codex
+
+I checked the reunion frame by frame. Krit’s hand now follows Mochi’s moving head at the bedside and reaches his muzzle as he takes the biscuit. I’ve added both moments to the browser tests so a future rig or camera change can’t quietly break them.

@@ -1,5 +1,7 @@
 // Shapes are lofted cross sections in metres. Each moving piece is a single draw.
 import * as T from 'three'
+import { handlerPortrait } from './portrait.js'
+import { jacket, uniformSleeve, fieldPack, fatigues } from './handler.js'
 import { mochiRig } from './rig.js'
 const pi = Math.PI,
   tau = pi * 2,
@@ -73,7 +75,7 @@ function shape(parent, low = false) {
     }
   }
   // Each section = [depth, horizontal centre, vertical centre, half width, half height, optional colour].
-  function loft(c, list, z = true, n = low ? 8 : 14, exponent = 1, detail = null) {
+  function loft(c, list, z = true, n = low ? 8 : 14, exponent = 1, detail = null, warp = null) {
     let start = pos.length / 3
     for (let k = 0; k < list.length; k++) {
       let [d, u, v, w, h, hue] = list[k]
@@ -84,14 +86,15 @@ function shape(parent, low = false) {
         const x = u + w * Math.sign(xx) * Math.abs(xx) ** exponent,
           y = v + h * Math.sign(yy) * Math.abs(yy) ** exponent
         let l = detail ? detail(k, xx, yy) : 1
-        if (z) add(x, y, d, hue ?? c, l)
+        if (warp) add(...warp(x, d, y), hue ?? c, l)
+        else if (z) add(x, y, d, hue ?? c, l)
         else add(x, d, y, hue ?? c, l)
       }
     }
     chain(start, list.length, n, z)
   }
-  function vertical(c, list, n, e, fn) {
-    loft(c, list, false, n, e, fn)
+  function vertical(c, list, n, e, fn, warp) {
+    loft(c, list, false, n, e, fn, warp)
   }
   function ball(c, x, y, z, w, h = w, d = w, n = low ? 6 : 10) {
     let m = Math.max(3, n >> 1)
@@ -1052,26 +1055,8 @@ export function human(parent, variant = 'krit', costume = null) {
       n
     )
   }
-  if (krit) {
-    // Collar, brass tabs, pockets and the handler's radio.
-    for (const i of [-1, 1]) {
-      b.block(shadow, i * 0.103, 0.32, 0.127, 0.107, 0.107, 0.027)
-      b.block(coat, i * 0.103, 0.355, 0.143, 0.113, 0.028, 0.014)
-      b.block(0xb5a071, i * 0.115, 0.427, 0.131, 0.065, 0.014, 0.012)
-      b.tube(
-        shadow,
-        [
-          [i * 0.108, 0.49, 0.03],
-          [i * 0.074, 0.456, 0.115],
-          [i * 0.049, 0.416, 0.142],
-        ],
-        [0.043, 0.037, 0.008]
-      )
-    }
-    b.block(black, 0, 0.015, 0.003, 0.398, 0.063, 0.302)
-    b.block(metal, 0, 0.016, 0.16, 0.083, 0.045, 0.009)
-  }
-  if (!low && variant !== 'yak') {
+  if (krit) jacket(b, coat, shadow)
+  else if (!low && variant !== 'yak') {
     b.tube(
       shadow,
       [
@@ -1128,216 +1113,168 @@ export function human(parent, variant = 'krit', costume = null) {
     )
   }
   b.finish()
-  let face = shape(head, low)
-  face.vertical(
-    skin,
-    [
-      [-0.006, 0, 0.059, 0.032, 0.037],
-      [0.016, 0, 0.04, 0.057, 0.066],
-      [0.064, 0, 0.025, 0.078, 0.081],
-      [0.106, 0, 0.017, 0.081, 0.087],
-      [0.139, 0, 0.015, 0.081, 0.083],
-      [0.18, 0, 0.008, 0.073, 0.069],
-      [0.214, 0, 0.011, 0.038, 0.034],
-    ],
-    n,
-    0.87,
-    (k, x, z) => 0.84 + 0.15 * z + 0.07 * sin(2 * k)
-  )
-  face.vertical(
-    hair,
-    [
-      [0.018, 0, -0.029, 0.059, 0.061],
-      [0.065, 0, -0.03, 0.092, 0.084],
-      [0.127, 0, -0.011, 0.095, 0.101],
-      [0.172, 0, 0.002, 0.091, 0.108],
-      [0.205, 0, 0.004, 0.082, 0.088],
-      [0.231, 0, 0.012, 0.054, 0.063],
-      [0.238, 0, 0.012, 0.017, 0.028],
-    ],
-    n
-  )
-  face.vertical(
-    skin,
-    [
-      [0.058, 0, 0.105, 0.014, 0.009],
-      [0.069, 0, 0.11, 0.014, 0.014],
-      [0.112, 0, 0.093, 0.009, 0.012],
-    ],
-    7
-  )
+  const face = shape(head, low)
   const who = costume ? 'Witness' : { krit: 'Krit', medic: 'Dr. Fah', guard: 'Guard', dao: 'Dao' }[variant]
   const eyes = who ? link(head, 0, 0.094, 0) : null
   const lips = who ? link(head, 0, 0.041, 0) : null
   const gaze = eyes ? shape(eyes) : null
   const grin = krit ? link(head, 0, 0.041, 0) : null
-  if (grin) {
-    const bow = shape(grin)
-    bow.tube(
-      0x5e2920,
-      [
-        [-0.028, 0.009, 0.102],
-        [-0.016, 0, 0.106],
-        [0, -0.004, 0.108],
-        [0.016, 0, 0.106],
-        [0.028, 0.01, 0.103],
-      ],
-      [0.0019, 0.0032, 0.0033, 0.0032, 0.0017]
-    )
-    bow.finish()
+  const wrap = link(head),
+    iris = krit ? link(eyes) : null,
+    brows = krit ? link(head) : null
+  if (krit) {
     grin.visible = false
-  }
-  if (who) {
-    const lip = shape(lips)
-    lip.ball(0x492025, 0, 0, 0.107, 0.022, 0.009, 0.004, 10)
-    lip.tube(
-      0x622d27,
+    handlerPortrait({
+      head: face,
+      mask: shape(wrap),
+      lips: shape(lips),
+      grin: shape(grin),
+      gaze,
+      iris: shape(iris),
+      brows: shape(brows),
+      skin,
+      hair,
+      low,
+    })
+  } else {
+    face.vertical(
+      skin,
       [
-        [-0.023, 0.003, 0.105],
-        [0, 0.001, 0.109],
-        [0.023, 0.003, 0.105],
+        [-0.006, 0, 0.059, 0.032, 0.037],
+        [0.016, 0, 0.04, 0.057, 0.066],
+        [0.064, 0, 0.025, 0.078, 0.081],
+        [0.106, 0, 0.017, 0.081, 0.087],
+        [0.139, 0, 0.015, 0.081, 0.083],
+        [0.18, 0, 0.008, 0.073, 0.069],
+        [0.214, 0, 0.011, 0.038, 0.034],
       ],
-      0.002,
-      5
+      n,
+      0.87,
+      (k, x, z) => 0.84 + 0.15 * z + 0.07 * sin(2 * k)
     )
-    lip.finish()
-  } else
-    face.tube(
-      0x733f36,
+    face.vertical(
+      hair,
       [
-        [-0.02, 0.042, 0.105],
-        [0, 0.041, 0.108],
-        [0.02, 0.042, 0.105],
+        [0.018, 0, -0.029, 0.059, 0.061],
+        [0.065, 0, -0.03, 0.092, 0.084],
+        [0.127, 0, -0.011, 0.095, 0.101],
+        [0.172, 0, 0.002, 0.091, 0.108],
+        [0.205, 0, 0.004, 0.082, 0.088],
+        [0.231, 0, 0.012, 0.054, 0.063],
+        [0.238, 0, 0.012, 0.017, 0.028],
       ],
-      0.003,
-      5
+      n
     )
-  for (let i of [-1, 1]) {
-    face.ball(skin, i * 0.082, 0.073, 0.018, 0.016, 0.029, 0.02, 6)
+    face.vertical(
+      skin,
+      [
+        [0.058, 0, 0.105, 0.014, 0.009],
+        [0.069, 0, 0.11, 0.014, 0.014],
+        [0.112, 0, 0.093, 0.009, 0.012],
+      ],
+      7
+    )
     if (who) {
-      gaze.ball(0xd5aa89, i * 0.033, 0, 0.104, 0.016, 0.009, 0.005, 10)
-      gaze.ball(0x2b1c18, i * 0.032, 0, 0.106, 0.0108, 0.009, 0.006, 10)
-      gaze.ball(0xfff7d9, i * 0.032 - 0.0025, 0.003, 0.112, 0.0024)
-      gaze.tube(
-        hair,
+      const lip = shape(lips)
+      lip.ball(0x492025, 0, 0, 0.107, 0.022, 0.009, 0.004, 10)
+      lip.tube(
+        0x622d27,
         [
-          [i * 0.018, 0, 0.109],
-          [i * 0.031, 0.008, 0.106],
-          [i * 0.049, 0.005, 0.1],
+          [-0.023, 0.003, 0.105],
+          [0, 0.001, 0.109],
+          [0.023, 0.003, 0.105],
         ],
-        0.0025,
-        6
+        0.002,
+        5
       )
+      lip.finish()
+    } else
       face.tube(
-        hair,
+        0x733f36,
         [
-          [i * 0.014, 0.114, 0.108],
-          [i * 0.041, 0.116, 0.101],
-          [i * 0.062, 0.111, 0.082],
+          [-0.02, 0.042, 0.105],
+          [0, 0.041, 0.108],
+          [0.02, 0.042, 0.105],
         ],
-        0.0047
+        0.003,
+        5
       )
-      if (krit)
+    for (let i of [-1, 1]) {
+      face.ball(skin, i * 0.082, 0.073, 0.018, 0.016, 0.029, 0.02, 6)
+      if (who) {
+        gaze.ball(0xd5aa89, i * 0.033, 0, 0.104, 0.016, 0.009, 0.005, 10)
+        gaze.ball(0x2b1c18, i * 0.032, 0, 0.106, 0.0108, 0.009, 0.006, 10)
+        gaze.ball(0xfff7d9, i * 0.032 - 0.0025, 0.003, 0.112, 0.0024)
+        gaze.tube(
+          hair,
+          [
+            [i * 0.018, 0, 0.109],
+            [i * 0.031, 0.008, 0.106],
+            [i * 0.049, 0.005, 0.1],
+          ],
+          0.0025,
+          6
+        )
         face.tube(
           hair,
           [
-            [i * 0.058, 0.174, 0.082],
-            [i * 0.08, 0.143, 0.068],
-            [i * 0.083, 0.091, 0.017],
+            [i * 0.014, 0.114, 0.108],
+            [i * 0.041, 0.116, 0.101],
+            [i * 0.062, 0.111, 0.082],
           ],
-          [0.017, 0.01, 0.005]
+          0.0047
         )
-    } else {
-      if (variant === 'wanderer') {
-        face.ball(0x262727, i * 0.033, 0.094, 0.101, 0.026, 0.016, 0.009, 5)
-        face.ball(0xffcc6d, i * 0.033, 0.094, 0.111, 0.013, 0.007, 0.005, 5)
-        face.ball(0x34332b, 0, 0.041, 0.105, 0.019, 0.014, 0.009, 6)
-      } else face.ball(black, i * 0.033, 0.094, 0.101, 0.011, 0.004, 0.003, 5)
-      face.tube(
+      } else {
+        if (variant === 'wanderer') {
+          face.ball(0x262727, i * 0.033, 0.094, 0.101, 0.026, 0.016, 0.009, 5)
+          face.ball(0xffcc6d, i * 0.033, 0.094, 0.111, 0.013, 0.007, 0.005, 5)
+          face.ball(0x34332b, 0, 0.041, 0.105, 0.019, 0.014, 0.009, 6)
+        } else face.ball(black, i * 0.033, 0.094, 0.101, 0.011, 0.004, 0.003, 5)
+        face.tube(
+          hair,
+          [
+            [i * 0.012, 0.111, 0.105],
+            [i * 0.039, 0.114, 0.098],
+            [i * 0.057, 0.112, 0.087],
+          ],
+          0.004,
+          4
+        )
+      }
+    }
+    gaze?.finish()
+    if (variant === 'medic' || variant === 'dao') {
+      const pony = shape(ponytail, low)
+      pony.tube(
         hair,
         [
-          [i * 0.012, 0.111, 0.105],
-          [i * 0.039, 0.114, 0.098],
-          [i * 0.057, 0.112, 0.087],
+          [0, 0, 0],
+          [0, 0.022, -0.058],
+          [0.023, -0.012, -0.099],
+          [0.031, -0.08, -0.13],
+          [0.024, -0.162, -0.156],
+          [-0.002, -0.214, -0.178],
         ],
-        0.004,
-        4
+        [0.041, 0.051, 0.05, 0.045, 0.029, 0.006],
+        n
       )
-    }
-  }
-  gaze?.finish()
-  const wrap = link(head)
-  if (krit) {
-    face.ball(hair, 0, 0.198, -0.006, 0.097, 0.06, 0.113, n)
-    for (let i = -3; i <= 3; i++) {
-      let x = 0.021 * i
-      const taper = 0.0028 * i * i
-      face.tube(
-        hair,
+      pony.tube(
+        0x9e5830,
         [
-          [x, 0.175 - taper * 0.28, 0.079],
-          [x + 0.008, 0.224 - taper, 0.07],
-          [x + 0.022, 0.248 - taper, 0.046],
-          [x - 0.01, 0.231 - taper, -0.056],
+          [0, 0.014, -0.029],
+          [0, 0.018, -0.044],
         ],
-        [0.017, 0.02, 0.015, 0.012],
-        7
+        0.049,
+        n
       )
+      pony.finish()
     }
-    const gauze = shape(wrap)
-    gauze.vertical(
-      0xded9c6,
-      [
-        [0.072, 0, 0.01, 0.097, 0.111],
-        [0.083, 0, 0.012, 0.098, 0.112],
-        [0.129, 0, 0.012, 0.098, 0.113],
-        [0.137, 0, 0.011, 0.095, 0.113],
-      ],
-      n,
-      0.93
-    )
-    gauze.tube(
-      0xbdb5a2,
-      [
-        [0.066, 0.093, -0.071],
-        [0.081, 0.034, -0.113],
-        [0.04, -0.048, -0.114],
-      ],
-      [0.018, 0.018, 0.011]
-    )
-    gauze.finish()
+    if (!costume && (variant === 'survivor' || variant === 'thief' || variant === 'guard')) {
+      face.ball(shadow, 0, 0.197, 0.006, 0.106, 0.068, 0.119, 8)
+      face.ball(shadow, 0, 0.17, 0.105, 0.105, 0.011, 0.091, 8)
+    }
+    face.finish()
   }
-  if (variant === 'medic' || variant === 'dao') {
-    const pony = shape(ponytail, low)
-    pony.tube(
-      hair,
-      [
-        [0, 0, 0],
-        [0, 0.022, -0.058],
-        [0.023, -0.012, -0.099],
-        [0.031, -0.08, -0.13],
-        [0.024, -0.162, -0.156],
-        [-0.002, -0.214, -0.178],
-      ],
-      [0.041, 0.051, 0.05, 0.045, 0.029, 0.006],
-      n
-    )
-    pony.tube(
-      0x9e5830,
-      [
-        [0, 0.014, -0.029],
-        [0, 0.018, -0.044],
-      ],
-      0.049,
-      n
-    )
-    pony.finish()
-  }
-  if (!costume && (variant === 'survivor' || variant === 'thief' || variant === 'guard')) {
-    face.ball(shadow, 0, 0.197, 0.006, 0.106, 0.068, 0.119, 8)
-    face.ball(shadow, 0, 0.17, 0.105, 0.105, 0.011, 0.091, 8)
-  }
-  face.finish()
   const radio = link(torso, -0.14, 0.282, 0.161)
   if (krit) {
     let unit = shape(radio)
@@ -1346,7 +1283,11 @@ export function human(parent, variant = 'krit', costume = null) {
     unit.block(black, -0.028, 0.11, -0.015, 0.009, 0.113, 0.009)
     unit.finish()
   }
-  if (krit || variant === 'survivor') {
+  if (krit) {
+    const gear = shape(pack, low)
+    fieldPack(gear, pack, low)
+    gear.finish()
+  } else if (variant === 'survivor') {
     const bag = shape(pack, low)
     bag.vertical(
       canvas,
@@ -1490,7 +1431,8 @@ export function human(parent, variant = 'krit', costume = null) {
       n,
       0.86
     )
-    if (!low) {
+    if (krit) fatigues(upper, lower, shoe, side, denim)
+    else if (!low) {
       upper.block(0x40463e, side * 0.08, -0.211, 0, 0.029, 0.13, 0.125)
       upper.block(0x535549, side * 0.086, -0.157, 0, 0.033, 0.042, 0.14)
       upper.block(black, side * 0.104, -0.161, 0, 0.006, 0.012, 0.016)
@@ -1533,7 +1475,7 @@ export function human(parent, variant = 'krit', costume = null) {
       0.55
     )
     shoe.loft(
-      costume ? (costume.shoes ? 0xfff7da : 0x161822) : 0x644630,
+      costume ? (costume.shoes ? 0xfff7da : 0x161822) : krit ? 0x35312c : 0x644630,
       [
         [-0.066, 0, 0.007, 0.051, 0.039],
         [-0.026, 0, 0.022, 0.066, 0.061],
@@ -1545,7 +1487,7 @@ export function human(parent, variant = 'krit', costume = null) {
       n,
       0.65
     )
-    if (!low)
+    if (!low && !krit)
       for (let k = 0; k < 3; k++)
         shoe.tube(
           sock,
@@ -1566,35 +1508,38 @@ export function human(parent, variant = 'krit', costume = null) {
     const sleeve = shape(arm, low),
       cuff = shape(fore, low),
       fingers = shape(palm, low)
-    sleeve.vertical(
-      coat,
-      [
-        [-0.306, 0, 0.003, 0.055, 0.053],
-        [-0.262, 0, 0, 0.066, 0.064],
-        [-0.226, 0, -0.006, 0.067, 0.07],
-        [-0.172, 0, 0.004, 0.065, 0.072],
-        [-0.071, 0, -0.002, 0.077, 0.081],
-        [-0.027, 0, 0.002, 0.085, 0.086],
-        [0.037, 0, 0.006, 0.069, 0.064],
-        [0.053, 0, 0.004, 0.041, 0.04],
-      ],
-      n
-    )
-    cuff.vertical(
-      krit ? skin : coat,
-      [
-        [-0.286, 0, 0, 0.044, 0.045, shadow],
-        [-0.261, 0, 0, 0.046, 0.048, shadow],
-        [-0.239, 0, 0.004, 0.061, 0.058],
-        [-0.196, 0, 0.006, 0.057, 0.063],
-        [-0.11, 0, 0.001, 0.066, 0.067],
-        [-0.073, 0, -0.011, 0.071, 0.075],
-        [-0.044, 0, -0.003, 0.062, 0.067, shadow],
-        [-0.031, 0, 0.003, 0.076, 0.072],
-        [0.015, 0, -0.006, 0.058, 0.063],
-      ],
-      n
-    )
+    if (krit) uniformSleeve(sleeve, cuff, arm, side, coat, shadow, skin, low)
+    else {
+      sleeve.vertical(
+        coat,
+        [
+          [-0.306, 0, 0.003, 0.055, 0.053],
+          [-0.262, 0, 0, 0.066, 0.064],
+          [-0.226, 0, -0.006, 0.067, 0.07],
+          [-0.172, 0, 0.004, 0.065, 0.072],
+          [-0.071, 0, -0.002, 0.077, 0.081],
+          [-0.027, 0, 0.002, 0.085, 0.086],
+          [0.037, 0, 0.006, 0.069, 0.064],
+          [0.053, 0, 0.004, 0.041, 0.04],
+        ],
+        n
+      )
+      cuff.vertical(
+        coat,
+        [
+          [-0.286, 0, 0, 0.044, 0.045, shadow],
+          [-0.261, 0, 0, 0.046, 0.048, shadow],
+          [-0.239, 0, 0.004, 0.061, 0.058],
+          [-0.196, 0, 0.006, 0.057, 0.063],
+          [-0.11, 0, 0.001, 0.066, 0.067],
+          [-0.073, 0, -0.011, 0.071, 0.075],
+          [-0.044, 0, -0.003, 0.062, 0.067, shadow],
+          [-0.031, 0, 0.003, 0.076, 0.072],
+          [0.015, 0, -0.006, 0.058, 0.063],
+        ],
+        n
+      )
+    }
     if (!low) {
       // Individual finger joints make the handler’s reach legible in close-up.
       fingers.vertical(
@@ -1685,12 +1630,6 @@ export function human(parent, variant = 'krit', costume = null) {
       stick.ball(0xecece6, 0, -1.233, 0, 0.022)
       stick.finish()
     }
-    if (krit) {
-      sleeve.block(shadow, side * 0.071, -0.093, 0, 0.012, 0.096, 0.089)
-      sleeve.ball(0xeab858, side * 0.078, -0.088, 0, 0.008, 0.029, 0.029, 8)
-      sleeve.block(0x344557, 0, -0.254, 0, 0.13, 0.05, 0.143)
-      if (side === 1) cuff.block(black, 0, -0.241, 0, 0.097, 0.032, 0.103)
-    }
     sleeve.finish()
     cuff.finish()
     fingers.finish()
@@ -1776,12 +1715,19 @@ export function human(parent, variant = 'krit', costume = null) {
       const open = mouthOpen(who)
       eyes.visible = !krit || !wrap.visible
       eyes.scale.y = action === 'faint' ? 0.07 : 1 - blink(t, krit ? 0.3 : 1.91) * 0.93
-      lips.scale.y = mix(lips.scale.y, 0.33 + open * 1.14, unit(22 * dt))
+      lips.scale.y = mix(lips.scale.y, (krit ? 0.63 : 0.33) + open * 1.14, unit(22 * dt))
       lips.position.y = 0.042 - 0.005 * open
       lips.scale.x = 1 + 0.12 * open
       if (grin) {
-        grin.visible =
-          !wrap.visible && (action === 'pet' || action === 'offer' || cane.visible) && lips.scale.y < 0.43
+        const kind = action === 'offer' || action === 'pet' || action === 'comfort'
+        if (kind) eyes.scale.y *= 0.84 + 0.046 * sin(1.9 * t)
+        iris.position.set(
+          0.00094 * Math.tanh(3 * sin(1.13 * t)) + 0.00031 * sin(11 * t),
+          kind ? -0.00056 : 0.00016 * cos(t * 4),
+          0
+        )
+        brows.position.y = (kind ? 0.0016 : 0) + 0.00055 * sin(1.83 * t) + 0.0017 * open
+        grin.visible = !wrap.visible && (kind || cane.visible) && lips.scale.y < 0.75
         lips.visible = !grin.visible
       }
     }
@@ -1831,7 +1777,10 @@ export function human(parent, variant = 'krit', costume = null) {
       torso.rotation.x += action === 'duck' ? 1.06 : 0.38
       head.rotation.x += 0.34
     }
-    if (action === 'offer') head.rotation.x += 0.29
+    if (action === 'offer') {
+      head.rotation.x += 0.29
+      head.rotation.z += 0.058 + 0.022 * sin(2.4 * t)
+    }
     ponytail.rotation.z = 0.25 * step + 0.04 * sin(3 * t)
     ponytail.rotation.x = 0.07 * sin(t * 3.2) + 0.17 * cos(phase * tau * 2) * move - 0.5 * bow
     pack.rotation.x = 0.031 * step

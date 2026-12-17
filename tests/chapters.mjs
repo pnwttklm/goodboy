@@ -106,6 +106,23 @@ try {
           i++
         ) {
           const s = g.level.s
+          if (g.id === 'ward' && g.mode === 'movie') {
+            const { mochi, krit } = g.level.view
+            const hand = krit.hand.getWorldPosition(krit.hand.position.clone())
+            const point = hand.clone()
+            if (
+              s.phase === 'found' &&
+              krit.wrap.visible &&
+              hand.distanceTo(mochi.head.localToWorld(point.set(0.032, 0.153, -0.042))) < 0.06
+            )
+              actions.push('head pat')
+            if (
+              s.phase === 'home' &&
+              !krit.wrap.visible &&
+              hand.distanceTo(mochi.mouth.getWorldPosition(point)) < 0.02
+            )
+              actions.push('biscuit')
+          }
           if (g.mode === 'play') {
             if (s?.impact) actions.push(s.impact.kind)
             if (s?.boss?.followUp) actions.push('return')
@@ -160,6 +177,7 @@ try {
       for (const e of ['bell', 'crater', 'counter', 'return']) assert(contacts.has(e), e)
     if (id === 'siam' || full) for (const e of ['two flares', 'divert']) assert(contacts.has(e), e)
     if (id === 'ward' || full) {
+      for (const gesture of ['head pat', 'biscuit']) assert(contacts.has(gesture), gesture)
       assert.equal(await p.textContent('#heading'), 'Good boy.')
       assert(await p.locator('#picture canvas').isVisible())
     }

@@ -38,6 +38,8 @@ The [Afterlight guide](https://learn.chatgpt.com/blog/building-afterlight-with-a
 
 We used [Shuto Edenfall](https://shuto-edenfall.tokengremlin.chatgpt.site/) to study street reflections and readable silhouettes in traffic. [Grand Palace Bangkok](https://grand-palace-bangkok.tonzu69.chatgpt.site/) informed the stepped halls and gold roof detail at Sanam Luang. [Rain in the Rice Valley](https://rain-in-the-rice-valley.cheekycress64.chatgpt.site/) suggested how to combine fine rain, vegetation and surface movement. The scene geometry, material work and choreography are local to this game.
 
+Krit wears a service pack, a Thai shoulder patch and the red thread on his wrist. The gauze follows his face and clears his ears. When he recognizes the scarf, his eyes and mouth animate with the dialogue. The chapter test measures his hand against Mochi’s head at the bedside and his muzzle when the biscuit changes hands.
+
 ## Presentation and checks
 
 Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case, save Mali, retrieve the guidebook, cast two flares, recover the key, counter Muay Kai, rescue Krit and take the leash. The photo ends the pitch. The MIT epilogue and Sunday fetch have separate demos.
