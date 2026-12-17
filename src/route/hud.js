@@ -334,6 +334,16 @@ export function routeHud(g, s, view, cam, fx) {
       else if (atBell && s.boss.move !== 'brace')
         info = touch() ? 'Tap Bark by the bell' : 'E  ·  Bark by the bell'
     }
+    if (g.presenter) {
+      // Discovery, danger and feedback stay on screen. The controls
+      // come back on the first frame after manual takeover.
+      if (id === 'cloud') info = ''
+      else if (field) info = s.pain > 0.37 ? 'Mochi stumbled' : ''
+      else if (id === 'motorway')
+        info = s.gripping ? 'The latch is stuck' : s.chasing ? 'They heard the leash' : ''
+      else if (id === 'yaowarat' && near) info = ''
+      else if (id === 'siam' && !s.beacon) info = s.chasing ? 'They heard us' : ''
+    }
     if (g.presenter && id === 'siam' && s.beacon?.age > 0.69 && s.diverted) {
       info =
         (s.beacon.age < 1.79 ? 'They’re turning' : 'Red flare') +

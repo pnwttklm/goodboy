@@ -1430,7 +1430,7 @@
 #sheet.chapter-list #copy {font-size:16px}
 #sheet.chapter-list #options {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr) 90px);
+  grid-template-columns:repeat(2,minmax(0,1fr) 115px);
   margin-top:20px;
   gap:8px 0;
   align-items:stretch;
@@ -1472,6 +1472,25 @@
   border-left:8px solid;
   border-right:0;
 }
+#sheet.chapter-list [data-show]::after {
+  content:attr(data-time);
+  color:#f1e5d2;
+  font:600 12px 'IBM Plex Mono', monospace;
+  letter-spacing:0;
+  margin-left:2px;
+}
+#links #showcase {
+  color:#ffd27b;
+  display:inline-flex;
+  align-items:center;
+  gap:.46em;
+}
+#links #showcase::before {
+  content:'';
+  border-block:.32em solid transparent;
+  border-left:.51em solid currentColor;
+}
+#links #showcase:hover, #links #showcase:focus-visible {color:white}
 #sheet.chapter-list button:is(:hover,:focus-visible){
   background:#375354;
   color:#fff;
@@ -1489,10 +1508,14 @@
 #sheet.chapter-list button:nth-last-child(2):is(:hover,:focus-visible){background:#ffda94}
 #sheet.chapter-list button:last-child{justify-content:flex-end;justify-self:end}
 @media (max-width:700px){
-  #sheet.chapter-list #options {grid-template-columns:minmax(0,1fr) 78px}
+  #sheet.chapter-list #options {grid-template-columns:minmax(0,1fr) 112px}
   #sheet.chapter-list [data-play]:nth-child(4n+3) {margin-left:0}
   #sheet.chapter-list button {padding:8px; font-size:15px}
   #sheet.chapter-list button:nth-last-child(-n+2) {grid-column:span 1}
+}
+@media (max-width: 363px) {
+  #sheet.chapter-list #options {grid-template-columns:minmax(0,1fr) 94px}
+  #sheet.chapter-list [data-show]::before {display:none}
 }
 @media(max-height:580px) {
   #sheet.chapter-list {padding-block:14px}
@@ -1505,6 +1528,23 @@
 }
 .presenting :is(#kit,#actions,#stick,#controls) {display:none!important}
 .presenting #direction {pointer-events:none}
+.presenting #radar {display:none!important}
+.presenting #dark #answer {
+  background:none;
+  color:var(--mint);
+  border:1px solid #aaf7e45c;
+  padding:.52em 1.47em;
+  font:16px Label;
+  letter-spacing:.125em;
+}
+.presenting #dark #answer:hover {background:#aaf7e428}
+.presenting :is(#talk, #subtitles) {text-wrap:balance}
+@media (min-width: 760px) {
+  .presenting.district-view #hud #talk {bottom:calc(var(--bottom) + 54px)}
+}
+@media (max-width: 760px) {
+  .presenting #hud #talk {bottom:calc(var(--bottom) + 52px)}
+}
 #showCue {
   position:absolute;
   right:var(--edge);

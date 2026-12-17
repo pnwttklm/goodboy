@@ -146,7 +146,7 @@ export function riverScene(g, data) {
     }
     g.ambience(dt, s.player.speed, s.closeCall * 0.5)
     view.draw(s, dt, yaw, pitch)
-    riverHUD(s, view, yaw, touch(), stamp, notice)
+    riverHUD(s, view, yaw, touch(), stamp, notice, !!g.presenter)
     if (stamp - lastMap > 0.1) {
       canalMap(s, yaw)
       lastMap = stamp

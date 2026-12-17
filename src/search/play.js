@@ -500,6 +500,11 @@ export function searchScene(g, data = {}) {
               : 'Click to follow or steer with WASD'
     }
     if (playing && until > s.clock) msg = hint
+    if (g.presenter && playing) {
+      // Let the audience see the two clues before the recall.
+      if (cam) msg = selection ? '' : s.listen ? 'One passenger matches both' : ''
+      if (memory) msg = selection ? nameOf(selection) : ''
+    }
     display('alert', msg)
     text('filters', info)
     $('senseGlow').style.opacity = s.sniff ? 0.78 : 0

@@ -154,15 +154,17 @@ export function wardScene(g, save) {
     )
     display(
       'alert',
-      near
-        ? touch()
-          ? 'Tap Nuzzle'
-          : 'R · Nuzzle Krit'
-        : active
-          ? 'Follow the golden pawprints'
-          : touch()
-            ? 'Tap Scent to find Krit'
-            : 'F · Pick up Krit’s scent'
+      g.presenter
+        ? ''
+        : near
+          ? touch()
+            ? 'Tap Nuzzle'
+            : 'R · Nuzzle Krit'
+          : active
+            ? 'Follow the golden pawprints'
+            : touch()
+              ? 'Tap Scent to find Krit'
+              : 'F · Pick up Krit’s scent'
     )
   }
   function reunion() {

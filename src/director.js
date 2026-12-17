@@ -21,6 +21,32 @@ function stick(yaw, x, z, look) {
 export class Presenter {
   constructor(single = null) {
     this.single = single
+    this.planTime = 0
+    this.last = performance.now()
+  }
+  // Time from the button press includes loading, shader compilation and
+  // missed frames. Resume resets only the last sample, keeping menu time out.
+  elapsed(dt, manual, now = performance.now()) {
+    const seconds = manual ? dt : Math.max(0, (now - this.last) / 1000)
+    this.last = now
+    return seconds
+  }
+  // Aim for four minutes of scenes and movement, leaving a minute of
+  // headroom on the stage computer. Restore lost time on the longer runs.
+  // Dialogue, films, dark calls and individual demos play at normal speed.
+  pace(dt, mode, id, time) {
+    if (this.single) return dt
+    if (mode !== 'play') {
+      this.planTime += dt
+      return dt
+    }
+    const long = id === 'motorway' || id === 'cloud' || id === 'ward'
+    const base = long ? 1.32 : id === 'field' ? 1.1 : 1.16
+    const behind = Math.max(0, time - this.planTime - 2)
+    const extra = Math.min(long ? 0.38 : id === 'field' ? 0.09 : 0.24, behind * 0.027)
+    const step = Math.min(0.105, dt * (base + extra))
+    this.planTime += step / base
+    return step
   }
   reset(level) {
     this.level = level
@@ -132,12 +158,12 @@ export class Presenter {
           : { start: 'unlink', out: 'lift', up: 'radio', down: 'lift', back: 'link' }[phase]
         if (near === want) {
           if (!this.arrived) this.arrived = this.time
-          if (!s.cools.paw && this.time - this.arrived > 0.21) {
+          if (!s.cools.paw && this.time - this.arrived > (shop ? 0.46 : 0.21)) {
             this.arrived = 0
             return this.press(
               'paw',
               {
-                shop: 'Pack two red flares',
+                shop: 'Two flares and a treat',
                 link: 'Clip the lead',
                 unlink: 'Wait here, Krit',
                 radio: 'Fetch the guidebook',
@@ -148,9 +174,13 @@ export class Presenter {
           return still
         }
         this.arrived = 0
-        if (!shop && phase !== 'start' && this.once('trail', 0.28))
+        if (!shop && phase !== 'start' && this.time >= this.until && this.once('trail', 0.28))
           this.press('sense', phase === 'back' ? 'Follow his whistle' : 'Follow the scent')
-        return this.walk(shop ? plan.shop : s.goal[1])
+        // Back out down the aisle before panning to the lift. Looking
+        // toward the lift immediately would pass through the shelves.
+        const path = this.walk(shop ? plan.shop : s.goal[1])
+        if (phase === 'out' && !shop && p.x > 4.4 && p.z > 9.6 && p.z < 13) path.look = angleTo(p, plan.shop)
+        return path
       }
       case 'siam': {
         if (s.hp < 3 && s.story.treats) this.press('snack', 'Catch your breath')

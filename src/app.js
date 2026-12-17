@@ -8,6 +8,7 @@ import { Sound } from './sound.js'
 import { speechCue, speechTick } from './people.js'
 import { Score } from './score.js'
 import { searchScene } from './search/play.js'
+import { NextDistrict } from './route/ahead.js'
 import { districtScene } from './route/journey.js'
 import { riverScene } from './river.js'
 import { trialMenu, trialWon } from './trials.js'
@@ -38,6 +39,12 @@ const stops = Object.keys(chapters).filter(
   (id) => id !== 'pier' && id !== 'memory' && id !== 'arrival' && id !== 'park'
 )
 const allStops = [...stops, 'park']
+// Approximate standalone rehearsal times, in seconds. Continuous mode
+// quickens longer walks and stops at the family portrait.
+const chapterSeconds = {
+  airport: 28, motorway: 17, cloud: 60, siam: 23, yaowarat: 31,
+  field: 46, river: 25, ward: 40, campus: 25, park: 19,
+}
 const durationLabel = (seconds) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 const fresh = () => ({
@@ -155,7 +162,10 @@ class Journey {
     save('options', options)
   }
   setPresenter(driver = null) {
+    this.ahead?.release()
+    this.ahead = driver && !driver.single ? new NextDistrict() : null
     this.presenter = driver
+    if (!driver && this.mode === 'dark' && this.answerTitle) text('answer', this.answerTitle)
     document.body.classList.toggle('presenting', !!driver)
     text('showCue', '')
     hide('showCue')
@@ -172,7 +182,7 @@ class Journey {
     this.panel(
       'Team Infinite Corridor   /   Pitch mode',
       'Watch the story',
-      '<p>From the airport to Siriraj in under five minutes. Mochi plays live, with one bell and one river rescue. Your checkpoint stays safe.</p><p><b>Esc</b> Pause or change chapters  ·  <b>H</b> Take control<br><b>N</b> Next chapter  ·  <b>Enter</b> Skip a film</p>',
+      '<p>Follow Mochi from the airport to Siriraj in about four minutes. He plays live and your checkpoint stays safe.</p><p><b>Esc</b> Pause or change chapters  ·  <b>H</b> Take control<br><b>N</b> Next chapter  ·  <b>Enter</b> Skip a film</p>',
       [
         ['Start demo', () => this.show('airport')],
         ['Start at Cloud 11', () => this.show('cloud')],
@@ -291,7 +301,7 @@ class Journey {
     this.panel(
       'Bangkok   /   Choose a stop',
       'Chapters',
-      '<p>Choose a chapter to replace your checkpoint. <b>Demo</b> plays that chapter hands-free. Demos and bonus chapters never save.</p>',
+      '<p>A story chapter replaces your checkpoint. <b>Demo</b> plays it hands-free and keeps your save. Times are approximate.</p>',
       [...buttons, ['Watch full story', () => this.show('airport')], ['Back', back]],
       back,
       'chapter-list'
@@ -302,6 +312,8 @@ class Journey {
         demo = list[2 * i + 1]
       play.dataset.play = id
       demo.dataset.show = id
+      demo.dataset.time = durationLabel(chapterSeconds[id])
+      demo.title = 'Watch ' + chapters[id][1] + ' · about ' + demo.dataset.time
       demo.setAttribute('aria-label', 'Demo · ' + chapters[id][1])
       if (paused && chapterOf(this.id) === id) play.setAttribute('aria-current', 'step')
     })
@@ -440,6 +452,7 @@ class Journey {
     this.input.clear()
     document.activeElement?.blur()
     prev = performance.now()
+    if (this.presenter) this.presenter.last = prev
     sound.unlock()
     sound.pause(false)
   }
@@ -522,7 +535,7 @@ class Journey {
         document.fonts.load('700 32px "Noto Sans Thai"', 'กรุงเทพ'),
         document.fonts.load('32px Head'),
         nextFrame(),
-        wait(manual ? 0 : fromTitle ? 64 : 342),
+        wait(manual ? 0 : fromTitle ? 64 : this.presenter ? 172 : 342),
       ])
       this.releaseLevel()
       resetHud()
@@ -536,8 +549,9 @@ class Journey {
       hide('stageClock', !this.demo)
       sound.hush(false)
       sound.scene(id)
-      this.level = chapters[id][2](this, data)
-      lightSet(id, this.level.view)
+      const prepared = this.ahead?.take(id, this.story)
+      this.level = prepared || chapters[id][2](this, data)
+      if (!prepared) lightSet(id, this.level.view)
       this.presenter?.reset(this.level)
       this.level.start?.()
       this.frame(0)
@@ -591,7 +605,8 @@ class Journey {
     hide('dark', false)
     hide('cinema')
     caption('recall', words)
-    text('answer', title)
+    this.answerTitle = title
+    text('answer', this.presenter ? title.replace(/^E\s*·\s*/, '') : title)
     this.respond = cb
     this.log(words)
     this.score('silence')
@@ -657,7 +672,11 @@ class Journey {
     if (this.mode === 'patrol') return this.watch.frame(dt)
     if (!['play', 'movie', 'dark'].includes(this.mode)) return
     if (this.demo) {
-      this.demoClock += dt
+      if (this.presenter) {
+        if (!manual && dt) this.ahead?.plan(this)
+        this.demoClock += this.presenter.elapsed(dt, manual)
+        dt = this.presenter.pace(dt, this.mode, this.id, this.demoClock)
+      } else this.demoClock += dt
       text('stageClock', (this.presenter ? 'AUTO   ' : 'DEMO   ') + durationLabel(this.demoClock) + '   N  ›')
     }
     speechTick(dt)

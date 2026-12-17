@@ -129,7 +129,7 @@ export function canalMap(s, yaw, large = false) {
   g.fillStyle = '#fff'
   g.fill()
 }
-export function riverHUD(s, world, yaw, touch, stamp, notice) {
+export function riverHUD(s, world, yaw, touch, stamp, notice, presenting = false) {
   const p = s.player,
     q = destination(s),
     d = dist(p, q),
@@ -187,6 +187,8 @@ export function riverHUD(s, world, yaw, touch, stamp, notice) {
     else if (s.saved === 2 && s.pilot)
       msg = touch ? 'Tap Listen to slow the current' : 'F · Listen to slow the current'
   }
+  if (presenting && !s.pupSave)
+    msg = s.closeCall > 0.12 ? 'Debris in the current' : near ? 'The ring is within reach' : ''
   $('alert').hidden = !msg
   $('alert').textContent = msg
   $('alert').style.background = s.pupSave > 0 ? '#13544fed' : msg.includes('!') ? '#702614ed' : '#0c1d22d9'
@@ -214,5 +216,6 @@ export function riverHUD(s, world, yaw, touch, stamp, notice) {
               : touch
                 ? 'Tap Swim or bark on cue'
                 : 'R · Swim or bark on cue'
+    if (presenting && !s.perfect) $('beat').textContent = cue ? 'Two short notes' : 'Listening for Krit'
   }
 }

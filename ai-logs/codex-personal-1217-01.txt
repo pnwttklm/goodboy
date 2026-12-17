@@ -427,3 +427,81 @@ The presenter cleared both rounds with all three health points and reached the c
 Codex
 
 All 55 tests pass, including new checks for the knee landing, a dodge near the arena edge, and the return charge. In a live keyboard run, I let Muay Kai hit Mochi and saw the boss meter cover the top of his head at close range. I’ll give the camera more headroom there before pushing.
+
+----------------------------------------------------
+
+Codex
+
+The revised camera kept both fighters in frame through the leap and the return charge. I’m now running the exact files staged for GitHub through Chrome and WebKit. That keeps the story update separate from the K9 Patrol changes still being edited in the shared folder.
+
+----------------------------------------------------
+
+Codex
+
+I pushed the [Muay Kai update](https://github.com/pnwttklm/goodboy/commit/a2b8a05f49e0887384ace41877d750fd65c39d28) to `main` and verified the remote commit. Both browsers completed the offline story without page errors or network requests. Next I’ll time the whole hands-free pitch from the Start demo click to the family photo, including loading time.
+
+----------------------------------------------------
+
+Codex
+
+The live rehearsal has passed the airport, Mali’s rescue, and the Cloud 11 handoff. A few scenes still ask the audience to press keys while Mochi is playing. I’ll replace those prompts with short descriptions of what he’s doing and keep the control hints for manual play.
+
+----------------------------------------------------
+
+Codex
+
+The first timed run exposed a pitch risk. By the pack fight, 3:01 of game time had taken about 3:50 on the wall clock. I’m measuring the pauses between scenes and testing a tighter cut so the audience gets the ending inside five minutes.
+
+----------------------------------------------------
+
+Codex
+
+The first cold run reached the photo in 5:25. The in-game timer showed 4:28 because it excluded most loading stalls. Once a scene was running, the median frame took 16.7 ms. The biggest pauses came when Cloud 11, Paragon, and Yaowarat first appeared, so I’ll work on scene preparation as well as pacing.
+
+----------------------------------------------------
+
+Codex
+
+I’m changing the demo clock to count loading time and exclude time spent in the pause menu. I’ll also shorten repeated travel and keep the dialogue and ending at their normal pace. A second run is measuring the same build without taking screenshots along the way.
+
+----------------------------------------------------
+
+Codex
+
+On the repeat run, the game reached the river in 3:31, about 44 seconds sooner. That suggests graphics already prepared on this Mac make a big difference. I’m adding background preparation for the next district so the team can start from a fresh browser more reliably.
+
+----------------------------------------------------
+
+Codex
+
+The repeat run finished in 4:38. I’m testing the new timing and loading changes now, and adding a check that launches each chapter’s Demo button, waits for it to finish, and verifies that the player’s existing checkpoint stays intact.
+
+----------------------------------------------------
+
+Codex
+
+The new run reached Cloud 11 with the cleaner demo HUD. I also changed the camera at the supply counter. It now follows Mochi back down the aisle before turning toward the lift, so the shelves stay out of the way.
+
+----------------------------------------------------
+
+Codex
+
+**The revised hands-free pitch reached the family photo in 4:07**, including loading, with 53 seconds to spare. The game clock was within a second of the external timer. I’ll repeat that check on the release build and test direct chapter starts at different frame rates.
+
+----------------------------------------------------
+
+Codex
+
+All ten chapter demos finished independently in Chrome and touch-mode WebKit. Esc, Back, Resume, N, Enter, and H worked, and the original save stayed unchanged throughout the demos. I’ll add the measured chapter lengths to the selector so you can choose a scene quickly during Q&A.
+
+----------------------------------------------------
+
+Codex
+
+The selector now shows an estimated time beside each Demo. I checked it on desktop, tablet, and phone layouts. The smallest phone needs a short vertical scroll, and every button remains reachable. I’ve also documented the controls, timing, and visual references in [DECISIONS.md]([local path]).
+
+----------------------------------------------------
+
+Codex
+
+The pre-push check caught a startup error in the isolated build. One line depended on camera code still being edited in the shared workspace. I’ve kept that line with the camera work and will rerun the offline tests before pushing. The GitHub version is unaffected.

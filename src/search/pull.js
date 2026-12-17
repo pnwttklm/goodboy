@@ -93,13 +93,17 @@ export function evacuation(g, view, crowd, group, back, bag, fog) {
     goal(next && run.pulling ? project(gap, 0.088) : null, 'Gap', null, true)
     display(
       'alert',
-      !run.pulling
-        ? touch()
-          ? 'Tap Pull to help Krit'
-          : 'R · Take the strain'
-        : !next
-          ? 'Keep pulling…'
-          : (touch() ? 'Steer ' : 'Move ') + arrow + (touch() ? ' or tap Bark' : ' or bark with E')
+      g.presenter
+        ? wait
+          ? 'The crowd closes in'
+          : ''
+        : !run.pulling
+          ? touch()
+            ? 'Tap Pull to help Krit'
+            : 'R · Take the strain'
+          : !next
+            ? 'Keep pulling…'
+            : (touch() ? 'Steer ' : 'Move ') + arrow + (touch() ? ' or tap Bark' : ' or bark with E')
     )
     $('red').style.opacity = g.options.relaxed ? 0 : clamp(0.56 - run.air / 25, 0, 0.5)
   }

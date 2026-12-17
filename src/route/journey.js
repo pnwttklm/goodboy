@@ -17,9 +17,9 @@ import { effects } from './effects.js'
 import { films } from './films.js'
 
 const districts = { motorway, cloud, siam, yaowarat, field }
-export function districtScene(g, data = {}) {
-  const id = g.id,
-    s = new Route(id, g.story, data, emit, g.demo)
+export function districtScene(g, data = {}, id = g.id) {
+  const storyAtEntry = id === g.id ? g.story : { ...g.story }
+  const s = new Route(id, storyAtEntry, data, emit, g.demo)
   // The live pitch has time to show the feint after the first knee.
   // Keep the shortened, player-controlled rehearsal at one opening.
   if (id === 'field' && g.presenter) s.winCount = 2

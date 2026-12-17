@@ -10,16 +10,16 @@ The clearest moment was a question in the dark. The player already knew the answ
 | --- | --- |
 | Follow Mochi and Krit | The team chose these names. Krit is his police partner and the person he trusts. The shepherd in the supplied Tripo export wears a working vest, a red scarf and a small amulet. |
 | Make the clue audible | The clinic volunteer smells of jasmine balm. Mochi can follow that smell and recognize a voice. Krit understands Dr. Fah’s directions. The radio naturally leads to the hospital. |
-| Use Cloud 11 floor 7 | The team’s competition notes place the main event on seven. The empty jam room, shop and emergency route are a reconstruction. The supplied garden and lift position anchor the playable route. |
+| Use Cloud 11 floor 7 | The team placed the jam on seven. Follow the [visitor directions for theCOMMONS](https://thecommonsbkk.com/cloud-11/contact) to food and shops on five. Leave Krit at the GrandStand, stock up, ride the lift and follow jasmine to the guidebook. The [architect’s project images](https://snohetta.prezly.com/snohettas-cloud-11-completed-in-thailand-with-the-countrys-largest-elevated-creative-park) informed the bridges, glass and elevated park. Our playable floor plan is fictional. |
 | Keep an ordinary promise | The biscuit in the airport returns at discharge. A bark from the train window leads to Sunday fetch in the same park. Neither reward needs a score screen. |
-| Let the player risk a detour | The puppy changes the river and photo. The shop offers one treat and a second beacon. The player can finish without either detour. |
+| Let the player risk a detour | The puppy changes the river and photo. The shop gives Mochi a treat and a second flare. The player can finish without either detour. |
 | Make a bark risky | Infected workers pursue the last sound. Footsteps from either partner count. A distant recall is audible. Walking back to clip the leash quietly becomes a choice. |
-| Offer one project on loan | All eight new Blender pieces have a place on floor seven. The radio is the clue. Three stands change quiet steps, the red beacon or the dash. Four other projects stay on display. Borrowing is optional and reversible in the jam room. |
+| Offer one project on loan | All eight new Blender pieces have a place on floor seven. The radio is the clue. Three stands change quiet steps, the red flare or the dash. Four other projects stay on display. Borrowing is optional and reversible in the jam room. |
 | Keep the team’s equipment lab available | Vite builds the separate test scene in qa/lab-dist. The story uses the shared Blender models, existing controls and save system. Opening the repository index directly goes to the story. |
-| Use a red rescue beacon | A pulsing light and sound are easy to read in a busy street. The same item draws attention at the field. |
-| Use Dao in Yaowarat | Dao is an original Bangkok performer played by the supplied rig. An original dance loop and music give the street a life of its own. Her dashcam holds a useful clue and she can drive the evacuation tuk-tuk. No real performer, music video or recording is reproduced. |
+| Bring two red flares to Paragon | B throws a flare off the walking line. The infected turn toward the landing and pursue the sound, leaving room for Krit. The optional rover moves the lure. A spare flare also works in the field. |
+| Use Dao in Yaowarat | Dao is an original Bangkok performer played by the supplied rig. An original dance loop and music give the street a life of its own. Bark to stop a gold-shop robbery for a treat, then catch her performance in the middle of the street. Her dashcam shows who took the red key, and she drives the evacuation tuk-tuk. No real performer, music video or recording is reproduced. |
 | Introduce Muay Kai early | A fight-night ad on a bus shows the comb and headband. A crow lets Krit identify him before the player knows what is coming. |
-| Put the player in charge of the comeback | The first two bells establish the movement pattern. Krit shields Mochi. The bow, the call, the dodges and the rallies remain playable. The nine Keepers are fictional. The palace and amulet are treated respectfully. |
+| Put the player in charge of the comeback | Two different bells draw a rush. Krit shields Mochi. Run out of the flying knee’s landing circle. Sidestep the return charge and bark on gold. Three pack strikes finish the full fight. The continuous demo shows one bell and two counters. The nine Keepers are fictional. The palace and amulet are treated respectfully. |
 | Give the river back to the pair | The guardians leave. Krit helps pull Noi and Lek aboard. The two people they helped can return the favor when he falls in. |
 | Let Krit’s sight fully return | The player sees him recognize the scarf. His final gesture waits for a response. The photograph ends the campaign. The wider outbreak remains a reason for a separate trip to Cambridge. |
 | Preserve all three searches | The airport and key search have roles in the campaign. The three larger challenges are in Scent trials, with independent best times and an All three run. |
@@ -32,9 +32,21 @@ Free mouse movement pans the travelling camera. Clicks pick people in overhead s
 
 Use Three.js for the renderer and JavaScript for movement, contacts, pathfinding, animation, loading and audio. Preprocess the art once and include optimized inputs so the game runs offline. See [integration](INTEGRATION.md) for sources and exceptions.
 
+## Visual direction
+
+The [Afterlight guide](https://learn.chatgpt.com/blog/building-afterlight-with-astra) informed the lighting pass. The source scene supplies both the collision layout and the offline lighting bake. In supported districts, press G to compare bounced colour and occlusion with the same exposure. Native resolution is available in Settings. Auto scales down on slower laptops.
+
+We used [Shuto Edenfall](https://shuto-edenfall.tokengremlin.chatgpt.site/) to study street reflections and readable silhouettes in traffic. [Grand Palace Bangkok](https://grand-palace-bangkok.tonzu69.chatgpt.site/) informed the stepped halls and gold roof detail at Sanam Luang. [Rain in the Rice Valley](https://rain-in-the-rice-valley.cheekycress64.chatgpt.site/) suggested how to combine fine rain, vegetation and surface movement. The scene geometry, material work and choreography are local to this game.
+
 ## Presentation and checks
 
-The first measured Demo run reached the photo in 407 seconds of simulation time, including 259 seconds of film. The [shorter edits](src/demo.js) keep the same actions and normal playback speed, including the player’s two answers in darkness. Rehearse with **npm run test:browser** and **DEMO=1 npm run test:browser**. Automated game time excludes time spent loading, reading and deciding what to do.
+Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case, save Mali, retrieve the guidebook, cast two flares, recover the key, counter Muay Kai, rescue Krit and take the leash. The photo ends the pitch. The MIT epilogue and Sunday fetch have separate demos.
+
+**Esc → Chapters** offers a hands-free run beside each playable stop. Times are rounded standalone rehearsal measurements. A chapter name starts manual play and replaces the campaign checkpoint, except in the two bonus locations. Each Demo preserves it. **H** takes over a live demo while retaining that protection. **Enter** skips a film, **N** advances one stop and **Esc** pauses.
+
+A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. Rehearse on the pitch laptop since hardware and shader caches affect timing.
+
+Run `node tests/chapters.mjs` for hands-free coverage at a stepped clock, including every stop, the full route and checkpoint safety. `npm run test:browser` covers the ordinary campaign. `DEMO=1 npm run test:browser` covers **Play demo yourself**. The latter keeps the player in charge and its clock counts game time.
 
 * Keep the cinematic campaign and the timed pitch route separate. Starting a demo or trial leaves the story checkpoint alone.
 * For crowded screens, test compact portrait and landscape sizes. Check that the selected scent remains visible, the action buttons are reachable and the subtitle speaker has space.

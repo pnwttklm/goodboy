@@ -218,7 +218,7 @@ export function campusScene(g) {
   let yaw = 0,
     pitch = 0
   function end() {
-    if(g.presenter) return g.endShow()
+    if (g.presenter) return g.endShow()
     g.panel(
       'Team Infinite Corridor    /    Bangkok',
       'Long walk?',
@@ -273,7 +273,7 @@ export function campusScene(g) {
     text('district', 'MIT    /    Cambridge')
     text('objective', 'One more walk')
     hide('protection')
-    display('alert', touch() ? 'Tap Answer' : 'E  ·  Answer Krit')
+    display('alert', g.presenter ? '' : touch() ? 'Tap Answer' : 'E  ·  Answer Krit')
     html('controls', '<b>WASD</b> Move &nbsp; <b>Mouse</b> Look')
   }
   function start() {

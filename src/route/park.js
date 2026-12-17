@@ -302,7 +302,7 @@ export function sunday(g) {
     if (h === 'walk' && s.age < 6) msg = touch() ? 'Tap Play for a throw' : 'E   ·   Ask Krit to throw'
     if (h === 'fetch' && s.near) msg = touch() ? 'Tap Fetch' : 'R   ·   Fetch the ball'
     if (h === 'carry' && s.near) msg = touch() ? 'Tap Give ball' : 'R   ·   Give it to Krit'
-    display('alert', msg)
+    display('alert', g.presenter ? '' : msg)
     g.ambience(dt, p.speed, 0, 0, true)
     if (rest) {
       rest = false
