@@ -98,11 +98,12 @@ export function planFor(id) {
       lift,
       upstairs: P(5.6, -65.9),
       radio,
+      guidebook: radio,
       end: bench,
       height: (x, z) => (z < -59 ? 23 : 1.25),
       spots: [
-        ['7-Eleven', shop],
-        ['Clinic', bench],
+        ['Market', shop],
+        ['GrandStand', bench],
         ['Lift', lift],
         ['Jam room', radio],
       ],
@@ -110,14 +111,16 @@ export function planFor(id) {
     hedge(-11.88, 20.7, 9.82, 2.36, 0.64)
     hedge(12.38, 20.7, 11.38, 2.36, 0.64)
     hedge(-2.65, 22.33, 8.54, 1.65, 0.59)
-    wall(-9.8, 16.35, 10.4, 0.45, 4.7)
-    wall(9.8, 16.35, 10.4, 0.45, 4.7)
+    add(-9.8, 16.35, 10.4, 0.45, 1.03, 'frontage')
+    add(9.8, 16.35, 10.4, 0.45, 1.03, 'frontage')
     add(-6.4, 9.38, 4.35, 0.9, 1, 'bench')
-    add(-12, 11.12, 3.63, 4.8, 2.55, 'clinic')
-    wall(-9.85, 7.6, 10.3, 0.55)
+    add(-8.17, 11.36, 1.09, 1.09, 0.8, 'table')
+    add(-9.04, 12.65, 1.94, 0.45, 0.72, 'stools')
+    add(-12, 11.12, 3.63, 4.8, 2.55, 'kitchen')
+    add(-6.81, 8.01, 6.4, 2.07, 1.5, 'stand')
     add(10.8, 10.9, 1.25, 5.5, 1.13, 'counter')
     for (const z of [9.68, 12.9]) add(6.56, z, 2.9, 0.75, 1.34, 'goods')
-    wall(10.75, 7.6, 8.5, 0.55)
+    add(10.75, 7.6, 8.5, 0.55, 3.15, 'bar')
     hedge(-5.5, 1.7, 4.1, 4)
     hedge(3.17, 1.78, 5.4, 5.92)
     hedge(10.7, 0, 3.72, 5.1)
@@ -131,17 +134,27 @@ export function planFor(id) {
     hedge(4.51, -21.34, 8.31, 2.71, 0.91)
     hedge(-3.29, -31.17, 7.84, 2.21, 0.68)
     hedge(8.45, -39.14, 5.65, 4.8, 0.96)
+    for (const [x, z] of [
+      [7.22, -24.1],
+      [-11.8, -23.9],
+      [-5.6, -39.8],
+    ])
+      add(x, z, 0.36, 0.36, 4.8, 'trunk')
+    for (const [x, z] of [
+      [3.46, -13.18],
+      [7.78, -35.44],
+    ])
+      add(x, z, 0.14, 0.14, 2.87, 'post')
     add(lx, lz, lw, ld, 4.42, 'lift')
     add(0, -59, 42, 7.9, 1, 'void')
     add(5.6, -63.56, 4.96, 2.96, 4.32, 'lift')
     // Solid outer frame of the elevator lobby, including the return trip.
     for (const side of [-1, 1]) wall(15.23 * side, -64.9, 9.74, 5.08, 4.2)
-    wall(0, -62.66, 21, 0.3, 4.2)
+    wall(0, -61.87, 21, 0.3, 4.2)
     add(0, -86.18, 21, 0.38, 4.32, 'edge')
     wall(-6, -69, 18, 0.28, 4.2)
     wall(11.8, -69, 6.4, 0.28, 4.2)
-    wall(-15.23, -76.84, 9.74, 18.82, 4.2)
-    wall(15.23, -76.84, 9.74, 18.82, 4.2)
+    for (const side of [-1, 1]) add(15.23 * side, -76.84, 9.74, 18.82, 4.52, 'glazing')
     for (const x of [-6.1, 0.1, 6.3]) for (const z of [-73, -77.9]) add(x, z, 3.75, 1.63, 1.29, 'workbench')
     add(-7.49, -84, 4.35, 1.17, 0.89, 'desk')
     add(4.66, -84, 8.11, 1.85, 0.4, 'stage')

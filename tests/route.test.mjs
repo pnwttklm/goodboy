@@ -154,7 +154,7 @@ test('Rescue Mali and guide both partners from the elevated deck to ground level
   assert.ok(s.hp > 0)
 })
 
-test('Cloud 11 works with or without the shop, including the radio return trip', () => {
+test('Cloud 11 takes Mochi from retail to the jam guidebook and back with or without supplies', () => {
   for (const shop of [false, true]) {
     const { s, go, act, events } = district('cloud')
     const path = [
@@ -169,7 +169,8 @@ test('Cloud 11 works with or without the shop, including the radio return trip',
       go(q, 1.27)
       act('paw')
     }
-    assert.ok(s.story.radio && s.linked)
+    assert.ok(s.story.guidebook && s.story.radio && s.linked)
+    assert.equal(s.plan.guidebook, s.plan.radio)
     assert.equal(s.story.beacons, shop ? 2 : 1)
     assert.equal(!!s.story.treats, shop)
     assert.deepEqual(

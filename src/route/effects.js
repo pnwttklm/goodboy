@@ -1,7 +1,7 @@
 import { T, add, glow, ring, ball, node, flat, PI, sin, cos, mix, clamp } from '../stage.js'
 import { scentTrail } from '../siriraj.js'
 import { booth } from './gear.js'
-import { incline, beaconModel, radioModel, gadget } from './props.js'
+import { incline, beaconModel, rescueGuide, gadget } from './props.js'
 import { gap, point } from './paths.js'
 export function effects(view, s) {
   const { scene, mochi } = view
@@ -38,9 +38,9 @@ export function effects(view, s) {
   const trace = allowsGear
     ? Array.from({ length: 12 }, (_, i) => glow(marks, i < 3 ? 0xffb191 : 0xff3526, 0, 0, 0, 0.71, 0.68, 0.65))
     : []
-  const radio = s.id === 'cloud' ? radioModel(mochi.mouth) : node(mochi.mouth)
-  radio.scale.setScalar(0.88)
-  radio.position.set(0, -0.121, -0.067)
+  const radio = s.id === 'cloud' ? rescueGuide(mochi.mouth) : node(mochi.mouth)
+  radio.scale.setScalar(1.04)
+  radio.position.set(0, -0.109, -0.008)
   radio.rotation.set(0, PI * 0.5, 0.17)
   const pendant = glow(mochi.amulet, 0xffcc45, 0, -0.09, 0.077, 0.59, 0.54, 0.95)
   const glint = add(mochi.amulet, new T.PointLight(0xffa335, 0, 1.56, 1.56), 0.016, -0.12, 0.152)
@@ -64,6 +64,7 @@ export function effects(view, s) {
       k = s.krit,
       b = s.beacon
     equip(s.story.gear === 'drone' && b ? null : s.story.gear)
+    radio.rotation.z = 0.063 + 0.11 * sin(t * 7.1) * clamp(p.speed / 2)
     radio.visible = !!(s.id === 'cloud' && s.story.radio && s.wait)
     pendant.visible = s.phase === 'amulet' || s.phase === 'answer' || s.phase === 'pack'
     pendant.material.opacity = 0.76 + 0.21 * sin(t * 5.6)

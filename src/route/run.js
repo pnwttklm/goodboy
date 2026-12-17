@@ -20,10 +20,10 @@ import { heavyweight, nearestPost, arena, callBoss, startPack } from './keeper.j
 const stages = {
   motorway: { start: 'Stay close. Take the ramp down.' },
   cloud: {
-    start: 'Walk Krit to the clinic.',
+    start: 'Lead Krit to the food hall.',
     out: 'Follow the jasmine to the lift.',
-    up: 'Find the radio in the jam room.',
-    down: 'Take the radio to the lift.',
+    up: 'Find the guidebook at the jam.',
+    down: 'Carry the guidebook to the lift.',
     back: 'Follow his whistle.',
   },
   siam: { start: 'Get both of you across Siam.' },
@@ -104,10 +104,10 @@ export class Route {
     const { phase, id, plan, krit } = this
     if (id === 'cloud')
       return {
-        start: ['Clinic', plan.bench],
+        start: ['Food hall · 5F', plan.bench],
         out: ['Lift · 7F', plan.lift],
-        up: ['Radio', plan.radio],
-        down: ['Lift · G', plan.upstairs],
+        up: ['Guidebook', plan.guidebook],
+        down: ['Lift · 5F', plan.upstairs],
         back: ['Krit', krit],
       }[phase]
     if (id === 'field') {
@@ -127,12 +127,12 @@ export class Route {
         return ['shop', 'Take supplies']
       if (phase === 'start' && at(plan.bench, 2.36)) return ['unlink', 'Unclip']
       if (phase === 'out' && at(plan.lift)) return ['lift', 'Ride to 7']
-      if (phase === 'up' && at(plan.radio)) return ['radio', 'Fetch radio']
+      if (phase === 'up' && at(plan.radio)) return ['radio', 'Fetch guidebook']
       if (phase === 'up' || phase === 'down') {
         const item = prototypes.find((q) => q.key !== this.story.gear && at(q, 1.76))
         if (item) return ['gear', item.name, item]
       }
-      if (phase === 'down' && at(plan.upstairs)) return ['lift', 'Ground']
+      if (phase === 'down' && at(plan.upstairs)) return ['lift', 'Ride to 5']
       if (phase === 'back' && at(this.krit, 2.31)) return ['link', 'Clip lead']
     }
     if (id === 'field') {
@@ -209,7 +209,7 @@ export class Route {
         this.story.treats = 1
         this.story.beacons = 2
         this.fx('pickup')
-        this.info('Bone treat  +1   ·   Red beacon  +2', 3.25)
+        this.info('Bone treat  +1   ·   Red flares  +2', 3.25)
         this.checkpoint()
         this.emit('shop')
         break
@@ -228,6 +228,7 @@ export class Route {
       case 'radio':
         this.phase = 'down'
         this.story.radio = true
+        this.story.guidebook = true
         this.story.beacons ??= 1
         this.sense = 0
         this.fx('radio')

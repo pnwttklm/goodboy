@@ -233,8 +233,17 @@ export function district(id) {
         solids.push(marks.sign)
       }
       if (/glazed lift pavilion base/.test(name)) {
+        // Keep the authored footprint. The interactive replacement has
+        // a flush threshold and sliding panels on both floors.
         marks.lift = box(o, 4.42)
+        continue
       }
+      if (
+        /lift pavilion interior core|Glass pavilion \| individual window panes and frame/.test(name) &&
+        x > 14 &&
+        z < -45
+      )
+        continue
       if (/timber stake support/.test(name)) continue
       if (/trunk|branches/.test(name)) {
         const [u, v] = rootAt(o)

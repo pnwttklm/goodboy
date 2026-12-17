@@ -116,6 +116,7 @@ export function atmosphere(view, id) {
     { scene, cam, sun } = view,
     tex = noise(1913)
   const n = id === 'field' || id === 'yaowarat'
+  const windowSun = new V(-18, 5.8, -5)
   const vector = new V(...l.sunPos)
   const sky = add(
     scene,
@@ -180,12 +181,18 @@ export function atmosphere(view, id) {
     sky.material.uniforms.tick.value = t
     // Snap to shadow texels to reduce crawling along the ramp.
     sun.target.position.set(Math.round(p.x * 48) / 48, y, Math.round(p.z * 48) / 48)
-    sun.position.copy(sun.target.position).add(vector)
+    const atJam = id === 'cloud' && y > 18
+    if (id === 'cloud') {
+      view.hemi.intensity = atJam ? 0.91 : l.ambient
+      view.hemi.color.setHex(atJam ? 0xbfdcff : l.sky)
+      sun.intensity = atJam ? 6.8 : l.strength
+    }
+    sun.position.copy(sun.target.position).add(atJam ? windowSun : vector)
   }
 }
 // Projected, roughened wet reflections. A low-res buffer is sufficient for
 // tarmac. The mobile fallback is a set of painted light pools.
-export function wet(scene, w, d, z, amount = 0.36) {
+export function wet(scene, w, d, z, amount = 0.36, varnishY = null) {
   const base = Reflector.ReflectorShader
   const rough = microSurface()
   const shader = {
@@ -216,11 +223,20 @@ export function wet(scene, w, d, z, amount = 0.36) {
     float grazing=pow(1.-clamp(V.y/distanceToEye,0.,1.),3.6);
     vec4 a=texture2D(gbWear,p*.0827);
     float wet=rainDepth(p,a);
+    #ifdef VARNISH
+      // Sanded floors have a directional finish, no rain ripples.
+      wet=.53+.23*a.b;
+    #endif
     float sharp=wet*(.57+.43*grazing);
     vec2 q=texture2D(gbWear,p*vec2(.32,.16)).ba-.5;
     vec2 detail=texture2D(gbWear,p*.087+.32).ba-.5;
     float near=1.-smoothstep(3.,16.,distanceToEye);
-    vec2 ripple=rings(p*1.84,clock*1.55)*near*wet;
+    #ifdef VARNISH
+      vec2 ripple=vec2(0.);
+      detail=texture2D(gbWear,p*vec2(.25,2.36)).ba-.5;
+    #else
+      vec2 ripple=rings(p*1.84,clock*1.55)*near*wet;
+    #endif
     vec2 uv=tex+(q*.56+detail*.44)*vec2(.007,.039)*(1.19-.88*sharp)+ripple*vec2(.044,.12);
     vec2 offset=vec2(.00098,.0019+.015*(1.-sharp));
     vec3 col=texture2D(tDiffuse,uv).rgb*.38;
@@ -238,16 +254,18 @@ export function wet(scene, w, d, z, amount = 0.36) {
     multisample: 0,
     shader,
   })
+  if (varnishY !== null) pane.material.defines.VARNISH = 1
   pane.material.uniforms.gbWear.value = rough
   pane.material.transparent = true
   pane.material.depthWrite = false
   pane.rotation.x = -PI / 2
-  pane.position.set(0, 0.008, z)
+  pane.position.set(0, (varnishY ?? 0) + 0.008, z)
   pane.renderOrder = -2
   scene.add(pane)
-  return (t = 0) => {
+  pane.visible = false
+  return (t = 0, enabled = true) => {
     pane.material.uniforms.clock.value = t
-    pane.visible = !globalThis.LOW
+    pane.visible = enabled && !globalThis.LOW
   }
 }
 

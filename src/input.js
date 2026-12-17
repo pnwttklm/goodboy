@@ -185,14 +185,17 @@ export function inputs(g) {
   const freeLook = () => !g.presenter && g.mode === 'play' && !!g.level?.drag && !g.level.tap && g.options.mouse !== false
   // Keep overhead picks and menu clicks independent of the chase camera.
   // Uncaptured motion is the default. L optionally enables an unlimited turn.
-  view.onpointerleave = () => {
-    mouse = null
+  // The route marker floats over the centre of the level. Keep mouse look
+  // continuous across it while preserving the button's click / tap action.
+  const marker = $('direction')
+  view.onpointerleave = marker.onpointerleave = (e) => {
+    if (!marker.contains(e.relatedTarget) && !view.contains(e.relatedTarget)) mouse = null
   }
   addEventListener('mousemove', (e) => {
     if (document.pointerLockElement === view && freeLook())
       g.level.drag(-e.movementX * 0.64, -e.movementY * 0.48)
   })
-  view.onpointermove = (e) => {
+  view.onpointermove = marker.onpointermove = (e) => {
     if (e.pointerType === 'mouse' && freeLook()) {
       if (document.pointerLockElement === view) return
       const prev = mouse

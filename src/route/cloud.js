@@ -1,3 +1,5 @@
+import { commons } from './commons.js'
+import { jamRoom } from './jam.js'
 import { master } from './master.js'
 import { model } from '../cast.js'
 import {
@@ -18,7 +20,7 @@ import {
   dust,
 } from '../stage.js'
 import { prototypes, exhibition } from './gear.js'
-import { radioModel, beaconModel, treats, gadget } from './props.js'
+import { rescueGuide, beaconModel, treats, gadget } from './props.js'
 import { pool, viaduct } from './air.js'
 
 const cream = 0xe6ddc8,
@@ -28,41 +30,79 @@ const cream = 0xe6ddc8,
   oak = 0xad6f47
 const line = flat(0xffe5a4),
   screen = flat(0x203952)
-function lift(p, b) {
-  const r = node(p, b.x, b.z < -59 ? 23 : 1.25, b.z + (b.z < -59 ? 0 : b.d / 2 - 1.44))
-  if (b.z < -59) r.rotation.y = PI
-  box(r, 0x584c3e, 0, 2.34, 0, 4.96, 4.68, 2.96)
+function lift(scene, p, b) {
+  const top = b.z < -59
+  const x = b.x,
+    y = top ? 23 : 1.25,
+    z = b.z + (top ? 0 : b.d / 2 - 1.44)
+  const r = node(p, x, y, z),
+    gate = node(scene, x, y, z)
+  if (top) r.rotation.y = gate.rotation.y = PI
+  const glass = new T.MeshStandardMaterial({
+    color: 0x588994,
+    roughness: 0.13,
+    metalness: 0.27,
+    transparent: true,
+    opacity: 0.44,
+    depthWrite: false,
+  })
+  box(r, 0x334244, 0, 2.24, -1.42, 4.95, 4.52, 0.22)
+  box(r, 0xd0b28d, 0, 0.86, -1.17, 4.26, 0.062, 0.072)
+  for (let i = -8; i <= 8; i++) box(r, 0x425256, 0.247 * i, 1.76, -1.306, 0.218, 3.46, 0.012)
   for (const i of [-1, 1]) {
-    box(r, 0xc7c0ae, 0.705 * i, 1.62, 1.51, 1.393, 3.23, 0.077)
-    box(r, brass, 1.47 * i, 1.65, 1.54, 0.118, 3.32, 0.19)
-    box(r, line, 1.59 * i, 1.65, 1.55, 0.052, 3.34, 0.062)
+    box(r, 0x57696a, 2.32 * i, 2.24, 0, 0.31, 4.49, 2.98)
+    box(r, glass, 1.84 * i, 1.74, 1.48, 1.15, 3.49, 0.062)
+    box(r, brass, 1.27 * i, 1.71, 1.56, 0.089, 3.43, 0.112)
+    box(r, 0xaabcbb, 2.43 * i, 2.19, 1.49, 0.14, 4.44, 0.14)
+    box(r, line, 1.36 * i, 1.72, 1.566, 0.041, 3.43, 0.045)
+    box(r, line, 1.09 * i, 1.66, -1.29, 0.042, 3.37, 0.058)
   }
-  box(r, brass, 0, 3.32, 1.56, 2.99, 0.196, 0.15)
-  box(r, 0x342e2a, -1.82, 1.076, 1.53, 0.32, 0.5, 0.071)
-  ball(r, line, -1.82, 1.06, 1.611, 0.061, 0.061, 0.012)
+  const doors = [-1, 1].map((side) => {
+    const slab = node(gate, 0, 0, 1.43)
+    box(slab, 0x607775, 0, 1.713, 0, 1.235, 3.39, 0.095)
+    box(slab, glass, 0, 1.831, 0.057, 1.095, 2.89, 0.042)
+    for (const i of [-1, 1]) box(slab, 0xc9cfca, i * 0.59, 1.713, 0.091, 0.044, 3.39, 0.075)
+    box(slab, 0xe7b346, 0, 1.22, 0.116, 1.161, 0.082, 0.036)
+    sign(slab, side < 0 ? '‹' : '›', '#263233', '#ffdb6d', 0, 1.48, 0.134, 0.193, 0.182)
+    bake(slab)
+    return slab
+  })
+  box(r, 0xe2d7bf, 0, 0.038, 0, 4.34, 0.075, 2.97)
+  box(r, 0x183030, 0, 3.99, 1.388, 4.92, 1.12, 0.31)
+  box(r, 0x354544, 0, 4.47, 0, 4.91, 0.138, 3)
+  box(r, line, 0, 3.48, 0.33, 3.47, 0.075, 1.89)
+  box(r, brass, 0, 3.43, 1.57, 3.14, 0.119, 0.133)
+  box(r, 0x252e2f, -1.78, 1.1, 1.56, 0.29, 0.8, 0.07)
+  ball(r, line, -1.78, 1.07, 1.612, 0.065, 0.065, 0.014)
   sign(
     r,
-    b.z < -59 ? '↓   G   /   Courtyard' : '↑   7   /   Game Jam',
-    '#362e28',
-    '#ffe3ae',
+    top ? '↓  5F   /   theCOMMONS' : '↑  7F   /   GAME JAM',
+    '#163033',
+    '#fbe6bd',
     0,
-    3.88,
-    1.52,
-    3.31,
+    3.936,
+    1.571,
+    4.58,
     0.72
   )
-  pool(r, 0xffdc89, 0, 0.044, 1.89, 5, 2.84, 0.4)
+  sign(r, top ? '07' : '05', '#172928', '#ffca4c', 1.821, 2.23, 1.531, 0.82, 0.88)
+  sign(r, top ? 'FLOOR 7' : 'FLOOR 5', '#253f3f', '#ffda84', 0, 2.33, -1.275, 1.82, 0.52)
+  const halo = glow(gate, 0xffb44a, 0, 3.78, 1.43, 3.9, 1.04, 0.38)
+  pool(r, 0xffdc89, 0, 0.043, 1.89, 5, 2.84, 0.4)
+  gate.userData.dynamic = true
+  return (open) => {
+    doors.forEach((slab, i) => (slab.position.x = (i ? 1 : -1) * (0.62 + open * 1.15)))
+    halo.material.opacity = 0.21 + 0.19 * open
+  }
 }
 function miniMart(g) {
   const rng = random(101)
-  const orange = flat(0xff7326),
-    green = flat(0x13976b),
-    red = flat(0xe34323)
   const front = node(g, 9.05, 1.25, 14.29)
-  box(front, cream, 0, 3.22, 0, 9, 0.9, 0.27)
-  for (const [i, c] of [green, red, orange].entries()) box(front, c, 0, 3.03 + i * 0.18, 0.17, 9, 0.149, 0.052)
-  sign(front, '7-ELEVEN', '#fcf9e8', '#087248', 0, 3.33, 0.234, 3.51, 0.96)
-  sign(g, 'OPEN   24 H', '#176950', '#ffecae', 13.16, 3.05, 11.14, 2.64, 0.61, -PI / 2)
+  box(front, 0x2a4343, 0, 3.22, 0, 9, 0.9, 0.27)
+  box(front, 0x40736b, 0, 3.52, 0.15, 9, 0.056, 0.045)
+  sign(front, 'MARKET  +  SUPPLIES     /     05', '#1f3d38', '#ffdc68', 0, 3.23, 0.234, 7.77, 0.638)
+  sign(g, 'น้ำดื่ม   •   COLD DRINKS', '#176950', '#ffecae', 13.16, 3.05, 11.14, 2.64, 0.61, -PI / 2)
+  sign(g, 'G  ↓     7-ELEVEN    /    BTS', '#132f34', '#fff1cc', 7.8, 3.78, 7.29, 4.21, 0.675, PI)
   for (const i of [-1, 1]) box(front, 0x6f6a5f, i * 4.43, 1.42, 0, 0.12, 2.84, 0.26)
   box(front, 0x91867b, 0, 3.93, -3.08, 10, 0.24, 7)
   for (let i = -1; i <= 1; i++) box(front, flat(0xfefde8), i * 3.14, 3.77, -3.17, 0.23, 0.086, 5.66)
@@ -86,40 +126,18 @@ function miniMart(g) {
         )
   }
 }
-function room(g) {
-  const top = node(g, 0, 23, -40)
-  pavement(top, 32, 24, -34.5, '#796f66', 0.57, '#5a4f43', 'plank')
-  box(top, cream, 0, 4.62, -34.5, 32, 0.17, 24)
+function room(scene) {
+  const top = node(scene, 0, 23, -40)
+  pavement(top, 21.08, 24, -34.5, '#605144', 0.57, '#2b2523', 'plank')
+  box(top, 0x232f37, 0, 4.62, -34.5, 21, 0.17, 24)
   box(top, 0x282b31, 0, 2.18, -46.16, 31, 4.49, 0.38)
-  for (const x of [-8.4, -2.8, 2.8, 8.4]) {
-    box(top, steel, x, 4.15, -36.2, 0.13, 0.27, 19)
-    box(top, line, x, 3.99, -36.2, 0.11, 0.075, 18)
-  }
-  for (let i = 0; i < 2; i++)
-    for (let j = 0; j < 9; j++) {
-      const x = -10.47 + i * 20.94,
-        z = -30.6 - j * 1.86
-      box(top, steel, x, 2.25, z, 0.35, 4.5, 0.13)
-      sign(
-        top,
-        j % 3 === 0 ? 'TEAM   0' + (j + i + 1) : j % 3 === 1 ? 'AI    GAME    JAM' : 'MAKE   •   PLAY',
-        '#323640',
-        '#ffce6a',
-        x + (i ? -0.29 : 0.29),
-        2.37,
-        z,
-        1.82,
-        0.38,
-        i ? -PI / 2 : PI / 2
-      )
-    }
-  sign(top, 'SAVE THE WORLD|BANGKOK    /    AI GAME JAM', '#151b27', '#ffcf62', 3.99, 2.4, -45.77, 8.31, 3.4)
   sign(top, '07     /     Jam room', '#292f39', '#fbe8ad', 6.08, 3.52, -28.8, 5.44, 0.94)
-  sign(top, 'INFINITE   CORRIDOR', '#292f39', '#c4f0db', -6, 2.75, -45.77, 6.91, 0.86)
+  sign(top, 'INFINITE   CORRIDOR', '#292f39', '#c4f0db', -6, 3.572, -45.77, 6.91, 0.86)
   for (let j = -1; j <= 1; j++) {
     post(top, steel, 3.77 + 3.13 * j, 1.01, -43.83, 0.043, 1.62)
     ball(top, 0x222125, 3.77 + 3.13 * j, 1.83, -43.83, 0.084)
   }
+  return jamRoom(scene, top)
 }
 // A volunteer left the same jasmine garland at the bench and on the desk.
 const petal = new T.IcosahedronGeometry(1, 0)
@@ -213,7 +231,8 @@ export function cloud(view, s) {
     g = node(scene)
   const rng = random(7722)
   master(scene, 'cloud')
-  // A clinic and a shop have moved into the garden under the real pergola.
+  const commonsLife = commons(view, s.plan)
+  const doors = []
   for (const side of [-1, 1]) {
     for (let j = 0; j < 12; j++) {
       const z = 10 - j * 4.51
@@ -229,16 +248,17 @@ export function cloud(view, s) {
     a.rotation.y = angle
     post(a, steel, 0, 1.43, 0, 0.059, 2.86)
     sign(a, '7F    /    GAME JAM   ↗', '#264c46', '#f6eecc', 0, 2.53, 0.079, 3.91, 0.81)
-    sign(a, 'CLINIC   ↓', '#21504b', '#fbecd2', 0, 2.53, -0.079, 3.91, 0.81, PI)
+    sign(a, 'FOOD HALL   ↑', '#21504b', '#fbecd2', 0, 2.53, -0.079, 3.91, 0.81, PI)
   }
   for (const b of s.plan.blocks) {
     const { kind, x, z, w, d, h } = b
     if (kind === 'lift') {
-      lift(g, b)
+      doors[b.z < -59 ? 1 : 0] = lift(scene, g, b)
       continue
     }
-    const p = node(g, x, s.height(x, z), z)
-    if (kind === 'workbench' || kind === 'desk') {
+    const table = kind === 'workbench' || kind === 'desk'
+    const p = node(table ? scene : g, x, s.height(x, z), z)
+    if (table) {
       for (const i of [-1, 1])
         for (const j of [-1, 1]) box(p, steel, (w * 0.5 - 0.19) * i, 0.38, 0.43 * j, 0.067, 0.76, 0.067)
       box(p, oak, 0, 0.79, 0, w, 0.11, 1.19)
@@ -275,20 +295,19 @@ export function cloud(view, s) {
         box(p, cream, 1, 1.003, 0, 0.086, 0.022, 0.311)
         jasmine(p, 0.313, 0.849, 0.072)
       }
+      bake(p)
+      for (const o of p.children) if (o.material?.isMeshStandardMaterial) o.castShadow = true
     }
     if (kind === 'stage') box(p, 0x333138, 0, h * 0.5, 0, w, h, d)
-    if (kind === 'clinic') {
-      box(p, 0xdae0d6, 0, 1.14, 0, w, 2.28, d)
-      box(p, 0x508376, 0, 1.09, 0, w + 0.04, 0.53, d + 0.06)
-      box(p, 0x365b50, 0, 2.43, 0, w + 0.16, 0.24, d + 0.24)
-      sign(p, '+   FIRST AID', '#296251', '#f3f8e9', w * 0.5 + 0.039, 1.48, 0, 3.46, 0.77, PI / 2)
-      sign(p, '+', '#296251', '#f3f8e9', 0, 1.57, d * 0.5 + 0.09, 1.19, 1.19)
+    if (kind === 'bar') {
+      box(p, steel, 0, 1.12, 0, w, 2.24, d)
+      sign(p, 'MARKET    •    ทางออก   /   EXIT', '#13413e', '#ffc154', 0, 2.07, -0.32, w, 0.81, PI)
     }
     if (kind === 'bench') {
       box(p, steel, 0, 0.26, 0, w * 0.89, 0.51, d * 0.66)
       for (let j = 0; j < 5; j++) box(p, oak, 0, 0.51, -0.36 + j * 0.177, w, 0.077, 0.158)
       for (let j = 0; j < 3; j++) box(p, oak, 0, 0.68 + j * 0.119, -0.36, w, 0.09, 0.094)
-      sign(p, 'Mobile clinic    +', '#21665b', '#fbf8e6', -0.51, 2.12, -1.29, 3.97, 0.79)
+      box(p, line, 0, 0.387, 0.315, w * 0.88, 0.04, 0.037)
     }
     if (kind === 'goods') {
       const shelf = node(g, x, s.height(x, z), z)
@@ -316,19 +335,21 @@ export function cloud(view, s) {
     }
   }
   miniMart(g)
-  room(g)
+  const jam = room(scene)
   const students = jamPrototypes(scene, g, s)
-  // Flight of jasmine from the clinic lanyard.
+  // The same jasmine garland ties the waiting place to the upstairs desk.
   jasmine(g, -5.59, 1.802, 9.45)
-  sign(g, 'FOOD    /    STUDIO    /    PARK', '#353a35', '#fff3d6', -5.17, 4.03, 7.91, 6.62, 0.81)
-  sign(g, 'LIFT  ↑    •    7F   JAM', '#353a35', '#fff3d6', 2.48, 3.49, 6.92, 4.79, 0.81)
+  sign(g, 'theCOMMONS  /  05', '#163732', '#ffcd62', -9.85, 3.37, 7.21, 5.63, 0.89, PI)
+  sign(g, 'LIFT   ↗    •    7F   JAM', '#273531', '#fff3d6', 2.46, 4.42, 6.92, 4.79, 0.71)
+  for (const i of [-1, 1]) post(g, steel, 2.46 + i * 1.94, 5.06, 6.92, 0.018, 0.66)
   sign(g, 'CLOUD   11', '#efeddf', '#232723', 0, 14.66, 28.57, 10.8, 2.21)
   const train = viaduct(scene, 0, 36, PI / 2, 121)
-  const radio = radioModel(scene),
+  const radio = rescueGuide(scene),
     supplies = node(scene, 10.51, 2.39, 11.33)
-  radio.position.set(-7.52, 23.97, -83.7)
-  radio.scale.setScalar(1.47)
+  radio.position.set(-7.52, 24.063, -83.516)
+  radio.scale.setScalar(1.04)
   radio.rotation.y = -0.35
+  radio.userData.dynamic = true
   const kit = model('medicine')
   kit.scale.setScalar(0.76)
   kit.position.set(-7.76, 1.8, 9.38)
@@ -344,12 +365,21 @@ export function cloud(view, s) {
   return {
     radio,
     train,
+    setDoor(up, amount) {
+      doors[up ? 1 : 0](amount)
+    },
     supplies,
     animate(t) {
+      commonsLife(t, s)
+      jam(t, s.player.z < -59)
+      for (const [i, pt] of [s.plan.lift, s.plan.upstairs].entries()) {
+        const d = Math.hypot(s.player.x - pt.x, s.player.z - pt.z)
+        doors[i](Math.min(1, Math.max(0, (3.87 - d) / 1.61)))
+      }
       students(t)
       air(t)
       train.position.z = 46 - ((t * 2) % 92)
-      radio.visible = shine.visible = !s.story.radio
+      radio.visible = shine.visible = !(s.story.radio || s.story.guidebook)
       shine.material.opacity = 0.54 + 0.27 * Math.cos(t * 3.6)
       supplies.visible = !s.story.shop
     },

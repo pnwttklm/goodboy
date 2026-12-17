@@ -498,7 +498,7 @@ class Journey {
     sound.pause(false)
     this.id = id
     if (!this.trial && ['siam', 'yaowarat', 'memory', 'field', 'river', 'ward'].includes(id)) {
-      this.story.radio = true
+      this.story.radio = this.story.guidebook = true
       this.story.beacons ??= id === 'siam' ? 2 : 1
     }
     this.retry = retry

@@ -125,7 +125,7 @@ export const controls = {
   motorway:
     '<p><b>F</b> follows the route. <b>Q</b> faces the next corner. Try <b>X</b> to tread quietly. Free Mali beside the taxi with <b>R</b>. Wait for the crossing to clear.</p>',
   cloud:
-    '<p>Use <b>R</b> or <b>Space</b> at the clinic to unclip. <b>F</b> follows jasmine up to the jam room and the whistle back. The shop on the right has extra supplies. Use <b>R</b> by the counter, lift doors, radio and Krit. Upstairs you can borrow one K9 prototype. Use <b>R</b> by a green stand to equip it or swap before you leave.</p>',
+    '<p>Use <b>R</b> or <b>Space</b> in the 5F food hall to unclip. <b>F</b> follows jasmine up to the jam room and the whistle back. The shop on the right has extra supplies. Use <b>R</b> by the counter, lift doors, guidebook and Krit. A volunteer radio is clipped to the book. Upstairs you can borrow one K9 prototype. Use <b>R</b> by a green stand to equip it or swap before you leave.</p>',
   siam: '<p><b>X</b> toggles quiet steps. <b>Space</b> asks Krit to wait or follow. Calling from far away makes a noise. Return to his side to reclip quietly. <b>B</b> sends a noisy beacon off to one side. <b>E</b> draws attention to you and startles anyone close. <b>T</b> uses a treat. Reach the far exit together.</p>',
   yaowarat: '<p>Follow the lights to Dao. Press <b>R</b> at the tuk-tuk to watch her dashcam clip.</p>',
   field:
@@ -158,6 +158,13 @@ export function routeHud(g, s, view, cam, fx) {
     hide('kit', !(sound || (supplies && field && active && !home)))
     hide('bond', s.heart <= 0)
     text('objective', s.title)
+    if (id === 'cloud')
+      text(
+        'district',
+        phase === 'up' || phase === 'down'
+          ? 'Cloud 11   /   7F    ·    Game Jam'
+          : 'Cloud 11   /   5F    ·    theCOMMONS'
+      )
     if (soundMeter) {
       life(
         s.hp,

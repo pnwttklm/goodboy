@@ -18,6 +18,7 @@ import {
   glow,
   shadow,
   sign,
+  canvasMap,
   paint,
 } from '../stage.js'
 import { vehicle } from '../vehicles.js'
@@ -99,14 +100,99 @@ export function gadget(parent, id, span) {
   root.add(asset)
   return bake(root)
 }
-export function radioModel(parent) {
+// A softbound evacuation atlas in a webbing sleeve. The transmitter on
+// the back lets Krit use it by touch. Its pickup loop is the mouth socket.
+export function rescueGuide(parent) {
   const g = node(parent)
-  const radio = gadget(g, 'transistor-radio', 0.252)
-  radio.position.y = -0.079
-  // A short loop for Mochi to grip.
-  for (const side of [-1, 1])
-    box(g, 0xb95b32, 0.093 * side, 0.016, 0, 0.011, 0.062, 0.011).rotation.z = side * 0.61
-  box(g, 0xd76a30, 0, 0.041, 0, 0.159, 0.011, 0.012)
+  const paper = 0xefe0bd,
+    green = 0x116658
+  box(g, paper, 0, -0.068, 0, 0.24, 0.256, 0.048)
+  for (let i = 0; i < 6; i++) box(g, 0xcab99a, 0.1206, -0.07, -0.018 + i * 0.007, 0.0016, 0.243, 0.001)
+  for (const side of [-1, 1]) box(g, green, 0.003, -0.069, side * 0.027, 0.256, 0.274, 0.007)
+  box(g, 0x173e36, -0.121, -0.069, 0, 0.023, 0.275, 0.061)
+  const radio = gadget(g, 'transistor-radio', 0.162)
+  radio.position.set(0.009, -0.123, -0.075)
+  radio.rotation.y = PI
+  for (const side of [-1, 1]) {
+    box(g, 0xd09d52, side * 0.071, -0.098, -0.093, 0.012, 0.143, 0.019)
+    box(g, 0xe57f25, side * 0.087, 0.079, 0, 0.014, 0.081, 0.014).rotation.z = side * 0.73
+  }
+  box(g, 0xe99034, 0, 0.108, 0, 0.131, 0.014, 0.015)
+  const cover = canvasMap(416, 460, (ctx, w, h) => {
+    ctx.fillStyle = '#f2e5be'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#125344'
+    ctx.fillRect(11, 11, w - 22, 119)
+    ctx.fillStyle = '#ffb944'
+    ctx.fillRect(32, 44, 69, 22)
+    ctx.fillRect(55, 20, 22, 70)
+    ctx.font = '61px Head'
+    ctx.fillStyle = '#fff7d8'
+    ctx.fillText('GUIDEBOOK', 116, 73, 269)
+    ctx.font = 'bold 27px "Noto Sans Thai"'
+    ctx.fillText('คู่มืออพยพ  ·  กรุงเทพฯ', 34, 112, 354)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(13, 135, w - 26, h - 214)
+    ctx.clip()
+    ctx.strokeStyle = '#c1b390'
+    ctx.lineWidth = 4
+    for (let i = -4; i < 14; i++) {
+      ctx.beginPath()
+      ctx.moveTo(i * 37, 112)
+      ctx.lineTo(i * 37 + 130, h)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(0, 150 + i * 31)
+      ctx.lineTo(w, 33 + i * 31)
+      ctx.stroke()
+    }
+    ctx.strokeStyle = '#468c93'
+    ctx.lineWidth = 35
+    ctx.beginPath()
+    ctx.moveTo(117, 117)
+    ctx.bezierCurveTo(177, 244, 24, 253, 155, 390)
+    ctx.stroke()
+    ctx.strokeStyle = '#b23b22'
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 12
+    ctx.beginPath()
+    ctx.moveTo(355, 348)
+    ctx.lineTo(219, 270)
+    ctx.lineTo(212, 213)
+    ctx.lineTo(51, 253)
+    ctx.stroke()
+    for (const [x, y] of [
+      [355, 348],
+      [51, 253],
+    ]) {
+      ctx.fillStyle = '#b23b22'
+      ctx.beginPath()
+      ctx.arc(x, y, 16, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.fillStyle = '#fcf1cf'
+      ctx.beginPath()
+      ctx.arc(x, y, 7, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+    ctx.fillStyle = '#b13d26'
+    ctx.fillRect(11, 387, w - 22, 62)
+    ctx.font = '46px Head'
+    ctx.fillStyle = '#fff4db'
+    ctx.fillText('SIRIRAJ   /   K9', 46, 434, 340)
+  })
+  const face = add(
+    g,
+    new T.Mesh(new T.PlaneGeometry(0.227, 0.255), new T.MeshStandardMaterial({ map: cover, roughness: 0.58 })),
+    0.011,
+    -0.069,
+    0.0314
+  )
+  const back = face.clone()
+  back.rotation.y = PI
+  back.position.z = -0.0314
+  g.add(back)
   return g
 }
 export function treats(parent) {

@@ -50,7 +50,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
         ['AIRPORT MOTORWAY    /    07:02', 'The last exit'],
         [
           [0.15, 'Airport shuttle|This is as far as I can take you.', 'motor'],
-          [2.96, 'Dispatch|Mobile clinic at Cloud 11. Repeat, Cloud…', 'static'],
+          [2.96, 'Dispatch|Cloud 11. Evacuation point, food hall on five…', 'static'],
           [5.67, 'Krit|Let me get my hand through the loop.', 'lead'],
           [8.01, 'Krit|There. You pick the way.'],
         ],
@@ -87,16 +87,29 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
     roll(
       'clinic',
       7.37,
-      ['01    /    SUKHUMVIT', 'Wait here'],
+      ['01    /    SUKHUMVIT    •    5F', 'Cloud 11'],
       [
         [0.46, '', 'door'],
-        [2.83, 'Krit|Coffee. Someone left the machine on.', 'sniff'],
-        [5.11, 'Krit|I can smell the clinic from here.'],
+        [2.83, 'Krit|Coffee. I can hear the cups rattling.', 'sniff'],
+        [5.11, 'Krit|Let me sit by the food stalls.'],
       ],
       (t) => {
         if (t < 3.74)
-          shot(t, 0, 3.74, [0.47, 3.28, 32.15, 0, 7.8, 14, 66], [0.36, 3.26, 27.78, 0, 5.89, 9.21, 61])
-        else shot(t, 3.74, 7.37, [-10.71, 5.57, 5.87, -1, 4.81, -3, 58], [-5.04, 4.16, 5.81, 5, 3.72, -8.3, 63])
+          shot(
+            t,
+            0,
+            3.74,
+            [4.8, 11.39, 14.64, -1.31, 4.2, -20.81, 65],
+            [0.8, 7.93, 10.6, 1.2, 4.27, -17.24, 58]
+          )
+        else
+          shot(
+            t,
+            3.74,
+            7.37,
+            [-0.72, 3.63, 13.91, -7.36, 2.64, 10.48, 53],
+            [-2.14, 3.1, 13.25, -7.28, 2.43, 9.98, 47]
+          )
       }
     )
   }
@@ -113,9 +126,10 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       8.53,
       null,
       [
-        [0.08, 'Clinic recording|We moved out. The radio is upstairs in the jam room.', 'radio'],
-        [3.52, 'Krit|Jasmine balm. Find that smell, Mochi.', 'sniff'],
-        [5.91, 'Krit|I can wait. You’re usually better at it.', 'lead'],
+        [0.08, 'Food hall PA|Emergency guidebooks. Game jam, seventh floor.', 'radio'],
+        [3.52, 'Krit|Jasmine on the cover. Find it, Mochi.', 'sniff'],
+        [4.14, null, 'lead'],
+        [5.91, 'Krit|I’ll stay here. You know my whistle.'],
       ],
       (t, now) => {
         const m = ramp(4.44, 8.1, t)
@@ -142,7 +156,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       },
       () => {
         g.score('shift')
-        g.say('Krit|Bring it back here. I’ll whistle.')
+        g.say('Krit|Bring the guidebook back to me.')
       },
       true,
       () => false
@@ -156,7 +170,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       null,
       [
         [0.28, '', 'door'],
-        [1.87, up ? 'Lift|Seventh floor.' : 'Lift|Ground floor.', 'bell'],
+        [1.87, up ? 'Lift|Seventh floor.' : 'Lift|Fifth floor. Food hall.', 'bell'],
       ],
       (t) => {
         const top = t < 1.75 ? !up : up
@@ -166,7 +180,20 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
           k = top ? -1 : 1
         const u = ramp(0, 1.72, t),
           v = ramp(1.78, 3.44, t)
-        mochi.place(t, pt.x, pt.z + k * (0.04 + v * 0.47), up ? PI : 0, 'listen', 0, y)
+        const door = t < 1.75 ? 1 - ramp(0.96, 1.69, t) : ramp(1.76, 2.31, t)
+        world.setDoor(top, door)
+        const travel = t < 1.75 ? 0.68 - 2.3 * ramp(0.06, 1.13, t) : -1.57 + 2.31 * ramp(2.04, 3.49, t)
+        const walk =
+          t < 1.75 ? ramp(0.04, 0.22, t) * ramp(1.22, 0.96, t) : ramp(1.99, 2.37, t) * ramp(3.51, 3.2, t)
+        mochi.place(
+          t,
+          pt.x,
+          pt.z + k * travel,
+          up ? PI : 0,
+          walk > 0.02 ? 'guide' : 'listen',
+          2.01 * walk,
+          y + 0.064
+        )
         if (t < 1.74)
           shot(
             u,
@@ -185,6 +212,8 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
           )
       },
       () => {
+        world.setDoor(!up, 0)
+        world.setDoor(up, 1)
         s.ride(up)
         g.fx('door')
       },
@@ -199,43 +228,55 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       4.98,
       null,
       [
-        [0.25, 'Dr. Fah|Krit? It’s Fah. Can you hear me?', 'static'],
+        [0.25, 'Dr. Fah|This is Fah. Radio check. Anyone there?', 'static'],
         [2.98, 'Dr. Fah|Two clicks if you’re there.', 'double'],
       ],
       (t, now) => {
-        const reach = ramp(0.28, 1.21, t) * ramp(2.56, 1.56, t)
-        const back = ramp(2.19, 3.84, t)
+        const reach = ramp(0.43, 1.25, t) * ramp(2.42, 1.76, t)
+        const back = ramp(1.34, 2.18, t)
         mochi.place(
           now,
           -7.49,
-          -82.76 - 0.236 * reach + 0.35 * back,
-          PI + 0.56 * back,
+          -82.65 - 0.447 * reach + 0.51 * back,
+          PI + 0.91 * ramp(1.77, 3.45, t),
           t < 2.2 ? 'listen' : 'idle',
           back > 0.01 && back < 1 ? 0.34 : 0,
-          23 + 0.143 * reach
+          23 + 0.232 * reach
         )
         mochi.root.rotation.order = 'YXZ'
         mochi.root.rotation.x = -0.47 * reach
         mochi.shade.position.y = 23.026
         krit.hide()
         const q = world.radio
-        q.visible = t < 1.61
+        q.visible = t < 1.53
         fx.radio.visible = !q.visible
-        q.position.lerpVectors(
-          at.set(-7.51, 23.97, -83.54),
-          fx.radio.getWorldPosition(new V()),
-          ramp(0.94, 1.62, t)
-        )
-        const grip = ramp(0.94, 1.61, t)
-        q.scale.setScalar(1.47 - 0.59 * grip)
+        // Plant the handle at the bite point through the pickup. The head
+        // keeps tracking, while the shoulders follow the last centimetres.
+        const grip = ramp(1.25, 1.53, t)
+        const bite = fx.radio.getWorldPosition(new V())
+        const anchor = at.set(-7.52, 24.063, -83.516)
+        const guide = anchor.clone()
+        guide.z += 0.57 * back
+        guide.y += 0.091 * ramp(1.25, 1.59, t)
+        mochi.root.position.addScaledVector(guide.sub(bite), ramp(0.88, 1.25, t) * ramp(2.13, 1.62, t))
+        q.position.lerpVectors(anchor, fx.radio.getWorldPosition(bite), grip)
         q.quaternion.setFromAxisAngle(up, -0.35).slerp(fx.radio.getWorldQuaternion(grab), grip)
-        shot(
-          t,
-          0,
-          4.98,
-          [-9.43, 24.23, -82.35, -7.45, 23.73, -83, 41],
-          [-8.92, 23.71, -81.86, -7.41, 23.57, -82.74, 36]
-        )
+        if (t < 0.939)
+          shot(
+            t,
+            0,
+            0.939,
+            [-7.873, 24.13, -82.92, -7.55, 23.972, -83.49, 38],
+            [-7.842, 24.113, -82.993, -7.54, 23.975, -83.485, 39]
+          )
+        else
+          shot(
+            t,
+            0.939,
+            4.98,
+            [-9.23, 24.24, -82.79, -7.48, 23.91, -82.99, 41],
+            [-9.15, 23.69, -81.12, -7.78, 23.51, -82.36, 38]
+          )
       },
       () => {
         mochi.root.rotation.x = 0
@@ -254,7 +295,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       23.45,
       null,
       [
-        [0.66, 'Krit|Fah. I’ve got your radio.'],
+        [0.66, 'Krit|Fah. I found your guidebook.'],
         [1.56, null, 'double'],
         [2.66, 'Dr. Fah|You’re still you. We have time. Come to Siriraj.'],
         [6.24, 'Dr. Fah|Bring the sealed sample. It could help the others.', 'radio'],
@@ -310,7 +351,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
           unit.quaternion
             .copy(fx.radio.getWorldQuaternion(grab))
             .slerp(new T.Quaternion().setFromAxisAngle(up, 0.15), ramp(0.81, 1.66, t))
-          unit.scale.setScalar(0.88 - 0.45 * ramp(7.73, 8.27, t))
+          unit.scale.setScalar(1.04 - 0.61 * ramp(7.73, 8.27, t))
         }
         if (t < 2.32)
           shot(
@@ -692,7 +733,7 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
   function on(type, value) {
     switch (type) {
       case 'ramp':
-        g.say('Dispatch|Cloud 11, just below the tracks.', 3.24)
+        g.say('Dispatch|Cloud 11. Follow the yellow path.', 3.24)
         break
       case 'puppy':
         g.fx('yip')
@@ -708,10 +749,12 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
           'buckle',
           5.62,
           null,
-          g.presenter ? [[0.03,'','breath']] : [
-            [0.03, 'Krit|I could hear every one of them.', 'breath'],
-            [2.78, 'Krit|Then I heard your little buckle.'],
-          ],
+          g.presenter
+            ? [[0.03, '', 'breath']]
+            : [
+                [0.03, 'Krit|I could hear every one of them.', 'breath'],
+                [2.78, 'Krit|Then I heard your little buckle.'],
+              ],
           (t, now) => {
             mochi.place(now, 1.84, -34, 1.2, 'listen')
             krit.place(now, 2.62, -33.71, -1.97, 'pet')
@@ -732,13 +775,13 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
         unlink()
         break
       case 'shop':
-        g.say('Krit|That doorbell. You found the snacks, didn’t you?')
+        g.say('Krit|Two red flares. Keep them close.')
         break
       case 'lift':
         lift(value)
         break
       case 'garden':
-        if (!s.story.shop) g.say('Krit|If you pass the shop, check the counter.')
+        if (!s.story.shop) g.say('Krit|Check the counter for emergency supplies.')
         break
       case 'radio':
         radio()
