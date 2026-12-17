@@ -704,6 +704,18 @@ export class Sound {
           this.burst(2283, 2107, 0.018, 0.104, d + 0.041, 0.013, p)
         }
         break
+      case 'liftOff':
+        this.clip(this.heavy, 0.29, 0.74, 0, p)
+        this.burst(74, 1170, 0.27, 1.05, 0.014, 0.54, p)
+        this.note(61, 132, 0.132, 0.99, 0.045, 'triangle', 0.28, -p)
+        break
+      case 'windCue':
+        // Tight double knock, even when the attacker is off screen.
+        for (const d of [0, 0.126]) {
+          this.note(467, 157, 0.113, 0.086, d, 'triangle', 0.002, p)
+          this.burst(3190, 1130, 0.161, 0.078, d, 0.003, p)
+        }
+        break
       case 'roar':
         this.clip(this.heavy, 0.264, rand(0.84, 1.06), 0, p)
         this.clip(this.rasp, 0.089, 0.55, 0.16, -p)

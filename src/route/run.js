@@ -15,7 +15,7 @@ import {
   slide,
 } from './paths.js'
 import { listeners, patrol, shout, decoy } from './hunters.js'
-import { heavyweight, nearestPost, arena, callBoss, startPack } from './keeper.js'
+import { heavyweight, nearestPost, arena, callBoss, startPack, sidestep } from './keeper.js'
 
 const stages = {
   motorway: { start: 'Stay close. Take the ramp down.' },
@@ -341,6 +341,11 @@ export class Route {
     if (key === 'dash' && this.phase !== 'home') {
       this.cools.dash = dashRecovery(this)
       this.dash = 0.39
+      if (field && (this.boss.move === 'brace' || this.boss.move === 'charge') && Math.hypot(x, z) <= 0.15) {
+        const step = sidestep(this)
+        x = step.x
+        z = step.z
+      }
       const d = Math.hypot(x, z)
       this.dx = d > 0.15 ? x / d : Math.sin(p.a)
       this.dz = d > 0.15 ? z / d : Math.cos(p.a)

@@ -1,6 +1,7 @@
 import { $, action, display, hide, text, html, goal, life, touch } from '../ui.js'
 import { PI, clamp } from '../math.js'
 import { gap } from './paths.js'
+import { inStrikeZone } from './keeper.js'
 import { cools } from './run.js'
 import { prototypes, dashRecovery, relayDuration } from './gear.js'
 
@@ -130,7 +131,7 @@ export const controls = {
   yaowarat:
     '<p>When the glass breaks, <b>E</b> scares off the thieves. The shopkeeper gives you a treat to restore health in the next fight. Follow the lights to Dao. Press <b>R</b> at the tuk-tuk to watch her dashcam clip.</p>',
   field:
-    '<p>Reach a gold bell and <b>E</b> to draw a charge. Move across the red line or <b>Shift</b> to dodge. Use a different bell on the next rush. After the Keepers arrive, dodge and <b>E</b> when the ring turns gold.</p>',
+    '<p>At a gold bell, bark with <b>E</b>. Tap <b>Shift</b> to sidestep or steer the dash with <b>WASD</b>. Find another bell. With the pack, run out of the red circle, watch for a return charge and bark on gold.</p>',
 }
 export function routeHud(g, s, view, cam, fx) {
   const { id, plan } = s,
@@ -188,23 +189,44 @@ export function routeHud(g, s, view, cam, fx) {
                   : 'Listening'
         c = clamp(s.noise / 14)
       } else {
-        label =
-          phase === 'lure'
-            ? 'Bells   ' + s.bells + ' / ' + s.need
-            : 'Keepers   ' + s.strikes + ' / ' + s.winCount
+        const b = s.boss,
+          lure = phase === 'lure'
+        const count = lure ? s.bells : s.strikes
+        const goal = lure ? s.need : s.winCount
+        const strike = b.move === 'brace' || b.move === 'charge'
+        const tag = strike
+          ? b.attack === 'drop'
+            ? 'Flying knee'
+            : b.followUp
+              ? 'Return charge'
+              : 'Rush'
+          : s.open
+            ? 'Counter'
+            : b.move === 'rally'
+              ? 'Pack strike'
+              : (lure ? 'Bells ' : 'Pack ') + count + ' / ' + goal
+        label = 'Muay Kai  ·  ' + tag
         c =
-          s.boss.move === 'brace'
-            ? 1 - clamp(s.boss.timer / 1.56)
-            : s.open
-              ? clamp(s.open / 2.33)
-              : phase === 'pack'
-                ? s.strikes / s.winCount
-                : s.bells / s.need
+          b.move === 'brace'
+            ? 1 - clamp(b.timer / b.duration)
+            : b.move === 'charge'
+              ? 1
+              : s.open
+                ? clamp(s.open / b.duration)
+                : 0
+        const bar = $('segments')
+        if (bar.childElementCount !== goal)
+          bar.replaceChildren(...Array.from({ length: goal }, () => document.createElement('i')))
+        for (let i = 0; i < goal; i++) bar.children[i].classList.toggle('lit', i < count)
       }
       text('phaseLabel', label)
       $('measure').firstElementChild.style.width = c * 100 + '%'
       $('resonance').className =
-        s.open || (s.diverted && !s.chasing) ? 'ready' : s.chasing > 0 || s.boss?.move === 'brace' ? 'risk' : ''
+        s.open || s.rally || (s.diverted && !s.chasing)
+          ? 'ready'
+          : s.chasing > 0 || s.boss?.move === 'brace' || s.boss?.move === 'charge'
+            ? 'risk'
+            : ''
     }
     const [name, target] = s.goal
     const d = gap(p, target)
@@ -226,7 +248,11 @@ export function routeHud(g, s, view, cam, fx) {
     }
     const distance = gap(p, pt)
     const showGoal =
-      active && !s.nearRaid && near?.[0] !== 'gear' && phase !== 'pack' && !(atBell && s.boss.move === 'brace')
+      active &&
+      !s.nearRaid &&
+      near?.[0] !== 'gear' &&
+      phase !== 'pack' &&
+      !(field && ['brace', 'charge', 'stun'].includes(s.boss.move))
     goal(
       showGoal ? view.project(pt, s.height(pt.x, pt.z) + (distance < 2.7 ? 1.43 : field ? 3.42 : 2.28)) : null,
       label,
@@ -316,11 +342,19 @@ export function routeHud(g, s, view, cam, fx) {
         's'
     }
     if (field && active && !home) {
-      if (s.boss.move === 'brace' || s.boss.move === 'charge')
-        info = touch() ? 'Dash sideways!' : 'Shift  ·  Dodge sideways'
-      if (s.open) info = touch() ? 'Rally now!' : 'E  ·  Rally now!'
-      if (s.rally) info = 'Together!'
-      if (s.boss.move === 'stun' && s.bells < s.need) info = 'Find a different bell'
+      const b = s.boss
+      if (b.move === 'brace' || b.move === 'charge') {
+        const dash = touch() ? 'Dash' : 'Shift'
+        if (!inStrikeZone(s) || s.dash > 0) info = ''
+        else if (b.attack === 'drop') info = g.presenter ? 'Mochi is in the landing zone' : 'Leave the circle'
+        else if (g.presenter) info = b.followUp ? 'He turns back' : 'The charge is locked'
+        else if (s.cools.dash > 0.16) info = 'Run clear!'
+        else info = dash + '  ·  Sidestep'
+      } else if (s.open)
+        info = g.presenter ? 'The pack has an opening' : touch() ? 'Rally now!' : 'E  ·  Rally now!'
+      else if (s.rally) info = g.presenter ? '' : 'Together!'
+      else if (b.move === 'stun') info = s.bells < s.need ? 'Find a different bell' : 'His guard breaks'
+      else if (g.presenter && atBell) info = ''
     }
     display('alert', info)
     $('alert').classList.toggle('risk', !!info && (s.danger > 0.81 || s.pain > 0.21) && !s.open)

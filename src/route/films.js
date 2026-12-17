@@ -486,9 +486,9 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
         const b = s.boss
         world.yak.draw(b, now, t > 5 ? 'brace' : 'circle', t - 5)
         if (t < 3.16)
-          shot(t, 0, 3.16, [12.3, 10.63, 19.36, 0, 6, -17, 52], [4.05, 5.34, 15.24, 0, 3.4, -11.38, 51])
+          shot(t, 0, 3.16, [11.2, 6.83, 19.36, 0, 6, -17, 55], [2.25, 2.03, 12.94, 0, 3.1, -6.38, 53])
         else if (t < 6.12)
-          shot(t, 3.16, 6.12, [-3.95, 0.41, -0.92, 0, 1.3, -4.61, 42], [-1.37, 1.7, -2.44, 0, 2.04, -4.59, 40])
+          shot(t, 3.16, 6.12, [-4.36, 0.48, 0.58, 0, 2.87, -4.61, 46], [-1.73, 2.09, -1.51, 0, 3.42, -4.59, 42])
         else
           shot(
             t,
@@ -533,8 +533,8 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
             t,
             0,
             1.35,
-            [hit.x - 2.89, 1.18, hit.z + 2.86, hit.x, 1.43, hit.z, 44],
-            [hit.x - 1.38, 0.87, hit.z + 1.62, hit.x, 1.71, hit.z, 51]
+            [hit.x - 4.89, 1.18, hit.z + 4.86, hit.x, 2.72, hit.z, 47],
+            [hit.x - 2.38, 0.87, hit.z + 3.62, hit.x, 3.22, hit.z, 51]
           )
         } else {
           const f = ramp(1.44, 3.31, t)
@@ -664,8 +664,8 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
             t,
             0,
             2.56,
-            [b.x - 4.67, 1.64, b.z + 3.21, b.x, 1.43, b.z, 44],
-            [b.x - 6.76, 0.57, b.z + 3.64, b.x, 0.46, b.z, 49]
+            [b.x - 6.67, 0.94, b.z + 4.21, b.x, 2.48, b.z, 51],
+            [b.x - 7.76, 0.69, b.z + 3.64, b.x, 0.61, b.z + 1.25, 48]
           )
         else if (t < 5.21) {
           mochi.place(now, p.x, p.z, 1.98, 'wag')

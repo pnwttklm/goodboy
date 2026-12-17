@@ -1198,6 +1198,61 @@
   background: currentColor;
   box-shadow: 0 0 11px currentColor;
 }
+#segments {
+  display: none;
+}
+.field-view #resonance {
+  width: clamp(212px, 25vw, 396px);
+  background: linear-gradient(90deg, #110f1100, #140f16e8 15%, #140f16e8 85%, #110f1100);
+  font-size: clamp(13px, 1.24vw, 20px);
+  padding: 5px 18px 9px;
+  letter-spacing: .077em;
+  line-height: 1.12;
+}
+.field-view #segments {
+  display: flex;
+  gap: 4px;
+  height: 5px;
+  margin-top: 6px;
+  transform: skewX(-21deg);
+}
+.field-view #segments i {
+  flex: 1;
+  background: #e3dbcf50;
+  border-bottom: 1px solid #e3dbcf63;
+}
+.field-view #segments .lit {
+  background: #ffca5b;
+  box-shadow: 0 0 9px #ffa34a80;
+}
+.field-view #resonance.risk {
+  color: #ff9873;
+}
+.field-view #measure {
+  height: 2px;
+  margin-top: 4px;
+  background: none;
+}
+.field-view #hud #alert {
+  top: auto;
+  bottom: calc(var(--bottom) + clamp(64px, 10.5vh, 126px));
+  background: linear-gradient(96deg, #16120ff2 50%, #25180de8);
+  border-inline: 2px solid #e4bc6f;
+  padding: .32em .87em;
+  font-size: clamp(15px, 1.3vw, 21px);
+}
+.field-view #hud #alert.risk {
+  border-color: #ff8365;
+  background: linear-gradient(100deg, #4f211ce0, #75150ef2, #4f211ce0);
+}
+@media (max-width: 760px) {
+  .field-view #resonance {width: 186px; font-size: 12px; padding-inline: 10px}
+  .field-view #hud #alert {bottom: calc(var(--bottom) + 55px); font-size: 13px}
+}
+@media (max-width: 660px) and (orientation: portrait) {
+  .field-view #resonance {top: calc(var(--top) + 90px); left: var(--edge); transform: none}
+  .field-view #hud #alert {bottom: calc(var(--bottom) + 178px)}
+}
 .district-view #hud #direction {
   font-size: clamp(12px, 1.1vw, 19px);
 }

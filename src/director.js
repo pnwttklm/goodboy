@@ -221,9 +221,11 @@ export class Presenter {
     if (phase === 'home') return s.near ? this.press('paw', 'Bring Krit home') : this.walk(s.krit)
     if (phase === 'amulet') return this.age > 0.67 ? this.press('paw', 'Touch the amulet') : still
     if (phase === 'answer') return this.age > 0.7 ? this.press('bark', 'Call the pack') : still
-    if (s.open > 0 && b.modeTime > 0.46) return this.press('bark', 'Now · call the pack')
+    if (s.open > 0 && b.modeTime > 0.84) return this.press('bark', 'Now · call the pack')
     if (b.move === 'brace' || b.move === 'charge') {
-      if (b.move === 'brace' && b.timer > 0.57) return still
+      if (b.attack === 'drop') {
+        if (b.move === 'brace' || b.modeTime < 0.27) return still
+      } else if (b.move === 'brace' && b.timer > 0.57) return still
       if (this.evade !== b.mark) {
         const v = unit(b, b.mark)
         // Keep the bell between the runner and the far side of the ring.
@@ -231,7 +233,11 @@ export class Presenter {
         this.evade = b.mark
         this.escape = { x: v.z * side, z: -v.x * side }
         this.stopAt = this.time + 0.64
-        return this.press('dash', 'Dodge', stick(this.level.cam.yaw, this.escape.x, this.escape.z))
+        return this.press(
+          'dash',
+          b.attack === 'drop' ? 'Escape the landing' : b.followUp ? 'Slip the return' : 'Dodge',
+          stick(this.level.cam.yaw, this.escape.x, this.escape.z)
+        )
       }
       if (this.time < this.stopAt) return stick(this.level.cam.yaw, this.escape.x, this.escape.z)
       return still

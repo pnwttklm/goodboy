@@ -71,16 +71,16 @@ export const light = {
     cloud: 0x48425f,
   },
   field: {
-    fog: 0x43516b,
-    density: 0.0082,
-    sky: 0x92c4fb,
-    ground: 0x7182af,
-    ambient: 1.14,
-    key: 0xffc794,
-    strength: 2.21,
-    sunPos: [-10, 8, -11],
-    dome: 0x061633,
-    cloud: 0x5c6082,
+    fog: 0x293753,
+    density: 0.0142,
+    sky: 0x97bef5,
+    ground: 0x9281a0,
+    ambient: 0.85,
+    key: 0xa3ccff,
+    strength: 2.93,
+    sunPos: [-10, 14, -12],
+    dome: 0x030a1e,
+    cloud: 0x506485,
   },
   campus: {
     fog: 0xd5e2e7,
@@ -129,7 +129,7 @@ export function atmosphere(view, id) {
           haze: { value: new T.Color(l.fog) },
           zenith: { value: new T.Color(l.dome) },
           cloud: { value: new T.Color(l.cloud) },
-          day: { value: n ? 0.06 : 1 },
+          day: { value: id === 'field' ? 0 : n ? 0.06 : 1 },
           sunset: { value: new V(vector.x, n ? 8 : 3, -21).normalize() },
           noiseMap: { value: tex },
           tick: { value: 0 },
@@ -163,6 +163,15 @@ export function atmosphere(view, id) {
      float d=max(dot(v,sunset),0.);
      col+=vec3(1.1,.57,.26)*(pow(d,18.)*.55+pow(d,240.)*1.32)*day;
      col=mix(col,mix(vec3(.92,.94,1.),vec3(1.,.91,.76),day),smoothstep(.99948,.99962,d)*(.99-.42*c));
+     if(day<.01){
+       float rim=pow(d,18.);
+       float c2=clouds(vec2(v.z,-v.x)*31./(.17+h)+vec2(tick*.083,.21));
+       float edge=smoothstep(.12,.72,c2);
+       col=mix(col*.57,cloud*.19,edge*.88);
+       col+=vec3(.53,.67,1.)*(rim*.71+pow(d,280.)*1.44)*(1.-c2*.94);
+       col+=vec3(.37,.1,.035)*exp(-h*8.1)*(1.-c2*.93);
+       col+=vec3(.71,.86,1.)*smoothstep(.99832,.99847,d)*(1.-edge*.87);
+     }
      gl_FragColor=vec4(col,1.);
      #include <colorspace_fragment>
     }`,
@@ -310,10 +319,11 @@ export function skyline(scene, id) {
       g.fillRect(0, j * 32 + 28, w, 5)
     }
   })
-  const facade = new T.MeshBasicMaterial({ map })
+  const facade = new T.MeshBasicMaterial({ map, color: id === 'field' ? 0x62788c : 0xffffff })
   const towers = []
   for (let i = 0; i < 75; i++) {
     const a = (i * TAU) / 75
+    if (id === 'field' && cos(a) < -0.49) continue
     // Keep the full seventh-floor footprint clear of distant tower meshes.
     const r = id === 'cloud' && cos(a) < -0.82 ? rng(112, 150) : rng(66, 128)
     const x = r * sin(a),

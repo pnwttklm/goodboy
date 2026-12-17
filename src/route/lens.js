@@ -68,7 +68,9 @@ export function lens(view, s, g) {
     } else if (arena && s.time > manual) {
       const goal = s.boss
       const diff = delta(heading, angleTo(p, goal))
-      heading += diff * (1 - Math.exp(-dt * (s.phase === 'pack' ? 2.33 : 1.25)))
+      const track = s.boss.move === 'charge' || s.boss.move === 'opening'
+      const speed = g.options.reduced ? 2.72 : track ? 8.16 : s.phase === 'pack' ? 4.24 : 2.08
+      heading += diff * (1 - Math.exp(-dt * speed))
     }
     // A pivoting boom follows actual planted height on the ramps. Low cover
     // lifts the lens. High walls shorten the boom at the first intersection.
@@ -83,13 +85,25 @@ export function lens(view, s, g) {
     const aim = tracking ? clamp(right * 0.52, -0.63, 0.63) : 0
     shoulder = previous ? damp(shoulder, want, 7, dt) : want
     framing = previous ? damp(framing, aim, 6, dt) : aim
-    const back = (arena ? 6.69 : narrow ? 4.09 : 3.56) + zoom
-    const side = arena ? 0 : shoulder
-    const baseY = (arena ? 4.63 : narrow ? 2.14 : 1.58) + pitch + zoom * 0.42
+    const threat = arena ? clamp((10 - gap(p, s.boss)) * 0.13) : 0
+    const close = arena ? clamp((4.3 - gap(p, s.boss)) * 0.38) : 0
+    const high = arena ? clamp((s.boss.altitude || 0) * 0.25) : 0
+    const pressure =
+      arena && s.boss.move === 'brace' ? clamp(s.boss.modeTime * 3.45) * clamp((s.boss.timer + 0.08) * 2.42) : 0
+    const impact = arena && s.impact && !g.options.reduced ? clamp(1 - (s.time - s.impact.time) * 1.46) ** 2 : 0
+    const back =
+      (arena ? (narrow ? 5.64 : 4.26) + threat * 1.31 + high * 0.66 + pressure * 0.34 : narrow ? 4.09 : 3.56) +
+      zoom
+    const side = arena ? -0.36 : shoulder
+    const baseY =
+      (arena ? (narrow ? 2.42 : 1.82) + 0.38 * threat + 0.36 * pressure - 0.13 * high : narrow ? 2.14 : 1.58) +
+      pitch +
+      zoom * 0.42
     const q = point(p.x - n * back + c * side, p.z + c * back + n * side)
     let stop = 1,
       rise = 0
     for (const b of s.blocks) {
+      if (s.id === 'field' && (b.kind === 'bell' || b.kind === 'edge')) continue
       const d = lineHit(p, q, b, 0.183)
       if (!Number.isFinite(d) || d > 1) continue
       const h = b.h + s.height(b.x, b.z) - height
@@ -109,7 +123,7 @@ export function lens(view, s, g) {
     if (s.id === 'cloud' && p.z < -59) ey = Math.min(27.14, ey)
     if (s.id === 'park') ey = Math.min(ey, 2.68)
     if (lookingAtKrit) ey = Math.max(ey, height + 2.08)
-    const look = arena ? 1.62 : 1.6
+    const look = arena ? 2.08 : 1.6
     // Follow the light a little without changing WASD heading. Any
     // manual camera input or reduced motion takes priority.
     const b = s.id === 'siam' && s.beacon
@@ -120,7 +134,12 @@ export function lens(view, s, g) {
     const focusLight = pull * (g.presenter ? 0.26 : narrow ? 0.2 : 0.095)
     const cx = p.x + n * (look * length) + c * framing,
       cz = p.z - c * (look * length) + n * framing
-    const cy = height + 0.744 - pitch * 0.66 + (arena ? 0.4 : 0) + normal * c * look
+    const cy =
+      height +
+      0.744 -
+      pitch * 0.66 +
+      (arena ? 0.14 + 0.33 * threat + 0.62 * close + 2.37 * high : 0) +
+      normal * c * look
     const snap = !previous || Math.hypot(p.x - previous.x, p.z - previous.z) > 3 || dt === 0
     // XZ is deliberately direct for cursor motion. Only the terrain and
     // obstacle response have damping, so changing direction never drags.
@@ -139,11 +158,16 @@ export function lens(view, s, g) {
       center.y -= 0.076 * look
     }
     previous = point(p.x, p.z)
-    const shake = g.options.reduced ? 0 : s.rumble ** 2 * 0.11
+    if (arena && !g.options.reduced && manual <= s.time) {
+      const sideOfBoss = clamp((s.boss.x - p.x) * c + (s.boss.z - p.z) * n, -6, 6)
+      center.x += sideOfBoss * 0.16 * c
+      center.z += sideOfBoss * 0.16 * n
+    }
+    const shake = g.options.reduced ? 0 : s.rumble ** 2 * (arena ? 0.072 : 0.11) + impact * 0.092
     view.frame(
       [eye.x + shake * cos(s.time * 109), eye.y + shake * sin(s.time * 83), eye.z],
       center.toArray(),
-      (arena ? 59 : 54) +
+      (arena ? 58.5 + 3.34 * threat + high * 12.3 + close * 2.8 + impact * 5.2 : 54) +
         short * 9 +
         pull * 5.4 +
         (!g.options.reduced && s.dash > 0 ? sin(PI * clamp(s.dash / 0.39)) * 4 : 0)

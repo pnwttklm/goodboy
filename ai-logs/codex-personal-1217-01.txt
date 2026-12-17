@@ -367,3 +367,63 @@ The first fitting showed a boot sitting on Mochi’s back. The new boots now fol
 Codex
 
 All eight Tripo models are now embedded for offline play. The rover passed collision checks at both Paragon crossings, and I verified that rebuilding the shared model importer left the existing cast unchanged. I’ll run the browser tests while I review Muay Kai’s fight.
+
+----------------------------------------------------
+
+Codex
+
+The gear update is live in [82d4ced](https://github.com/pnwttklm/goodboy/commit/82d4ced5394099bb538c1785e09d3858acb777d4), with 52 passing tests. In the boss demo, the camera swung over a bell and lost Muay Kai during his charge. I’ll bring the camera closer to Mochi, keep the attacker in view, and give the pack phase a different attack to dodge.
+
+----------------------------------------------------
+
+Codex
+
+I’ve added a flying knee that lands on the spot Muay Kai marked, plus a return charge later in the full fight. The landing point stays fixed so you can escape on foot or time a dash. Next I’ll make the attack warnings and impacts easy to read at speed.
+
+----------------------------------------------------
+
+Codex
+
+The new attack markers use a red lane for a charge and a red circle for the landing. A bright edge counts down to contact. I’ve also tied the sound, flying dirt and ground cracks to the same hit so they stay together when the frame rate changes.
+
+----------------------------------------------------
+
+Codex
+
+Muay Kai is now about 4.8 metres tall in the game. I lowered the combat camera and changed how it handles nearby bells so a dodge won’t send the view overhead. I’ll check the leap, landing and pack counterattack frame by frame.
+
+----------------------------------------------------
+
+Codex
+
+The first revised run kept the charge in view. At the top of the leap, Muay Kai still reached the edge of the screen, and the dust hid part of the pack’s counterattack. I’ll adjust those shots and use the Grand Palace reference to improve the silhouettes and materials around the arena.
+
+----------------------------------------------------
+
+Codex
+
+The new palace skyline is in, and the flying knee now stays in frame. The playthrough also exposed a bell blocking the landing and a “Dash sideways” prompt that lingered after Mochi was safe. I’ll fix both and make the pack’s counterattack easier to follow.
+
+----------------------------------------------------
+
+Codex
+
+I’ve added a second exchange to the hands-free fight so the audience sees Muay Kai turn and charge again. A tap of Dash without a direction now picks the clearer side. I’ll test that against bells and railings, then time the longer fight as part of the full pitch.
+
+----------------------------------------------------
+
+Codex
+
+The bell frames now fade when they block the camera, and the bells swing on impact. I’ve also moved the dodge prompt away from Muay Kai’s head and tied it to the actual hit area. The existing story and demo route tests pass. I’m checking the new two-round sequence in Chrome now.
+
+----------------------------------------------------
+
+Codex
+
+The presenter cleared both rounds with all three health points and reached the chapter menu in about 46 seconds of game time. The replay showed the pack sliding with Muay Kai and debris obscuring their hit. I’ve separated the dogs’ movement from his and made their counterattack leave gold trails.
+
+----------------------------------------------------
+
+Codex
+
+All 55 tests pass, including new checks for the knee landing, a dodge near the arena edge, and the return charge. In a live keyboard run, I let Muay Kai hit Mochi and saw the boss meter cover the top of his head at close range. I’ll give the camera more headroom there before pushing.

@@ -20,10 +20,13 @@ const districts = { motorway, cloud, siam, yaowarat, field }
 export function districtScene(g, data = {}) {
   const id = g.id,
     s = new Route(id, g.story, data, emit, g.demo)
+  // The live pitch has time to show the feint after the first knee.
+  // Keep the shortened, player-controlled rehearsal at one opening.
+  if (id === 'field' && g.presenter) s.winCount = 2
   const view = stage(light[id])
   const { scene, mochi, krit, render } = view
   const sky = atmosphere(view, id)
-  if (id !== 'field') skyline(scene, id)
+  skyline(scene, id)
   const world = districts[id](view, s)
   const objects = props(scene, s.plan)
   const walkers = s.enemies.length ? hunters(scene, s) : null
@@ -63,7 +66,7 @@ export function districtScene(g, data = {}) {
       g.fail(
         id === 'field' ? 'Try the bell again' : 'Stay with him',
         id === 'field'
-          ? 'Bark beside a bell, then dash across the red line. When the pack arrives, wait for the gold opening to call them.'
+          ? 'Bark at a bell and sidestep the rush. Run out of the red circle before he lands. After the double charge, bark on gold.'
           : 'Cross with quiet steps. A parked car muffles footsteps. Use your bark away from Krit, then lead him out.'
       )
     } else story.on(type, value)
@@ -99,11 +102,15 @@ export function districtScene(g, data = {}) {
           ? 'shield'
           : s.id === 'cloud' && s.wait
             ? 'seated'
-            : s.wait
-              ? 'duck'
-              : k.stagger > 0
-                ? 'weak'
+            : s.id === 'field'
+              ? s.boss.move === 'charge' || s.shock > 0.49
+                ? 'shield'
                 : 'idle'
+              : s.wait
+                ? 'duck'
+                : k.stagger > 0
+                  ? 'weak'
+                  : 'idle'
     const taut = s.linked ? clamp((gap(p, k) - 1.6) * 0.87) : 0
     tension = damp(tension, taut, 12, dt)
     const check = s.linked && (tension > 0.36 || k.stagger || (p.speed < 0.26 && sin(t * 1.72) > 0.59))

@@ -175,11 +175,11 @@ export function palaceDoor(scene) {
   ember.frustumCulled = false
   return (open, clock) => {
     for (const [side, door] of leaves) door.rotation.y = side * 1.53 * open
-    source.intensity = 17 + open * 82 + 3 * sin(3 * clock)
-    ray.material.opacity = 0.052 + 0.76 * open
-    line.material.opacity = 0.29 + 0.26 * sin(4.83 * clock) + 0.39 * open
-    line.scale.x = 0.37 + open * 11.8
-    flare.material.opacity = 0.12 + open * 0.67
+    source.intensity = 14 + open * 36 + 3 * sin(3 * clock)
+    ray.material.opacity = 0.052 + 0.31 * open
+    line.material.opacity = 0.21 + 0.086 * sin(4.83 * clock) + 0.089 * open
+    line.scale.x = 0.37 + open * 5.71
+    flare.material.opacity = 0.12 + open * 0.41
     ember.visible = open > 0.07
     if (!ember.visible) return
     ember.material.opacity = open

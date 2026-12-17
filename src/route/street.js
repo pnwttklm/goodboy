@@ -194,7 +194,7 @@ function frond() {
   map.anisotropy = 2
   return map
 }
-export function greenery(scene, plan) {
+export function greenery(scene, plan, grove = null) {
   const g = node(scene),
     rng = random(167),
     leaves = []
@@ -209,7 +209,7 @@ export function greenery(scene, plan) {
       leaves.push(stem)
     }
   }
-  for (const [x, z, scale] of [
+  for (const [x, z, scale] of grove || [
     [19.7, 22, 0.92],
     [21.5, 13, 1.31],
     [20.7, 5, 0.94],
@@ -220,16 +220,18 @@ export function greenery(scene, plan) {
   ]) {
     const trunk = node(g, x, 0, z)
     trunk.scale.setScalar(scale)
-    box(trunk, 0x4d4a43, 0, 0.44, 0, 1.83, 0.86, 1.88)
-    box(trunk, flat(0xffb356), 0, 0.16, 0, 1.87, 0.056, 1.92)
+    if (!grove) {
+      box(trunk, 0x4d4a43, 0, 0.44, 0, 1.83, 0.86, 1.88)
+      box(trunk, flat(0xffb356), 0, 0.16, 0, 1.87, 0.056, 1.92)
+    }
     post(trunk, 0x43362c, 0, 1.81, 0, 0.189, 3.62)
     for (let j = 0; j < 10; j++) {
       const azimuth = j * 2.4
       const b = new V(sin(azimuth) * rng(0.51, 2.79), rng(3.58, 5.75), cos(azimuth) * rng(0.94, 2.46))
       beam(trunk, 0x534334, new V(0, rng(1.86, 3.58), 0), b, 0.073)
-      for (let k = 0; k < 13; k++) {
+      for (let k = 0; k < (grove ? 7 : 13); k++) {
         const sprig = node(trunk, b.x + rng(-0.63, 0.63), b.y + rng(-0.65, 0.65), b.z + rng(-0.77, 0.77))
-        sprig.scale.setScalar(rng(1.22, 2.28))
+        sprig.scale.setScalar(grove ? rng(1.67, 2.74) : rng(1.22, 2.28))
         sprig.rotation.set(rng(-1.38, 1.38), rng(0, TAU), rng(-1.31, 1.21))
         leaves.push(sprig)
       }

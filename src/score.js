@@ -304,6 +304,15 @@ export class Score {
         if (tune[k % 32]) this.note(t, tune[k % 32], 0.056, step * 2.99, 'felt', 1)
         continue
       }
+      if (style === 'yak' || style === 'keepers') {
+        // Answering sticks and cymbal. Keep the centre free for the bark and gong.
+        if (beat === 2 || beat === 6) this.accent(t, 1820, 0.153, 0.127, 0)
+        if (beat === 4 || (beat === 0 && cycle === 0)) this.accent(t, 6510, 0.46, 0.064, 2)
+        if (danger > 0.74 || style === 'keepers') {
+          if (beat === 3 || beat === 7) this.drum(t + step * 0.5, 0.063, true)
+          this.accent(t + step * 0.52, beat % 2 ? 4290 : 6200, 0.056, 0.037, beat % 2 ? 2 : 0)
+        }
+      }
       if (style === 'yak') {
         if ([0, 2, 3, 5, 6].includes(beat)) this.drum(t, beat === 0 ? 0.124 : 0.068, beat === 3)
         if (beat % 2 === 0) this.note(t, chord[0] + (beat === 2 ? 7 : 0), 0.075, step * 2.6, 'bow', 1)

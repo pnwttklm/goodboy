@@ -5,6 +5,7 @@ import { inflateSync } from 'fflate'
 import { prototypes, exhibition, relayDuration, signalDuration } from '../src/route/gear.js'
 import { Route } from '../src/route/run.js'
 import { agent, point, block, gap, overlaps, rollingCar, slide, visible } from '../src/route/paths.js'
+import { inStrikeZone, sidestep } from '../src/route/keeper.js'
 import { rampHeight } from '../src/route/terrain.js'
 import layout from '../src/assets/city/layout.json' with { type: 'json' }
 
@@ -462,6 +463,79 @@ test('The palace requires a bow and answering call, then timed openings, in stor
     act('paw')
     assert.equal(events.at(-1), 'reunion')
   }
+})
+test('The knee commits at takeoff and hurts once, only at contact. A timed dash can pass through it.', () => {
+  for (const response of ['stay', 'run', 'dash']) {
+    const { s, advance } = district('field', {}, false, { phase: 'pack' })
+    advance(1.87)
+    const b = s.boss
+    assert.equal(b.attack, 'drop')
+    const lock = { ...b.mark }
+    assert.equal(inStrikeZone(s), true)
+    advance(1.53, response === 'run' ? 1 : 0)
+    assert.deepEqual(b.mark, lock)
+    assert(b.altitude > 3.92)
+    assert.equal(inStrikeZone(s), response !== 'run')
+    assert.equal(s.hp, 3)
+    assert.equal(s.impact, null)
+    advance(0.31)
+    if (response === 'dash') s.action('dash')
+    advance(0.48)
+    assert.equal(b.altitude, 0)
+    assert(s.open > 0)
+    assert.equal(s.hp, response === 'stay' ? 2 : 3)
+    assert.equal(s.scars.length, 1)
+    assert.equal(s.impact.kind, 'crater')
+    if (response === 'dash') assert.equal(s.story.dodges, 1)
+    s.action('bark')
+    advance(0.81)
+    assert.equal(s.strikes, 1)
+    assert.equal(s.scars.length, 2)
+    assert.equal(s.impact.kind, 'counter')
+  }
+})
+test('Flight avoids posts. A neutral sidestep steers clear of the edge. Directed input wins.', () => {
+  const { s, advance } = district('field', {}, false, { phase: 'pack' })
+  const b = s.boss,
+    post = s.plan.posts[2]
+  Object.assign(s.player, { x: post.x - 0.79, z: post.z })
+  advance(1.87)
+  assert.equal(b.attack, 'drop')
+  assert(s.blocks.every((w) => !overlaps(b.mark, w, b.r)))
+  advance(2.19, 0, -1)
+  assert(s.blocks.every((w) => !overlaps(b, w, b.r)))
+  const duel = district('field', {}, false, { phase: 'pack' })
+  duel.s.strikes = 1
+  duel.s.player.x = 15.57
+  duel.advance(1.96)
+  assert(sidestep(duel.s).x < 0)
+  duel.s.action('dash', 0, 1)
+  assert.equal(duel.s.dz, 1)
+})
+
+test('The second round gives no early opening. Both rushes can be dodged without steering.', () => {
+  const { s, advance } = district('field', {}, false, { phase: 'pack' })
+  s.strikes = 1
+  const b = s.boss
+  for (const reverse of [false, true]) {
+    for (let i = 0; i < 320 && !(b.move === 'brace' && b.timer < 0.49); i++) advance(1 / 60)
+    assert.equal(b.attack, 'rush')
+    assert.equal(b.followUp, reverse)
+    assert.equal(b.move, 'brace')
+    assert.equal(inStrikeZone(s), true)
+    assert.equal(s.cools.dash, 0)
+    s.action('dash')
+    advance(0.51)
+    assert.equal(inStrikeZone(s), false)
+    assert.equal(s.open, 0)
+    for (let i = 0; i < 220 && b.move === 'charge'; i++) advance(1 / 60)
+    assert.equal(s.open > 0, reverse)
+    assert.equal(s.hp, 3)
+  }
+  assert.deepEqual(
+    s.scars.map((x) => x.kind),
+    ['skid', 'skid']
+  )
 })
 import { Fetch } from '../src/route/fetch.js'
 
