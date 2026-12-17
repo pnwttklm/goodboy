@@ -1,110 +1,60 @@
-# Good Boy
+# Good Boy · Game design
 
-**Creative direction for the team and AI collaborators**  
-Version 1.0 · 16 December 2026
+**The other end of the leash**
 
-> The world is ending. Yours is holding the other end of your leash.
+Team Infinite Corridor · Bangkok · Save the World
 
-## The game in one sentence
+A dog’s whole world fits at the other end of a leash. When Krit loses his sight at Suvarnabhumi, the player has to get him across a city that reacts to every sound.
 
-You’re Mango, a superpowered dog guiding your blind human, Pim, through a city in chaos. To get her to safety, you’ll have to decide when to stay by her side, when to venture ahead and how to make it back to her.
+## What the player should feel
 
-**The experience we want players to remember is the Great Escape.** After everything goes wrong, the two of you make it through together, and the player knows exactly which wild decision made it possible.
+At the airport, Krit knows what to do. He names the clues, gives Mochi a treat and shows him how to come when called. At the motorway, wait in darkness for the player to answer him. From this point on the player gets to pick the way. At Sanam Luang, let Krit save Mochi. On the river, let them call for one another. At the end, give the player as long as they like to pick up the leash.
 
-This document records the creative direction we share. The final section lists decisions still open. Use it when pitching an idea, designing a prototype or briefing an AI collaborator.
+One useful test for a scene is whether the player checks on Krit even when there is no prompt. On a quiet stretch the player can stop and turn back to Krit. A good shortcut has to work for two bodies.
 
-## Our interpretation of Save the World
+## How the journey changes
 
-Saving the world might mean rescuing a planet, a country or a city. Ask a dog what the world means to him and he’ll look up at the person holding his leash.
-
-To Mango, getting Pim to safety is already an act of saving the world. The scale of the disaster can grow as large as we like. His reason for facing it stays small and personal.
-
-> “My entire world is at the other end of this leash.”
-
-The heart of Good Boy is that **either of them could say this**. We want players to feel how much Pim means to Mango and discover through play how much Mango means to her.
-
-## Our two leads
-
-**Mango · Our eyes, ears and paws**  
-The player inhabits a small dog with extraordinary abilities. Mango is curious, playful and capable of getting into spectacular trouble. He can be frightened and still choose to run toward danger for Pim. Give players the pleasure of being him even when the street is quiet.
-
-**Pim · Our human and partner**  
-Pim is blind. She knows Mango, makes decisions and has skills and knowledge he can rely on. Give her preferences, initiative and a sense of humor. Let players learn something about her because of how she responds to what they do. She should have opportunities to change the outcome for both of them.
-
-**Their relationship · Us two against the world**  
-We’ve chosen a dynamic partnership. Mango can guide Pim closely, leave her side to scout or intervene, then return and continue with her. The leash is a shared symbol of trust and a promising way for them to communicate. Its exact behavior is open.
-
-## Four design pillars
-
-| Pillar | What it means in play | Question for the team |
+| Place | What the player learns | What changes between the two of them |
 | --- | --- | --- |
-| **I am the dog.** | Players read the world through Mango’s senses, size and movement. Being close enough to hear, smell or reach something matters. | What can the player discover or do here because they’re a dog? |
-| **You are my world.** | Pim’s location, choices and reactions influence the player’s plan. Time together is enjoyable in its own right. | Why would I want to go back to Pim even if the game never asked me to? |
-| **Unleash the chaos.** | Players combine abilities and surroundings in surprising ways. A clever solution can create a funny new problem. | Could two players solve the same danger differently and both feel clever? |
-| **The Great Escape.** | Pressure builds, plans unravel and the player improvises a way through. A quiet beat afterward lets relief sink in. | Can the player point to the decision that got them both out? |
+| Suvarnabhumi | Match a scent and a sound, then pull through two crossings. | An ordinary alert becomes the last command Krit can give with his eyes open. |
+| Motorway | Weave around cars, listen and test the leash. | The player chooses the route and whether to stop for Mali. |
+| Cloud 11 | Trace a volunteer’s jasmine balm to an upstairs radio. | Krit trusts Mochi to come back. Mochi recognizes him by his whistle. |
+| Last train | Watch the city pass the window. | On Sunday they will play fetch again. It’s the first plan either has made beyond tonight. |
+| Siam Paragon | Read the crowd, manage sound, try different crossings. | A bark can lead danger away or give both of them away. |
+| Yaowarat | Remember the final holder of a red key and help Dao recover it. | Krit gets to make a terrible joke. For one ride someone else takes the wheel. |
+| Sanam Luang | Bait a charge, move clear, then coordinate the pack. | Krit steps in front of Mochi. The bow the player saw that morning becomes the call for help. |
+| Chao Phraya | Swim through the current and answer from the water. | Krit pulls two people in. They can now pull him in. |
+| Siriraj | Follow a familiar scent. Decide when to pick up the leash. | The officers are off duty. The remaining half of a biscuit is still in Krit’s pocket. |
 
-## The player fantasy
+## A dog’s view of Bangkok
 
-> I hear trouble before anyone else does. I’m small enough to slip through a gap and powerful enough to change what happens on the whole street. I can take a risk for her because I know she’ll be there for me.
+Keep the travelling camera close enough to see Mochi’s ears, body language, scarf and working harness. The camera pulls back for the bell fight, rises over low obstacles and draws in at walls. It yields to the player’s mouse. Surveillance shots have their own deliberate, fixed point of view so a player can click a moving person without spinning the picture.
 
-The player should feel observant, inventive and extraordinarily capable. A useful check is to imagine playing the same encounter from a security camera. If spotting a target and clicking it solves the entire problem, we’ve lost the experience of being Mango.
+The airport is busy. After the outbreak the signs, lights, machines and trains keep going. The clinic is empty. At Siam a rolling can moves a whole crowd. A dance loop plays to a thinning evacuation line in Chinatown. On the last stretch the only friendly voices outside the hospital belong to that evacuation.
 
-## What players spend most of their time doing
+The route uses selected areas of the team’s Blender master with local walking space, obstacles, route choices and a map. Camera cuts, a last train and a tuk-tuk carry the pair between districts. Distance and time are compressed. Players can explore within a district. The campaign follows the districts in story order.
 
-**Reading danger and creatively using Mango’s powers to keep Pim safe while they move toward their destination.**
+## Things to notice twice
 
-The recurring decision is **“How far can I go to protect her and still get back in time?”** Players should regularly weigh three questions.
+* Two notes at the airport become a navigation signal at Cloud 11 and a lifeline on the river. Sound also has an on-screen equivalent.
+* The red scarf stays visible when the vest and leash get lost against the scenery. Krit names its color when he can see again.
+* Mochi’s everyday bow at the collar prepares the player for the moment at the palace. The golden Keepers leave before the river.
+* The fight poster behind the bus gives the champion a place in the city before the encounter.
+* A quick bark through a train window and the promise of Sunday lead to a playable walk in Lumphini Park.
+* One broken edge joins the biscuit in the opening with the one in the ending.
 
-1. **What’s about to happen?** Read the surroundings, anticipate where trouble will go and work out what Pim needs.
-2. **What can I change?** Choose whether to guide Pim around danger, venture ahead to intervene or turn something in the environment to our advantage.
-3. **What did my choice set in motion?** Watch the consequences, adapt and find a way back together.
+## Reasons to return
 
-These are decisions we want players to make. The team still needs to discover which controls, abilities and rules make those decisions fun.
+**Choices with consequences.** Free Mali on the motorway for a river warning, a place in the family photograph and company in the park. Stock up at the shop. Borrow one project from the jam room to improve quiet steps, the beacon or the dash. Keep a beacon for the field if you can. Try crossing Siam on the quiet side with Krit beside you, then try the short path after drawing the crowd away.
 
-## The Great Escape
+**An ordinary Sunday.** From the photograph or Chapters, explore the lakeside paths and ask for another throw. There is no countdown. After three returns the player can keep walking.
 
-Imagine you draw a threat away from Pim. It works a little too well. Half the street is chasing you. The fastest route back would lead everything straight to her. Then you hear Pim calling from somewhere unexpected. She’s found another way through.
+**Infinite Corridor.** The optional Cambridge postscript leaves Krit’s recovery intact. The two officers have another job. The people still out on those streets deserve a way home too.
 
-You have a split second to change your plan. You take the turn, squeeze through a gap and land beside her. For a moment all you hear is the two of you catching your breath.
+**Three scent trials.** Return to Terminal Watch, Save My World and One Bark in any order, or play all three for one time. These larger searches are also a short standalone activity for a second presenter.
 
-**“I can’t believe we made it.”**
+## Boundaries
 
-This example illustrates the feeling. The essential ingredients are mounting pressure, consequences the player can understand, room to improvise and a moment of shared relief. The particular chase, route and rescue are illustrative.
+The story, treatment, palace guardians, event-room interior and future research invitation are fictional. Dao is an original performer. The setting borrows the team’s experience of Bangkok and the jam. The school and venues are settings in the story.
 
-## What we want players to feel
-
-| Feeling | What the player might think | What we hope to observe |
-| --- | --- | --- |
-| Attachment | “I love being around her.” | They go back to Pim just to see her reaction. |
-| Vigilance | “Wait, is that heading toward her?” | They anticipate danger before a prompt appears. |
-| Protectiveness | “I can get it to follow me instead.” | They deliberately change the danger’s path. |
-| Sacrifice | “I’ll take the longer way if it keeps her safe.” | They voluntarily give up an advantage for Pim. |
-| Trust | “She’s got me.” | They recognize something Pim does and change their plan because of it. |
-| Relief | “We’re both okay.” | They pause to check on her after a narrow escape. |
-
-These are design intentions to test with players. Sacrifice can be as simple as accepting a harder route. It leaves the ending open.
-
-## Why play again?
-
-We want the same situation to produce stories worth retelling. One player might slip through without attracting attention. Another might cause a chain reaction, get half the street involved and barely make it home. Both should be able to explain what they did and imagine a different approach.
-
-Our strongest early test is to give someone the same encounter twice, with the outcome of the story already known. **Do they want another try because they have an idea?** Listen for “What if I…?” and watch whether the game lets them try it.
-
-## Open decisions and guidance for future work
-
-The team has agreed on the fantasy, the dynamic partnership and the emotional goal. The following remain open.
-
-| Area | Questions still to resolve |
-| --- | --- |
-| Story and setting | What is happening to the city? Where are we going? Does protecting Pim also save humanity? |
-| Powers and leash | What can Mango do? Where do his powers come from? How do the two separate, communicate and reunite? |
-| Pim’s behavior | How does she decide what to do while Mango is away? How does their trust grow through play? |
-| Structure and challenge | What creates pressure? How do routes, failure, recovery, safe zones and replay work? |
-| Ending | How do we express mutual care? What does the player do in the final moment? |
-
-### How to use this document
-
-- **Start here for creative direction.** Earlier briefs and prototypes explore possible answers. The monsoon walk, crowd patrol, outbreak, hospital, vaccine, supernatural leash and recall dash are examples from that exploration. None is required by this direction.
-- **Label new ideas as proposals.** Explain which pillar they support, what decision they give the player and how we could test it in one encounter.
-- **Keep evidence separate from intent.** Record what players actually did or said. A working feature alone cannot tell us whether they felt protective, powerful or loved.
-- **Update this file when the team decides.** Move the decision out of the open questions, record the reason and date, and keep detailed implementation notes with the relevant prototype.
+[Read the full storyline](storyline.md) · [Controls and mechanics](game-mechanic.md) · [Pitch and credits](SUBMISSION.md)

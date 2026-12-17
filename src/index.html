@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#121613" />
+    <title>Good Boy · The Other End of the Leash</title>
+    <link rel="icon" href="data:," />
+    <!--styles-->
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="paw" viewBox="0 0 32 32" fill="currentColor" stroke="none">
+          <ellipse cx="4.8" cy="13" rx="3.1" ry="4.4" transform="rotate(-21 4.8 13)" />
+          <ellipse cx="11.8" cy="7.4" rx="3.3" ry="4.9" transform="rotate(-9 11.8 7.4)" />
+          <ellipse cx="20.2" cy="7.4" rx="3.3" ry="4.9" transform="rotate(9 20.2 7.4)" />
+          <ellipse cx="27.3" cy="13" rx="3.1" ry="4.4" transform="rotate(21 27.3 13)" />
+          <path d="M5.5 24.5C5 21.5 10.9 13.3 16 13.3S27 22 26.5 25Q25.8 30 20 28Q16 26 12 28T5.5 24.5" />
+        </symbol>
+        <symbol id="vol" viewBox="0 0 24 24">
+          <path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19" />
+        </symbol>
+        <symbol id="off" viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15M16 15L22 9" /></symbol>
+        <symbol id="mapicon" viewBox="0 0 24 24">
+          <path d="M2 5L9 2.6L15 5L22 2.6V19L15 21.5L9 19L2 21.5ZM9 3V19M15 5V21" />
+        </symbol>
+        <symbol id="barkicon" viewBox="0 0 32 32">
+          <path
+            d="M4 24L6 16L5 6L11 11L16 10L19 15L25 16L23 20L14 21L18 24L22 23M23 10L26 6M27 12L30 11M27 23L30 25"
+          />
+        </symbol>
+        <symbol id="cameraicon" viewBox="0 0 32 32">
+          <path d="M10 4H4V10M22 4H28V10M10 28H4V22M22 28H28V22M5 16Q16 3 27 16Q16 29 5 16Z"/>
+          <circle cx="16" cy="16" r="3.3" fill="currentColor"/>
+        </symbol>
+        <symbol id="replayicon" viewBox="0 0 32 32">
+          <path d="M5 13A11 11 0 1 1 6 22M4 6V14H12M14 11L21 16L14 21Z"/>
+        </symbol>
+        <symbol id="dashicon" viewBox="0 0 32 32">
+          <path d="M5 6L15 16L5 26M15 6L25 16L15 26" stroke-width="3.2" />
+        </symbol>
+        <symbol id="senseicon" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="3" />
+          <path d="M10 10A8 8 0 0 0 10 22M22 10A8 8 0 0 1 22 22M6 6A14 14 0 0 0 6 26M26 6A14 14 0 0 1 26 26" />
+        </symbol>
+        <symbol id="waiticon" viewBox="0 0 32 32">
+          <path
+            d="M9 16V9Q11 5 13 9V15V5Q15 1 17 5V15V7Q19 3 21 7V16V11Q23 7 25 11V20Q25 25 21 28H13L5 18Q4 14 9 16Z"
+          />
+        </symbol>
+        <symbol id="playicon" viewBox="0 0 24 24">
+          <path d="M7 4L20 12L7 20Z" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="ear" viewBox="0 0 24 24">
+          <path d="M4 12Q4 3 12 3C22 3 21 14 16 16C13 17 14 22 9 21Q6 21 6 18M9 10Q9 6 12 7Q17 8 13 12L10 15" />
+        </symbol>
+        <symbol id="filmIcon" viewBox="0 0 24 24">
+          <path d="M3 5H21V19H3Z M7 5V19M17 5V19M3 10H7M3 14H7M17 10H21M17 14H21" />
+        </symbol>
+        <symbol id="settingsIcon" viewBox="0 0 24 24">
+          <path d="M3 5H8M13 5H21M3 12H14M19 12H21M3 19H6M11 19H21" />
+          <circle cx="10.5" cy="5" r="2.5" />
+          <circle cx="16.5" cy="12" r="2.5" />
+          <circle cx="8.5" cy="19" r="2.5" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="stage" hidden>
+      <canvas id="sky"></canvas>
+      <div id="view"></div>
+      <div id="shade"></div>
+      <div id="senseGlow"></div>
+      <div id="red"></div>
+    </div>
+    <section id="title">
+      <div id="art"></div>
+      <div id="film"></div>
+      <div id="embers"></div>
+      <div class="location"><i></i> Bangkok, Thailand</div>
+      <div id="main">
+        <h1>GOOD BOY</h1>
+        <div id="sub">THE OTHER END OF THE LEASH</div>
+        <p>You’re Mochi, a police dog in Bangkok.<br />Your partner can’t see. Get him to Siriraj.</p>
+        <div id="chapters">
+          <button class="primary" id="begin">
+            <svg><use href="#paw" /></svg><span>Start story</span>
+          </button>
+          <button id="patrol" title="Three fast cases and an endless shift">
+            <svg><use href="#cameraicon" /></svg>K9 Patrol
+          </button>
+          <button id="select">
+            <svg><use href="#filmIcon" /></svg>Chapters
+          </button>
+          <button id="trials">
+            <svg><use href="#senseicon" /></svg>Scent trials
+          </button>
+        </div>
+        <div id="links">
+          <button id="showcase" title="Hands-free story demo">Demo</button><button id="help">Controls</button><button id="settings">Settings</button
+          ><button id="credits">Credits</button>
+        </div>
+      </div>
+      <div id="load" hidden><span>Entering Bangkok</span><b></b></div>
+    </section>
+    <div id="hud" hidden>
+      <div id="mission">
+        <div id="district"></div>
+        <div id="objective"></div>
+        <div id="protection"><span>KRIT</span><i></i><i></i><i></i><strong id="follow"></strong></div>
+        <div id="rescueCount" hidden><i></i><i></i><i></i></div>
+      </div>
+      <button id="direction" aria-label="Face the route">
+        <span id="arrow">◆</span><span id="meters"></span>
+      </button>
+      <div id="hear" hidden>
+        <span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span id="bearing"></span>
+      </div>
+      <div id="bond" hidden>
+        <svg viewBox="0 0 24 24">
+          <path d="M12 21C9 18 1 13 1 7A5.8 5.8 0 0 1 12 5A5.8 5.8 0 0 1 23 7C23 13 15 18 12 21Z" />
+        </svg>
+      </div>
+      <div id="timing" hidden>
+        <div>
+          <svg><use href="#barkicon" /></svg><span id="beat"></span>
+        </div>
+        <em><i id="tide"></i></em>
+      </div>
+      <div id="alert" hidden></div>
+      <div id="talk" aria-live="polite" hidden></div>
+      <button id="radar" aria-label="Open district map"><canvas id="mini"></canvas></button>
+      <div id="kit" hidden>
+        <button id="softwalk"><kbd>X</kbd><span>Quiet</span></button>
+        <button id="beacon"><kbd>B</kbd><span>Beacon</span></button>
+        <button id="biscuit"><kbd>T</kbd><span>Treat</span></button>
+      </div>
+      <div id="resonance" hidden><div id="phaseLabel"></div><div id="segments"></div><div id="measure"><i></i></div></div>
+      <div id="stick"><div></div></div>
+      <div id="actions">
+        <button id="pawkey" aria-label="Wag">
+          <svg><use href="#paw" /></svg><span>Wag</span><kbd>R</kbd>
+        </button>
+        <button id="listen">
+          <svg><use href="#ear" /></svg><span>Listen</span><kbd>Q</kbd>
+        </button>
+        <button id="wait" aria-label="Wait">
+          <svg><use href="#waiticon" /></svg><span>Wait</span><kbd>Space</kbd>
+        </button>
+        <button id="sense" aria-label="Scent">
+          <svg><use href="#senseicon" /></svg><span>Scent</span><kbd>F</kbd>
+        </button>
+        <button id="dash" aria-label="Dash">
+          <svg><use href="#dashicon" /></svg><span>Dash</span><kbd>Shift</kbd>
+        </button>
+        <button id="bark" aria-label="Super bark">
+          <svg><use href="#barkicon" /></svg><span>Bark</span><kbd>E</kbd>
+        </button>
+      </div>
+      <div id="searchUI" hidden>
+        <div id="timer"></div>
+        <div id="reticle" hidden></div>
+        <div id="filters"></div>
+        <div id="targets"></div>
+      </div>
+      <div id="showCue" hidden></div>
+      <div id="controls"><b>W A S D</b> Move &nbsp; <b>Drag</b> Look &nbsp; <b>M</b> Map</div>
+    </div>
+    <div id="tools">
+      <button id="sound" aria-label="Mute">
+        <svg><use href="#vol" /></svg>
+      </button>
+      <button id="expand" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15" /></svg>
+      </button>
+      <button id="pause" aria-label="Pause" hidden>
+        <svg viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="3.7" /></svg>
+      </button>
+    </div>
+    <div id="overlay" hidden>
+      <article id="sheet" role="dialog" aria-modal="true" aria-labelledby="heading">
+        <div id="kicker"></div>
+        <h2 id="heading"></h2>
+        <div id="copy"></div>
+        <canvas id="chart" hidden></canvas>
+        <div id="options"></div>
+        <figure id="picture" hidden></figure>
+      </article>
+    </div>
+
+    <div id="cinema" hidden>
+      <div id="bars"></div>
+      <div id="chapterTitle"><small></small><strong></strong></div>
+      <div id="subtitles" aria-live="polite"></div>
+      <button id="skip">Skip <kbd>Enter</kbd></button>
+    </div>
+    <div id="dark" hidden>
+      <div>
+        <i></i>
+        <p id="recall" aria-live="polite"></p>
+        <button class="primary" id="answer">E · Bark</button>
+      </div>
+    </div>
+    <button id="stageClock" title="Jump to next stop" hidden>DEMO</button>
+    <div id="fade"></div>
+    <!--game-->
+  </body>
+</html>

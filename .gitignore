@@ -52,3 +52,7 @@ next-env.d.ts
 tasks/smoke.png
 *.blend1
 tasks/gadgets-preview.png
+
+# Local test captures and packaged release
+/qa/
+/release/

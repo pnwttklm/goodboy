@@ -41,10 +41,11 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-const clock = new THREE.Clock();
+let lastFrame = 0;
 if (import.meta.env.DEV) (window as unknown as { __game: unknown }).__game = { dog, items }; // test hook (dev only)
-renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
+renderer.setAnimationLoop((time) => {
+  const dt = lastFrame ? Math.min((time - lastFrame) / 1000, 0.05) : 0;
+  lastFrame = time;
   const x = +(keys.has('KeyD') || keys.has('ArrowRight')) - +(keys.has('KeyA') || keys.has('ArrowLeft'));
   const z = +(keys.has('KeyS') || keys.has('ArrowDown')) - +(keys.has('KeyW') || keys.has('ArrowUp'));
   dog.position.x += x * 5 * items.speedMult * dt;

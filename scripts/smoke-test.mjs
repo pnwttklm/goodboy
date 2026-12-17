@@ -1,12 +1,19 @@
 // Headless smoke test: node scripts/smoke-test.mjs [url]
 // Loads the game, presses a few keys, reports console errors, saves tasks/smoke.png.
 import { chromium } from 'playwright';
+import { existsSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
 
 const url = process.argv[2] || 'http://localhost:5173';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+await mkdir('tasks', {recursive:true});
+const channel = process.env.BROWSER_CHANNEL || (existsSync(chromium.executablePath()) ? undefined : 'chrome');
+const browser = await chromium.launch({ channel, args: ['--use-gl=angle', '--use-angle=swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+page.on('response', (response) => {
+  if (!response.ok() && response.status() !== 304) errors.push(response.status() + ' ' + response.url());
+});
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(url, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000); // let GLBs load

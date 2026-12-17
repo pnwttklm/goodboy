@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="data:," />
     <title>Good Boy</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
@@ -10,6 +11,14 @@
     </style>
   </head>
   <body>
-    <script type="module" src="/src/main.ts"></script>
+    <!-- Vite runs the item lab. A direct file or static server opens the story. -->
+    <script type="module">
+      if (import.meta.env?.MODE) {
+        document.title = 'Good Boy · Item Lab'
+        import('/src/main.ts')
+      } else {
+        location.replace('./dist/index.html' + location.search + location.hash)
+      }
+    </script>
   </body>
 </html>
