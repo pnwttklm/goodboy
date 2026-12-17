@@ -1,0 +1,28 @@
+Good Boy · Team Infinite Corridor · Project conversation
+17 Dec 2026 · Bangkok · 43-second K9 Patrol pitch video
+
+User-visible request and progress reports through local verification.
+
+====================================================
+
+Team
+
+make it under 45 secs
+
+====================================================
+
+Codex
+
+I’ll cut the widescreen video to about 43 seconds, keep all three cases and the narration, then verify playback and push the shorter cut to GitHub.
+
+====================================================
+
+Codex
+
+The 43-second cut skips the repeated evidence replays and starts closer to each clue. I kept the full five-second thief sighting and left the voices and chase footage at normal speed.
+
+====================================================
+
+Codex
+
+Chrome and WebKit both report exactly **43.00 seconds** at 1920 × 1080. The audio and caption checks passed. I’ll put this version in the offline pitch kit and keep the longer cuts available separately.

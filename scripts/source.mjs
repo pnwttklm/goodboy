@@ -70,6 +70,7 @@ for (const file of [
   'Good-Boy-K9-Trailer.srt',
   'Good-Boy-K9-Reel.srt',
   ...[
+    'Good-Boy-K9-43s',
     'Good-Boy-K9-Trailer-Compact',
     'Good-Boy-K9-Reel-16x9',
     'K9-Challenges/01-Suvarnabhumi-16x9',

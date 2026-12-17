@@ -30,7 +30,7 @@ Extract this folder before starting. No server or internet is required.
    In Yaowarat, watch the first five seconds and pick a lineup number.
    The driver card has all three answers for the Three cases option.
 
-3. If the game can't run, play Good-Boy-K9-Trailer.mp4 (1:47).
+3. If the game can't run, play Good-Boy-K9-43s.mp4 (0:43).
    This edit includes the answers. Save it for after the vote or
    as a backup. Its three voices are synthetic. For a full English
    transcript, open the SRT file in Driver.
@@ -48,8 +48,15 @@ assert.equal(
   0,
   'The two launchers must come from the same build'
 )
-const trailer = await readFile('release/Good-Boy-K9-Trailer.mp4')
-const subtitles = await readFile('release/Good-Boy-K9-Trailer.srt')
+// Use freshly rendered films when available, otherwise the checked-in cuts.
+async function film(file) {
+  return readFile('release/' + file).catch((error) => {
+    if (error.code !== 'ENOENT') throw error
+    return readFile('presentation/' + file)
+  })
+}
+const trailer = await film('Good-Boy-K9-43s.mp4')
+const subtitles = await film('Good-Boy-K9-43s.srt')
 assert.ok(
   subtitles.includes('Narrator ·') && subtitles.includes('Krit ·') && subtitles.includes('Dispatch ·')
 )
@@ -59,20 +66,16 @@ assert.equal(card.toString('ascii', 0, 5), '%PDF-')
 const files = {
   '01 - Good Boy.html': game,
   '02 - K9 Patrol.html': patrol,
-  'Good-Boy-K9-Trailer.mp4': trailer,
+  'Good-Boy-K9-43s.mp4': trailer,
   'Driver/Good-Boy-Pitch-Card.pdf': card,
-  'Driver/Good-Boy-K9-Trailer.srt': subtitles,
+  'Driver/Good-Boy-K9-43s.srt': subtitles,
   'Driver/Start here.txt': strToU8(intro),
 }
-// Use freshly rendered films when available, otherwise the checked-in cuts.
 for (const lang of ['', '-TH']) {
   const name = 'Good-Boy-Teaser' + lang
   for (const extension of ['.mp4', '.srt']) {
     const file = name + extension
-    const bytes = await readFile('release/' + file).catch((error) => {
-      if (error.code !== 'ENOENT') throw error
-      return readFile('presentation/' + file)
-    })
+    const bytes = await film(file)
     if (extension === '.mp4') assert.equal(bytes.toString('ascii', 4, 8), 'ftyp')
     files[(extension === '.srt' ? 'Driver/' : '') + file] = bytes
   }

@@ -9,7 +9,9 @@ import { build } from './build.mjs'
 const option = process.argv.find((s) => s.startsWith('--case='))
 const challenge = option ? Number(option.slice(7)) - 1 : null
 if (option && ![0, 1, 2].includes(challenge)) throw Error('Select --case=1, --case=2 or --case=3')
-const wide = process.argv.includes('--wide')
+const pitch = process.argv.includes('--pitch')
+if (pitch && option) throw Error('The 43-second pitch includes all three cases')
+const wide = pitch || process.argv.includes('--wide')
 if (wide && process.argv.includes('--vertical')) throw Error('Choose either --wide or --vertical')
 const vertical = !wide && (challenge !== null || process.argv.includes('--vertical'))
 // Short cuts have the same shot timing and voice track in either orientation.
@@ -17,7 +19,7 @@ const short = wide || vertical
 const compact = process.argv.includes('--compact')
 if (compact && short) throw Error('--compact is for the full length trailer only')
 const proof = process.argv.includes('--proof')
-const cut = challenge !== null ? 'case' + (challenge + 1) : short ? 'reel' : 'trailer'
+const cut = pitch ? 'pitch' : challenge !== null ? 'case' + (challenge + 1) : short ? 'reel' : 'trailer'
 const folder = 'qa/patrol/' + cut + (wide ? '-wide' : compact ? '-compact' : '')
 const file = folder + '/stage.html'
 const base =
@@ -26,7 +28,7 @@ const base =
     : short
       ? 'Good-Boy-K9-Reel'
       : 'Good-Boy-K9-Trailer'
-const name = base + (wide ? '-16x9' : compact ? '-Compact' : '')
+const name = pitch ? 'Good-Boy-K9-43s' : base + (wide ? '-16x9' : compact ? '-Compact' : '')
 const out = proof ? folder + '/proof.mp4' : 'release/' + name + '.mp4'
 const width = (vertical ? 1080 : 1920) / (proof ? 2 : 1),
   height = (vertical ? 1920 : 1080) / (proof ? 2 : 1)
@@ -39,6 +41,7 @@ const cfg = {
   frequency,
   vertical,
   short,
+  pitch,
   proof,
   challenge,
   bitrate: proof ? 2000000 : bitrate,
@@ -96,6 +99,7 @@ try {
   if (!result.mix.every(Number.isFinite) || result.mix[0] < 0.04) throw Error('Missing soundtrack')
   if (result.script.length < (challenge === null ? 18 : 7)) throw Error('Incomplete voice track')
   if (cut === 'reel' && result.duration !== 60) throw Error('The reel must last exactly 60 seconds')
+  if (pitch && result.duration !== 43) throw Error('The pitch must last exactly 43 seconds')
   const stamp = (seconds) => {
     const t = Math.round(seconds * 1000)
     return new Date(t).toISOString().slice(11, 23).replace('.', ',')

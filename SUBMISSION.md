@@ -15,7 +15,7 @@ Team Infinite Corridor · Bangkok Bank × MIT Media Lab · Save the World
 | Rebuild backup | **release/Good-Boy-Source.zip** | Source, optimized art, package lock, tests, import scripts and design notes. The public repository is the record for development history. |
 | Optional pitch films | **release/Good-Boy-Teaser.mp4** and **release/Good-Boy-Teaser-TH.mp4** | Play one 30-second teaser during the opening. Both use spoken English and a stereo score. The second has Thai captions. |
 | Live K9 shortcut | **release/Good-Boy-K9-Patrol.html** | Opens directly at the patrol menu. Keep a second tab ready here in case the story handoff gets interrupted. |
-| K9 pitch backup | **release/Good-Boy-K9-Trailer.mp4** | 1:47 landscape at 1080p, with spoken English, the three fixed answers and a matching SRT file. |
+| K9 pitch backup | [Good-Boy-K9-43s.mp4](presentation/Good-Boy-K9-43s.mp4) | 43 seconds at 1080p in 16:9, with spoken English, the three fixed answers and a matching SRT file. |
 | K9 social cuts | **release/Good-Boy-K9-Reel.mp4** and **release/K9-Challenges/** | The 1:00 portrait reel reveals the pitch answers. The three individual videos use different crowds and answers. |
 | Social handoff | **release/Good-Boy-K9-Social.zip** | All four portrait videos, matching 1080 × 1920 covers, English SRT files, suggested posts and checksums. |
 | Presenter card | **output/pdf/Good-Boy-Pitch-Card.pdf** | Print one copy for the driver. Keep the answers off the projector. |
@@ -89,7 +89,7 @@ From the photograph choose **K9 Patrol → Three cases**. The title and the dire
 
 **Hold a vote.** In Three cases, H or Vote freezes the live picture, radio and countdown. You can select someone while people vote. Press H again to resume, then E to confirm. F narrows the search by scent. R rewinds once while the clock runs. The game shows the evidence even after an incorrect answer and moves on. At 1920 × 1080, a timed run with three ten-second holds, three timeouts and every replay took **2:42.65** on the test Mac. That leaves about 17 seconds for the menu, handoff and results. Keep each vote to ten seconds.
 
-**Backup.** With only a minute left before the close, choose **K9 Patrol → Case files → Five seconds** for one crowd vote. This version randomizes the answer. For hands-free playback use **Good-Boy-K9-Trailer.mp4** if you have 1:48 or **Good-Boy-K9-Reel.mp4** if you have a minute. Both reveal the fixed solutions. The separate Suvarnabhumi, Siam and Yaowarat clips use alternate cases and can be shown before the live run.
+**Backup.** With only a minute left before the close, choose **K9 Patrol → Case files → Five seconds** for one crowd vote. This version randomizes the answer. For hands-free playback use **Good-Boy-K9-43s.mp4** from the pitch kit. It reveals the fixed solutions in 43 seconds. The separate Suvarnabhumi, Siam and Yaowarat clips use alternate cases and can be shown before the live run.
 
 ### 9:30–10:00 · AI workflow and close
 

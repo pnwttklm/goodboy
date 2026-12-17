@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 // Verify the files created by patrol:film, including proofs and the timed captions.
 // This check stays local and uses a video element and Web Audio in the chosen browser.
 const all = ['trailer', 'reel', 'case1', 'case2', 'case3']
-const allowed = all.concat('trailer-compact', all.slice(1).map((cut) => cut + '-wide'))
+const allowed = all.concat('pitch-wide', 'trailer-compact', all.slice(1).map((cut) => cut + '-wide'))
 const requested = process.argv.slice(2).filter((v) => !v.startsWith('--'))
 const stamp = (text) => {
   const m = /^(\d\d):(\d\d):(\d\d),(\d{3})$/.exec(text)
@@ -46,6 +46,12 @@ try {
       assert.equal(info.frequency, proof ? 6 : 30)
       assert.equal(info.wins, folder.startsWith('case') ? 1 : 3)
       if (folder === 'reel-wide') assert.equal(info.duration, 60)
+      if (folder === 'pitch-wide') {
+        assert.equal(info.duration, 43)
+        const witness = info.timeline.find((shot) => shot.label === 'witness')
+        assert.ok(Math.abs(witness.end - witness.start - 5) < 0.001)
+        assert.equal(info.script.at(-1).key, 'ending')
+      }
     }
     await checkCaptions(info)
     const out = 'qa/patrol/' + (proof ? 'draft' : 'master') + folder + '-vo' + (apple ? '-wk' : '')
@@ -201,6 +207,7 @@ try {
       header.writeUInt16LE(v, i)
     await writeFile(out + '/listen.wav', Buffer.concat([header, pcm]))
     assert.deepEqual(meta.size, [info.width, info.height])
+    if (folder === 'pitch-wide') assert.ok(meta.duration < 45 && meta.audioSeconds < 45)
     assert.ok(Math.abs(meta.duration - info.duration) < 0.15)
     assert.ok(Math.abs(meta.duration - meta.audioSeconds) < 0.15)
     assert.ok(meta.peak > 0.2 && meta.rms > 0.025 && meta.clip === 0)

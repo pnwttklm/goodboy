@@ -385,7 +385,7 @@ function titles(config, k, spoken) {
 }
 
 window.patrolCut = async (config) => {
-  const { vertical, short, frequency: fps, challenge } = config
+  const { vertical, short, pitch, frequency: fps, challenge } = config
   const g = jam.game,
     k = g.watch
   const banks = [voiceBank(calls), voiceBank(voiceover)]
@@ -501,11 +501,18 @@ window.patrolCut = async (config) => {
     tag()
     if (!k.w.success) throw Error('Call was not accepted')
     const shout = kind === 0 ? 'go' : kind === 1 ? 'chase' : 'hurry'
-    const react = [say(1.6, 'safe' + kind)]
+    const quickFinish = pitch && kind === 2
+    const react = [say(quickFinish ? 1.08 : 1.6, 'safe' + kind)]
     if (kind !== 2 || !short) react.unshift(say(0.36, shout))
-    await take('dash-' + kind, 'run', short ? 2.5 : 2.8, react)
+    await take('dash-' + kind, 'run', quickFinish ? 2 : short ? 2.5 : 2.8, react)
     if (k.w.phase === 'sent') jam.step(1, 2.86 - k.w.age)
     if (k.w.phase !== 'proof') throw Error('Replay failed')
+    if (pitch) {
+      // Cut straight from the interception to the next call, without a replay.
+      k.command('next')
+      refresh()
+      return
+    }
     if (!short) {
       const tags = [
         [say(0.18, 'show'), say(2.12, 'first')],
@@ -527,6 +534,52 @@ window.patrolCut = async (config) => {
     }
     if (k.w.phase === 'proof') k.command('next')
     refresh()
+  }
+  // Cut into each incident just before the clue. Keep the five-second memory
+  // test intact and run the original voices and pursuit animations at 1x.
+  const pitchCase = async (kind) => {
+    if (kind === 0) {
+      edit(k.w.file.event - 2.25)
+      await take('terminal', 'camera', 26 / 6, [say(2.84, 'look')])
+      cutTo(4.12)
+      await take('last-call', 'camera', 22 / 6, [
+        [0, scent],
+        say(0.1, 'close'),
+        [0.78, pick],
+        [1.36, camera],
+        say(1.56, 'find'),
+        [1.87, scent],
+        [1.94, down()],
+        [2.82, up()],
+      ])
+    } else if (kind === 1) {
+      edit(k.w.file.event - 0.77)
+      await take('square', 'camera', 34 / 6, [say(1.02, 'lead'), say(3.06, 'wait')])
+      cutTo(3.66)
+      await take('last-call', 'camera', 19 / 6, [
+        [0, scent],
+        [0.2, pick],
+        say(0.05, 'run1'),
+        [1.02, tag],
+        say(1.3, 'second'),
+        [1.95, helper],
+        [2.48, camera],
+      ])
+    } else {
+      await take('witness', 'camera', 5, [say(0.89, 'fiveOnly'), say(3.54, 'face')])
+      await take('lineup', 'camera', 10 / 6, [say(0.4, 'number')])
+      cutTo(3.3)
+      await take('last-call', 'camera', 17 / 6, [
+        [0, camera],
+        [0.17, down('D')],
+        [0.5, up('D')],
+        [0.55, down()],
+        [1.12, up()],
+        say(1.5, 'run2'),
+        [1.62, camera],
+        [2.03, pick],
+      ])
+    }
   }
   const alert = () => (k.w.thief ? k.w.file.item : k.w.square ? 'kid' : k.w.file.bag.word)
   if (challenge !== null) {
@@ -617,11 +670,13 @@ window.patrolCut = async (config) => {
     k.run('pitch')
     for (let kind = 0; kind < 3; kind++) {
       if (k.w.file.kind !== kind) throw Error('Wrong call ' + kind)
-      await take('case-' + kind, 'card', short ? 14 / 6 : 2.67, [say(0.13, alert())])
+      await take('case-' + kind, 'card', pitch ? 1.5 : short ? 14 / 6 : 2.67, [say(0.13, alert())])
       k.command('next')
       refresh()
       portraitZoom()
-      if (kind === 0) {
+      if (pitch) {
+        await pitchCase(kind)
+      } else if (kind === 0) {
         if (short) {
           await take('terminal', 'camera', 6, [say(0.3, 'door'), say(4.75, 'look')])
           cutTo(4.12)
@@ -754,7 +809,7 @@ window.patrolCut = async (config) => {
     challenge !== null
       ? [say(0.55, 'pet')]
       : short
-        ? [say(0.49, 'ending')]
+        ? [say(pitch ? 0.18 : 0.49, 'ending')]
         : [say(0.27, 'ending'), say(2.81, 'home')]
   )
   const data = await reel.done()
