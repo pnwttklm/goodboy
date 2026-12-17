@@ -69,7 +69,10 @@ try {
         }
         recorder.onerror = (e) => reject(e.error)
       })
-      recorder.start()
+      // Flush the long rehearsal incrementally. Keeping the whole story in
+      // the recorder until stop() can truncate the movie on some machines.
+      if (story) recorder.start(1000)
+      else recorder.start()
       // Allow for the last video frame. Chrome can round a 60,000 ms
       // request up by a frame, making a one-minute take display as 1:01.
       if (story) window.endTake = () => recorder.stop()

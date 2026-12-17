@@ -27,3 +27,27 @@ Codex
 Mochi now leads Krit nose-first through the corridor and into the close-up. All 62 unit tests passed, and I checked both shots in Chrome. I’ll use the corrected scene in the teaser, with spoken English and a Thai-captioned version for the pitch.
 
 ![Mochi leading Krit out of Suvarnabhumi]([local path])
+
+====================================================
+
+Codex
+
+The corridor fix is [on GitHub](https://github.com/pnwttklm/goodboy/commit/f582102f86d97c79ed557a292d03546748565c3e). I’ve listened to the new voice takes for Krit and the narrator. I’m timing the cut around the biscuit promise, the outbreak and the two-note whistle, leaving the ending unspoiled.
+
+====================================================
+
+Codex
+
+The 30-second cut is assembled. I’m checking the first render for legible captions, clear dialogue and clean transitions, especially where the flare, fight and river rescue happen in quick succession.
+
+====================================================
+
+Codex
+
+The new full-story recording reached the family photo in **4:08** and saved successfully. I also refreshed the separate 60-second competition video. In the first teaser mix, the crowd noise competed with Krit’s flare warning, so I’ve lowered it and brought up the music during the chase.
+
+====================================================
+
+Codex
+
+Both 1080p versions rendered at exactly 30 seconds. I added a closer shot of the Paragon flare so the audience can see why the crowd turns. I’m checking the finished MP4s in Chrome and WebKit now.

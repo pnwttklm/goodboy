@@ -91,6 +91,16 @@ const cut = {
   instinct: ['Trust your nose.', 1.04, handler],
   show: ['Let’s see it again.', 1.1, narrator],
 }
+// The teaser has its own pack so updating a cut never changes the live game.
+const story = {
+  biscuit: ['Half a biscuit now. Half when we get home.', 0.99, handler],
+  eyes: ['Mochi? I can’t see!', 0.94, handler],
+  lead: ['He used to guide you. Now it’s your turn.', 0.99, 'af_heart'],
+  flare: ['They follow sound! Use the red flare!', 1.11, handler],
+  cry: ['Mochi!', 0.925, handler],
+  far: ['How far would you go...', 0.95, 'af_heart'],
+  world: ['To save your whole world?', 0.945, 'af_heart'],
+}
 function condition(samples) {
   let start = 0,
     end = samples.length - 1
@@ -114,10 +124,13 @@ function condition(samples) {
 }
 const dir = voiceDir + '/takes/'
 await mkdir(dir, { recursive: true })
-for (const [output, script] of [
-  ['src/patrol/dispatch.bin', lines],
-  ['scripts/narrator.bin', cut],
-]) {
+const banks = process.argv.includes('--teaser')
+  ? [['scripts/teaser.bin', story]]
+  : [
+      ['src/patrol/dispatch.bin', lines],
+      ['scripts/narrator.bin', cut],
+    ]
+for (const [output, script] of banks) {
   const index = {}
   let len = 0,
     packets = []

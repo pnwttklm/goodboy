@@ -10,8 +10,9 @@ SAVE THE WORLD    /    TEN-MINUTE PITCH
 Extract this folder before starting. No server or internet is required.
 
 1. Open 01 - Good Boy.html in Chrome. Check sound and fullscreen.
-   Hold on the title for the 30-second opening. Select Demo, then
-   Start demo. Mochi plays live. Esc pauses. H takes manual control.
+   Open Demo. For a 30-second opening, play Good-Boy-Teaser.mp4 or
+   Good-Boy-Teaser-TH.mp4 with Thai captions, then return to the game.
+   Select Start demo. Mochi plays live. Esc pauses. H takes control.
    Enter skips a film. N advances to the next chapter in Demo.
 
 2. Choose K9 Patrol from the hospital photo, then Three cases.
@@ -62,6 +63,19 @@ const files = {
   'Driver/Good-Boy-Pitch-Card.pdf': card,
   'Driver/Good-Boy-K9-Trailer.srt': subtitles,
   'Driver/Start here.txt': strToU8(intro),
+}
+// Use freshly rendered films when available, otherwise the checked-in cuts.
+for (const lang of ['', '-TH']) {
+  const name = 'Good-Boy-Teaser' + lang
+  for (const extension of ['.mp4', '.srt']) {
+    const file = name + extension
+    const bytes = await readFile('release/' + file).catch((error) => {
+      if (error.code !== 'ENOENT') throw error
+      return readFile('presentation/' + file)
+    })
+    if (extension === '.mp4') assert.equal(bytes.toString('ascii', 4, 8), 'ftyp')
+    files[(extension === '.srt' ? 'Driver/' : '') + file] = bytes
+  }
 }
 const zip = {}
 for (const [file, data] of Object.entries(files)) {

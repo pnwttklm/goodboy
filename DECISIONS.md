@@ -50,7 +50,7 @@ Choose **Demo → Start demo**. Mochi uses the regular actions to solve the case
 
 **Esc → Chapters** offers a hands-free run beside each playable stop. Times are rounded standalone rehearsal measurements. A chapter name starts manual play and replaces the campaign checkpoint, except in the two bonus locations. Each Demo preserves it. **H** takes over a live demo while retaining that protection. **Enter** skips a film, **N** advances one stop and **Esc** pauses.
 
-A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. The final 1600 × 900 offline Chrome capture reached the photograph in 4:07 including loading. Rehearse on the pitch laptop since hardware and shader caches affect timing.
+A cold rehearsal took 5:25 while the old game clock showed 4:28. The new Auto clock includes loading and excludes pauses. Continuous mode prepares one upcoming district offline and quickens movement on the longer legs, leaving the films and dark calls at normal speed. A 1366 × 768 Chrome run took 4:07 from the click to the family photo. The 1600 × 900 offline Chrome capture after the corridor fix reached the photograph in 4:08 including loading. Rehearse on the pitch laptop since hardware and shader caches affect timing.
 
 For a backup, run `npm run build`, then `npm run uncut -- --story`. It records the offline Chrome game tab at 1600 × 900 with stereo sound, checks for the ending photograph and preserves the checkpoint. The separate `npm run uncut` records the one-minute gameplay submission.
 
@@ -60,10 +60,10 @@ Run `node tests/chapters.mjs` for hands-free coverage at a stepped clock, includ
 * For crowded screens, test compact portrait and landscape sizes. Check that the selected scent remains visible, the action buttons are reachable and the subtitle speaker has space.
 * Check the picture at the instant a line is said. Krit’s eyes and Mochi’s scarf should both be visible during the recovery. The last door should be open when the camera holds on Mochi.
 * On a skipped film, the same gameplay state has to be available as on a watched film. The last leash choice survives a reload.
-* The judges’ one-minute capture uses real-time release controls and the tab’s own audio. The two edited films are extras for presenting.
+* The judges’ one-minute capture uses real-time release controls and the tab’s own audio. The separate 30-second teaser cuts from the biscuit promise to the rescue and stops before the ending. English and Thai captions share an English voice track.
 
 ## Scope and handoff
 
-The game is a work of fiction. No measured street distances, real room plan, medical treatment, royal history or institutional partnership is being asserted. The Thai setting is reflected in local places, signs, music and dialogue captions. The menus and action labels remain in English. The score, animals, footsteps, vehicles, ambience and impacts are synthesized. Dialogue is captioned, with no recorded voice cast.
+The game is a work of fiction. No measured street distances, real room plan, medical treatment, royal history or institutional partnership is being asserted. The Thai setting is reflected in local places, signs, music and dialogue captions. The menus and action labels remain in English. The score, animals, footsteps, vehicles, ambience and impacts are synthesized. Story dialogue is captioned. The story teaser and K9 Patrol use locally synthesized English voices.
 
 The software tests use browsers on a single development computer. A second laptop, a check on the intended event display and approval of the public submission still belong in the team handoff. See [the pitch and submission checklist](SUBMISSION.md).

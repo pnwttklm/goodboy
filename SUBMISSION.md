@@ -13,7 +13,7 @@ Team Infinite Corridor · Bangkok Bank × MIT Media Lab · Save the World
 | Required gameplay recording | **release/Good-Boy-Gameplay-60s.mp4** | Continuous, real-time capture from the release, starting on the title screen. 1280 × 720 with the game’s live tab audio. |
 | Team repository | [pnwttklm/goodboy](https://github.com/pnwttklm/goodboy) | Include the reviewed source changes and AI coding logs. Check the public revision before handing over the link. |
 | Rebuild backup | **release/Good-Boy-Source.zip** | Source, optimized art, package lock, tests, import scripts and design notes. The public repository is the record for development history. |
-| Optional pitch films | **release/Good-Boy-Teaser.mp4** and **release/Good-Boy-Teaser-TH.mp4** | Edited in-game montages in English and with Thai dialogue subtitles. Reserve these for presentation backup. |
+| Optional pitch films | **release/Good-Boy-Teaser.mp4** and **release/Good-Boy-Teaser-TH.mp4** | Play one 30-second teaser during the opening. Both use spoken English and a stereo score. The second has Thai captions. |
 | Live K9 shortcut | **release/Good-Boy-K9-Patrol.html** | Opens directly at the patrol menu. Keep a second tab ready here in case the story handoff gets interrupted. |
 | K9 pitch backup | **release/Good-Boy-K9-Trailer.mp4** | 1:47 landscape at 1080p, with spoken English, the three fixed answers and a matching SRT file. |
 | K9 social cuts | **release/Good-Boy-K9-Reel.mp4** and **release/K9-Challenges/** | The 1:00 portrait reel reveals the pitch answers. The three individual videos use different crowds and answers. |
@@ -25,7 +25,7 @@ The continuous capture uses a fresh offline Chrome tab and Playwright keyboard a
 
 ## Five-minute story rehearsal
 
-Open **index.html** locally in Chrome, enter fullscreen and check the whistle through the room speakers. Choose **Demo → Start demo**. The dog plays automatically. Leave the keys alone while you narrate. The family photograph appeared **4:07 after Start demo** in a 1600 × 900 offline Chrome run. The complete backup runs **4:18** including the title and closing hold. It shows the same route from an earlier rehearsal, before the final airport, Cloud 11 and river polish. Follow the screen if the laptop runs at a different speed.
+Open **index.html** locally in Chrome, enter fullscreen and check the whistle through the room speakers. Choose **Demo → Start demo**. The dog plays automatically. Leave the keys alone while you narrate. The family photograph appeared **4:08 after Start demo** in the latest 1600 × 900 offline Chrome run. The complete backup runs **4:14** including the title and closing hold. Mochi leads Krit forward in both the terminal crossing and the corridor close-up. Follow the screen if the laptop runs at a different speed.
 
 | From Start demo | Scene | Presenter |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Open **index.html** locally in Chrome, enter fullscreen and check the whistle th
 | 2:23 | Sanam Luang | “A bark can bring Muay Kai straight at you. Now watch what happens when the other dogs answer.” Give the bell room to ring. |
 | 3:13 | Chao Phraya | Stop talking. Let the audience hear the two notes again and Mochi answer. |
 | 3:34 | Siriraj | “Remember the promise at the airport?” Leave the biscuit and the photograph quiet. |
-| 4:07 | Photograph | “For a dog, one person can be the whole world.” Hold for a beat, then invite the room to play. |
+| 4:08 | Photograph | “For a dog, one person can be the whole world.” Hold for a beat, then invite the room to play. |
 
 **If the room needs a pause**, press Esc. **Esc → Chapters → Demo** restarts a particular scene without touching your save. Choosing the main chapter name starts manual play and replaces your checkpoint. Press N to advance a stop or Enter to skip a film. H takes over the controls for the rest of the run.
 
@@ -48,6 +48,8 @@ Open **index.html** locally in Chrome, enter fullscreen and check the whistle th
 **Before the timer.** Open the local build fullscreen. Check the whistle on the room speakers. Have one person drive and another narrate. Keep the direct K9 menu and landscape trailer ready as backups. Use a separate stage timer. The automatic timer includes loading and excludes pauses. The edited films are for the pitch. Use the separate continuous 60-second gameplay recording for the competition upload.
 
 ### 0:00–0:30 · Team and theme
+
+Choose one opening. Play the narrated teaser and let the final whistle finish, or introduce the game live with the lines below. Have the Demo menu open before the timer starts.
 
 > When we heard “Save the World,” we pictured a planet under attack. Then we asked, how big is the world to a dog? For Mochi, it’s one person. Krit shares his biscuit, holds his leash and whistles him home. Today, at Bangkok’s airport, Krit loses his sight. You’re Mochi. Can you get your whole world to the hospital?
 
@@ -70,7 +72,7 @@ For a hands-on run choose **Demo → Play demo yourself** instead. The driver co
 
 **If time slips** use Enter on the approach films and save the bow, gate, whistle and leash choice. N jumps between stops in Demo. For an interrupted start choose **Demo → Start at Cloud 11**. At the photograph, say “Krit used to guide Mochi. Now look who brought him home.” Go straight to K9 Patrol. Save the optional postscripts for questions.
 
-An offline Chrome rehearsal reached the photograph in **4:07 of wall time**. Solving all three patrol cases with brief votes took another **1:20**. In a separate rehearsal using manual controls, the story took **5:16 of game time** in both Chrome and WebKit. These times exclude narration. Loading and choices vary. If you reach the photo early, invite the audience to play early. Keep the close before 10:00.
+An offline Chrome rehearsal reached the photograph in **4:08 of wall time**. Solving all three patrol cases with brief votes took another **1:20**. In a separate rehearsal using manual controls, the story took **5:16 of game time** in both Chrome and WebKit. These times exclude narration. Loading and choices vary. If you reach the photo early, invite the audience to play early. Keep the close before 10:00.
 
 ### 6:30–9:30 · K9 Patrol
 
@@ -129,12 +131,12 @@ Direct dependencies are pinned in package.json. The full development dependency 
 
 * **Art and writing.** The team supplied the briefs, two jam prototypes, Blender map, eight Blender gadgets and seven Tripo exports. The original static title illustration was adapted using OpenAI image generation. Five new material atlases for K9 Patrol supply fabric, faces, interiors and building details. The [art log](src/assets/k9/production.txt) records their prompts. All characters and moving objects are 3D. Active scenes use real-time 3D geometry, original choreography and procedural animation. Dao is fictional. See [art sources and locations](INTEGRATION.md).
 * **Development.** Codex assisted with code, dialogue, Thai captions, art preparation, verification and recording tools. Node and npm drive the build. Blender 5.3.1 with its native API and bundled NumPy was used for offline art extraction only. ESLint and Prettier were used for local checks and formatting. The game and engine layer are JavaScript. No full game engine is used.
-* **Sound.** The score, footsteps, whistles, barks, splashes, traffic and other cues are synthesized with Web Audio. Krit, dispatch and the trailer narrator have synthetic English voices. The team generated 60 lines locally using [Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), an Apache-2.0 model. The score and radio mix are original. The playable build carries compressed dialogue and works without a speech service.
+* **Sound.** The score, footsteps, whistles, barks, splashes, traffic and other cues are synthesized with Web Audio. Krit, dispatch and the trailer narrator have synthetic English voices. The team generated the K9 tracks and seven new story teaser lines locally using [Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), an Apache-2.0 model. The score and radio mix are original. The playable build carries compressed dialogue and works without a speech service.
 * **Fonts.** Local WOFF2 subsets of Barlow, Barlow Condensed, IBM Plex Mono and Noto Sans Thai use the SIL Open Font License. Three.js, fflate and font notices are in src/assets and embedded in the shipped HTML. Dust and grit textures came from the supplied city prototype.
 
 ### Recreating the voice tracks
 
-Normal builds already contain both voice banks. To record new lines, first install the optional studio dependencies with `npm install --prefix qa/field/voice kokoro-js@1.2.1`. Place the model’s config.json, tokenizer.json, tokenizer_config.json and onnx/model.onnx in qa/field/voice/model, preserving that directory layout. Run `node scripts/record-dispatch.mjs` from the project root. The script reads local files and caches the takes. Rebuild the game and rerender the cuts after changing dialogue. The original settings use af_sarah for dispatch, am_fenrir for Krit and am_michael for the narrator. The narrator bank stays out of the playable build.
+The game and video tools include their own voice banks. To record new lines, first install the optional studio dependencies with `npm install --prefix qa/field/voice kokoro-js@1.2.1`. Place the model’s config.json, tokenizer.json, tokenizer_config.json and onnx/model.onnx in qa/field/voice/model, preserving that directory layout. Run `node scripts/record-dispatch.mjs` from the project root. The script reads local files and caches the takes. Rebuild the game and rerender the cuts after changing dialogue. The original settings use af_sarah for dispatch, am_fenrir for Krit and am_michael for the narrator. The 30-second story teaser uses af_heart for narration and am_fenrir for Krit. Run `node scripts/record-dispatch.mjs --teaser` to regenerate only those seven takes. The teaser and K9 narration packs stay outside the playable build.
 
 ## Local checks
 

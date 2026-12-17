@@ -80,8 +80,7 @@ async function soundtrack(duration) {
   })
   dry.unlock()
   if (!dry.ready) throw Error('Audio could not be rendered')
-  // Only the K9 cut supplies a radio. Keep the story encoder independent
-  // of both voice packs and fail the cut if a line is clipped by another.
+  // Each edit brings its own voice bank. Reject overlapping or clipped lines.
   const radio = window.reel.radio?.(dry)
   const score = new Score(dry)
   score.init()
@@ -103,6 +102,7 @@ async function soundtrack(duration) {
         if (radio.voice.end>duration) throw Error('Last voice would be cut short')
       }
       if (type === 'music') score.set(key)
+      if (type === 'scoreGain') mix.gain.setTargetAtTime(key, time, 0.12)
       if (type === 'fx') dry.play(key, pan)
       if (type === 'play') drive = { speed: pan, danger: key }
       if (type === 'ambience') {
