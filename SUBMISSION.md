@@ -25,21 +25,25 @@ The continuous capture uses a fresh offline Chrome tab and Playwright keyboard a
 
 ## Five-minute story rehearsal
 
-Open **index.html** locally in Chrome, enter fullscreen and check the whistle through the room speakers. Choose **Demo → Start demo**. The dog plays automatically. Leave the keys alone while you narrate. The family photograph appeared **4:08 after Start demo** in the latest 1600 × 900 offline Chrome run. The complete backup runs **4:14** including the title and closing hold. Mochi leads Krit forward in both the terminal crossing and the corridor close-up. Follow the screen if the laptop runs at a different speed.
+Open **index.html** locally in Chrome, enter fullscreen and check the whistle through the room speakers. Choose **Demo → Start demo**. Mochi starts in automatic mode. Press **H** to play a highlight yourself and **H** again to hand back. The family photograph appeared **4:32 after Start demo** in the latest 1600 × 900 offline Chrome run. The complete backup runs **4:39** including the title and closing hold. That leaves about 28 seconds for live play in a five-minute slot. Watch the clock as you switch. The teaser plays separately.
 
 | From Start demo | Scene | Presenter |
 | --- | --- | --- |
 | 0:00 | Suvarnabhumi | “Krit shares his breakfast with Mochi every morning. Listen for the two notes he whistles.” Let the whistle play. |
-| 0:27 | Motorway | “Krit can’t see. The same leash that kept Mochi close is how he leads Krit through traffic.” Watch for Mali beside the taxi. |
-| 0:42 | Cloud 11 | “You have to leave him here.” Let the clip open. “The guidebook is two floors up. How do you find your way back?” |
-| 1:33 | Siam Paragon | “Watch the crowd when the first red flare lands.” Wait for the turn. “You’ve got one left.” |
-| 1:55 | Yaowarat | “While everyone watches the show, keep your eye on the key.” Let the audience follow the handoff. |
-| 2:23 | Sanam Luang | “A bark can bring Muay Kai straight at you. Now watch what happens when the other dogs answer.” Give the bell room to ring. |
-| 3:13 | Chao Phraya | Stop talking. Let the audience hear the two notes again and Mochi answer. |
-| 3:34 | Siriraj | “Remember the promise at the airport?” Leave the biscuit and the photograph quiet. |
-| 4:08 | Photograph | “For a dog, one person can be the whole world.” Hold for a beat, then invite the room to play. |
+| 0:33 | Motorway | “Krit can’t see. The same leash that kept Mochi close is how he leads Krit through traffic.” Watch for Mali beside the taxi. |
+| 0:50 | Cloud 11 | “You have to leave him here.” Let the clip open. “The guidebook is two floors up. How do you find your way back?” |
+| 1:47 | Siam Paragon | “Watch the crowd when the first red flare lands.” Wait for the turn. “You’ve got one left.” |
+| 2:08 | Yaowarat | “While everyone watches the show, keep your eye on the key.” Let the audience follow the handoff. |
+| 2:37 | Sanam Luang | “A bark can bring Muay Kai straight at you. Now watch what happens when the other dogs answer.” Give the bell room to ring. |
+| 3:23 | Chao Phraya | Stop talking. Let the audience hear the two notes again and Mochi answer. |
+| 3:44 | Siriraj | “Remember the promise at the airport?” Leave the biscuit and the photograph quiet. |
+| 4:32 | Photograph | “For a dog, one person can be the whole world.” Hold for a beat, then invite the room to play. |
 
-**If the room needs a pause**, press Esc. **Esc → Chapters → Demo** restarts a particular scene without touching your save. Choosing the main chapter name starts manual play and replaces your checkpoint. Press N to advance a stop or Enter to skip a film. H takes over the controls for the rest of the run.
+**Live highlight** · At the motorway blackout, click **Take control** or press **H**. Wait for Krit’s voice. Press **E** to bark, then **H** or **Resume demo** to let Mochi guide Krit through traffic. For a second handoff, play the first red flare at Siam with **B**, then hand back for the escape.
+
+**Time checks** · **Enter / Skip film** finishes the current film. **N / Skip chapter** advances an entire stop and keeps the current control mode. The last stop offers **End demo**. Taking control during a film plays the remaining footage in full. Let Mochi finish the recovery and biscuit scenes if time permits.
+
+**Esc** pauses the game and its clock. The room clock keeps running. **Esc → Chapters → Demo** starts a single chapter with save protection. Choosing the chapter name instead starts the campaign there and replaces its checkpoint.
 
 **Backup** · Open Good-Boy-Story.mp4 in a separate player before the talk. Allow a few seconds for the title and small timing differences. Good-Boy-Gameplay-60s.mp4 is the separate uncut submission.
 
@@ -55,7 +59,7 @@ Choose one opening. Play the narrated teaser and let the final whistle finish, o
 
 ### 0:30–6:30 · Live story
 
-Choose **Demo → Start demo** to let Mochi play live while you speak. The shortened route keeps the encounters, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. **H takes over the controls during the story.** To pause, use Esc. Let the airport reversal, the whistle on the river and the last biscuit land before speaking again.
+Choose **Demo → Start demo** to let Mochi play live while you speak. The shortened route keeps the encounters, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. **H** switches between you and Mochi as often as you need. To pause, use Esc. Let the airport reversal, the whistle on the river and the last biscuit land before speaking again.
 
 For a hands-on run choose **Demo → Play demo yourself** instead. The driver column below is for manual play. The times are a guide for that route. Follow the scene cues if the automatic demo runs ahead. Hold Q while walking with W to keep the next turn in view.
 
@@ -72,7 +76,7 @@ For a hands-on run choose **Demo → Play demo yourself** instead. The driver co
 
 **If time slips** use Enter on the approach films and save the bow, gate, whistle and leash choice. N jumps between stops in Demo. For an interrupted start choose **Demo → Start at Cloud 11**. At the photograph, say “Krit used to guide Mochi. Now look who brought him home.” Go straight to K9 Patrol. Save the optional postscripts for questions.
 
-An offline Chrome rehearsal reached the photograph in **4:08 of wall time**. Solving all three patrol cases with brief votes took another **1:20**. In a separate rehearsal using manual controls, the story took **5:16 of game time** in both Chrome and WebKit. These times exclude narration. Loading and choices vary. If you reach the photo early, invite the audience to play early. Keep the close before 10:00.
+An offline Chrome rehearsal reached the photograph in **4:32 of wall time**. Solving all three patrol cases with brief votes took another **1:20**. A separate stepped rehearsal of **Play demo yourself** took **5:16** in Chrome. These times exclude narration. Loading and choices vary. If you reach the photo early, invite the audience to play early. Keep the close before 10:00.
 
 ### 6:30–9:30 · K9 Patrol
 

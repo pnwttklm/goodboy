@@ -78,9 +78,10 @@ export function inputs(g) {
       g.toggleLighting()
       return
     }
-    if(k==='KeyH' && g.presenter && ['play','movie','dark'].includes(g.mode)){
+    if ((k === 'Enter' || k === 'Space') && $('demoBar').contains(document.activeElement)) return
+    if (k === 'KeyH' && g.demo && ['play', 'movie', 'dark'].includes(g.mode)) {
       e.preventDefault()
-      g.setPresenter()
+      g.toggleAuto()
       return
     }
     if (k === 'KeyN' && g.demo && ['play', 'movie', 'dark'].includes(g.mode)) {

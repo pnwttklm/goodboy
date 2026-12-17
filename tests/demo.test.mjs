@@ -67,4 +67,27 @@ test('Pitch timer includes loading. Repeated travel can absorb a stall without r
   assert(run.pace(0.03, 'play', 'field', 21) < late, 'The fight needs readable windups')
   assert.equal(run.pace(0.084, 'play', 'cloud', 210), 0.105, 'Respect the gameplay tick cap')
   assert.equal(new Presenter('cloud').pace(0.03, 'play', 'cloud', 33), 0.03)
+  for (const id of ['airport', 'ward']) assert.equal(run.pace(0.03, 'play', id, 210), 0.03)
+})
+
+test('Handing back after a long live segment starts a fresh path without skipping time or losing clues', () => {
+  const run = new Presenter()
+  const level = { s: { story: { beacons: 2 } } }
+  run.reset(level)
+  run.route = [{ x: 1, z: 2 }]
+  run.lastSeen = 'Key holder'
+  run.darkTime = 1.8
+  run.note('Move')
+  level.s.story.beacons--
+  run.rejoin(65)
+  assert.equal(run.level, level)
+  assert.equal(run.route, null)
+  assert.equal(run.lastSeen, 'Key holder')
+  assert.equal(run.flares, 1)
+  assert.equal(run.darkTime, 0)
+  assert.equal(run.cue, '')
+  assert.equal(run.pace(0.03, 'play', 'cloud', 65.03), new Presenter().pace(0.03, 'play', 'cloud', 0.03))
+  run.reset({ s: {} })
+  assert.equal(run.lastSeen, null)
+  assert.equal(run.flares, 0)
 })

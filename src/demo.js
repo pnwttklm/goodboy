@@ -55,24 +55,25 @@ export const edits = {
 // Preserve a little quiet on the last shot even when the pitch is tight.
 export const showEdits = {
   ...edits,
-  morning: [
-    [4.95, 7.52],
-    [8.6, 10.98],
-  ],
+  // Hold through the whistle and Dispatch's two clues.
+  morning: [[4.45, 14.3]],
   case: [
     [6.04, 7.5],
     [8.72, 13.92],
   ],
-  shuttle: [[2.78, 5.5]],
+  shuttle: [
+    [2.78, 5.5],
+    [7.17, 9.8],
+  ],
   clinic: [[0, 2.37]],
-  unclip: [[0, 5.77]],
+  unclip: [[0, 8.53]],
   lift: [
     [0.22, 1.01],
     [1.8, 3.12],
   ],
   radio: [[0, 2.75]],
   train: [
-    [2.57, 8.86],
+    [2.57, 11.88],
     [16.82, 18.34],
   ],
   siam: [[3.42, 8.51]],
@@ -104,11 +105,10 @@ export const showEdits = {
   ],
   sight: [
     [3.31, 6.53],
-    [9.33, 12.77],
+    [9.33, 16.62],
   ],
   leash: [
-    [1.19, 5.91],
-    [8.91, 11.17],
+    [1.19, 11.67],
     [16.76, 20.64],
   ],
 }
@@ -128,12 +128,9 @@ export function editFilm(name, duration, cues, draw, presenting = false) {
     length += end - start
     timeline.push({ until: length, from: start - offset })
   }
-  return {
-    length,
-    cues: audio,
-    draw: (time, dt) => {
-      const cut = timeline.find((i) => time < i.until) ?? timeline.at(-1)
-      draw(time + cut.from, dt)
-    },
+  const sourceTime = (time) => {
+    const cut = timeline.find((i) => time < i.until) ?? timeline.at(-1)
+    return time + cut.from
   }
+  return { length, cues: audio, sourceTime, draw: (time, dt) => draw(sourceTime(time), dt) }
 }

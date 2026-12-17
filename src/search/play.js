@@ -252,7 +252,7 @@ export function searchScene(g, data = {}) {
     )
     crowd.finish()
     transfer(send, receive, w)
-    if (w === 1 && g.presenter) g.presenter.lastSeen = nameOf(b)
+    if (w === 1 && g.demoDriver) g.demoDriver.lastSeen = nameOf(b)
     mochi.hide()
     krit.hide()
     fx.visible = false

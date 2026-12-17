@@ -1,0 +1,59 @@
+Good Boy · Team Infinite Corridor · Project conversation
+17 Dec 2026 · Bangkok · Switching between live play and automatic demo
+
+User-visible request and progress updates through verification.
+
+Team
+
+Yeah now a little bit about the demo mode:
+for the main storyline demo, currently the demo has flaws that in certain part of the storyline or chapter, the demo goes too fast which misses out showcasing the overall quality and story of our game. can we make the option where we can toggle on and off the demo. so that in some part i can either choose to use demo to speed up the pitching showcase, or some part i can click skip entirely, and for parts where we did really good, i can toggle off the demo and play it myself.
+
+
+
+====================================================
+
+Codex
+
+I’ll make the handoff work both ways, so you can take control for a highlight and let Mochi resume from the same spot. I’ll also check where the demo rushes the story and test skipping films and chapters in both modes.
+
+====================================================
+
+Codex
+
+I found why the handoff only works once. Pressing H discards the automatic player. I’ll keep the demo session alive so you can switch back and forth without losing your spot, timer, or story save.
+
+====================================================
+
+Codex
+
+I’ll give the opening whistle, Krit’s first directions, and the hospital reunion more time. During a film, taking control will let the rest of that scene play in full. You’ll still have separate buttons to skip the film or the whole chapter.
+
+====================================================
+
+Codex
+
+The first full run reached the photograph in 4:30 on the test clock, and all ten standalone demos finished. I spotted an overlap between the new buttons and the phone joystick. I’ll fix that and test switching back after you’ve moved Mochi or used a flare.
+
+====================================================
+
+Codex
+
+I tested taking control at Siam, using a flare, asking Krit to wait, and handing back while Mochi was moving. The demo resumed from the same position with one flare left. I’m now timing a real-time recording of the release so the pitch notes match what you’ll see on stage.
+
+====================================================
+
+Codex
+
+The new controls now stay clear of the joystick and boss meter on the screens I checked. All 63 unit tests passed. The recording reached Siam at about 1:47 and Sanam Luang at 2:37, so I’m updating the presenter notes with those cues.
+
+====================================================
+
+Codex
+
+The recording has reached Siriraj. I’ll check the ending and audio, then run a mixed playthrough that gives you control at Cloud 11, during the red-key handoff, and in the river rescue.
+
+====================================================
+
+Codex
+
+The real-time run reached the family photograph in **4:32**, leaving about 28 seconds for extra live play. The mixed touch run also finished with the save intact. I verified the backup video plays through the ending with stereo audio, and I’m packaging it with the updated game and cues.

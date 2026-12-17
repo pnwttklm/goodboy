@@ -1107,20 +1107,100 @@
 }
 
 /* Route-specific controls. Keep the centre clear for Mochi's ears and the trail. */
-#stageClock {
+#demoBar {
   position: absolute;
-  top: max(2vh, env(safe-area-inset-top));
-  right: calc(var(--edge) + 160px);
-  background: #081b22de;
-  font:
-    13px 'IBM Plex Mono',
-    monospace;
-  color: #ffdf92;
-  padding: 8px 14px;
-  border: 1px solid #d1b26b75;
+  right: calc(100% + 12px);
+  align-self: center;
+  display: flex;
+  align-items: stretch;
+  padding: 3px;
+  gap: 2px;
+  background: #081619ec;
+  border: 1px solid #fff0ca50;
+  box-shadow: 0 3px 12px #06131733;
+  border-radius: 8px;
+  white-space: nowrap;
+  --accent: var(--mint);
+}
+.presenting #demoBar { --accent: #ffda8b }
+.demoStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font: 13px monospace;
+}
+#demoMode {
+  min-width: 2.3em;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font: 16px Label;
+}
+#tools #demoBar button {
+  border: none;
+  border-radius: 5px;
+  width: auto;
+  height: 36px;
+  padding: 0 10px;
+  background: #ffffff0e;
+  font: 16px Label;
+  letter-spacing: 0.045em;
+  gap: 7px;
+}
+#tools #demoBar #toggleAuto {
+  background: var(--accent);
+  color: #102023;
+  min-width: 138px;
+}
+#tools #demoBar button:hover { filter: brightness(1.14) }
+#tools #demoBar #stageClock:hover { background: #ffffff24 }
+#demoBar kbd {
+  border: 1px solid;
   border-radius: 3px;
-  z-index: 6;
-  letter-spacing: 1px;
+  font: 12px Bold;
+  padding: 1px 4px;
+}
+/* Stack the utility icons below the pitch controls when the centre
+   of the screen is needed for a boss meter, clue timer or whistle. */
+@media (max-width: 1560px) and (orientation: landscape) {
+  #tools:has(#demoBar:not([hidden])) { padding-top: 51px }
+  #tools #demoBar { top: 0; right: 0 }
+}
+@media (max-width: 1150px), (pointer: coarse) {
+  #tools #demoBar button { height: 32px; font-size: 14px; padding: 0 8px }
+  #tools #demoBar #toggleAuto { min-width: 119px }
+  .demoStatus { font-size: 12px; gap: 6px; padding: 0 7px }
+  #demoMode { font-size: 14px }
+}
+@media (max-width: 1560px) and (orientation: landscape) and (pointer: coarse),
+       (max-width: 950px) and (orientation: landscape) {
+  body:has(#demoBar:not([hidden])) #hud #radar { top: calc(var(--top) + 96px) }
+}
+@media (pointer: coarse), (max-width: 1024px) {
+  #demoBar kbd { display: none }
+  #tools #demoBar #toggleAuto { min-width: 96px }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  body:has(#demoBar:not([hidden])) #hud #hear { left: 48%; max-width: 27vw }
+}
+@media (max-width: 850px) {
+  #demoMode { display: none }
+  #tools #demoBar button { font-size: 13px; padding: 0 6px }
+  #tools #demoBar #toggleAuto { min-width: 85px }
+}
+@media (max-width: 740px) and (orientation: landscape) {
+  #demoBar .demoStatus { padding: 0 4px; font-size: 11px }
+  #tools #demoBar button { font-size: 12px; padding: 0 4px }
+  #tools #demoBar #toggleAuto { min-width: 78px }
+  body:has(#demoBar:not([hidden])) #hud :is(#resonance,#hear,#timer,#timing) { left: 48%; max-width: 26vw }
+}
+@media (orientation: portrait) {
+  body:has(#demoBar:not([hidden])) #hud { --bottom: calc(56px + env(safe-area-inset-bottom)) }
+  #demoBar { position: fixed; left: var(--edge); bottom: max(6px, env(safe-area-inset-bottom)); right: auto }
+  body:has(#demoBar:not([hidden])) #skip { bottom: max(17px, calc(env(safe-area-inset-bottom) + 11px)) }
+  body:has(#demoBar:not([hidden])) #skip kbd { display: none }
 }
 #kit {
   position: absolute;
@@ -1315,17 +1395,8 @@
     font-size: 14px;
     padding: 7px 10px;
   }
-  #stageClock {
-    font-size: 11px;
-    right: calc(var(--edge) + 144px);
-  }
 }
 @media (max-aspect-ratio: 1/1) {
-  #stageClock {
-    top: auto;
-    bottom: 1vh;
-    right: var(--edge);
-  }
   .district-view #hud #mission {
     max-width: 65vw;
   }
@@ -1372,12 +1443,6 @@
     width: 54vw;
     padding: 5px 10px;
   }
-  #stageClock {
-    font-size: 10px;
-    right: auto;
-    left: var(--edge);
-    padding: 5px 8px;
-  }
   #links {
     gap: 0.71em;
   }
@@ -1412,12 +1477,6 @@
     font-size: 12px;
     width: 156px;
     padding: 5px 14px;
-  }
-  #stageClock {
-    font-size: 10px;
-    padding: 4px;
-    right: 1.7vw;
-    top: calc(var(--top) + 40px);
   }
 }
 

@@ -170,6 +170,15 @@
       <div id="controls"><b>W A S D</b> Move &nbsp; <b>Drag</b> Look &nbsp; <b>M</b> Map</div>
     </div>
     <div id="tools">
+      <div id="demoBar" role="group" aria-label="Demo controls" hidden>
+        <div class="demoStatus"><span id="demoMode">Auto</span><time id="demoTime">0:00</time></div>
+        <button id="toggleAuto" aria-keyshortcuts="H">
+          <kbd aria-hidden="true">H</kbd><span id="handoffLabel">Take control</span>
+        </button>
+        <button id="stageClock" aria-keyshortcuts="N">
+          <kbd aria-hidden="true">N</kbd><span id="skipChapterLabel">Skip chapter</span>
+        </button>
+      </div>
       <button id="sound" aria-label="Mute">
         <svg><use href="#vol" /></svg>
       </button>
@@ -195,7 +204,7 @@
       <div id="bars"></div>
       <div id="chapterTitle"><small></small><strong></strong></div>
       <div id="subtitles" aria-live="polite"></div>
-      <button id="skip">Skip <kbd>Enter</kbd></button>
+      <button id="skip" aria-keyshortcuts="Enter">Skip film <kbd>Enter</kbd></button>
     </div>
     <div id="dark" hidden>
       <div>
@@ -204,7 +213,6 @@
         <button class="primary" id="answer">E · Bark</button>
       </div>
     </div>
-    <button id="stageClock" title="Jump to next stop" hidden>DEMO</button>
     <div id="fade"></div>
     <!--game-->
   </body>

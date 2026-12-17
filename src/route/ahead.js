@@ -20,7 +20,7 @@ export class NextDistrict {
     if (next === 'cloud' && !g.story.puppy) return
     const source = g.id
     this.id = next
-    const valid = () => this.id === next && g.id === source && g.presenter && g.mode !== 'loading'
+    const valid = () => this.id === next && g.id === source && g.demo && g.mode !== 'loading'
     const build = async () => {
       if (!valid()) return
       try {

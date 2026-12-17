@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { build } from '../scripts/build.mjs'
+import { showEdits } from '../src/demo.js'
 
 const stops = ['airport', 'motorway', 'cloud', 'siam', 'yaowarat', 'field', 'river', 'ward', 'campus', 'park']
 const apple = process.env.TEST_BROWSER === 'webkit'
@@ -80,20 +81,147 @@ try {
   await assertId('siam', false)
   assert(await p.locator('#beacon').isVisible())
   assert(await p.evaluate(() => jam.game.demo), 'Taking over must keep the save guard')
+  const handoff = () => click(p.locator('#toggleAuto'))
+  const skipChapter = () => click(p.locator('#stageClock'))
+  const step = (n) => p.evaluate((n) => jam.step(n, 0.05), n)
+  const position = () =>
+    p.evaluate(() => {
+      const { x, z } = jam.game.level.s.player
+      return [x, z, jam.game.demoClock]
+    })
+  // Use a supply, ask Krit to wait, then hand back while still moving.
+  await key('b')
+  await key('Space')
+  await p.keyboard.down('w')
+  await step(9)
+  const here = await position()
+  await handoff()
+  await assertId('siam', true)
+  assert.deepEqual(await position(), here, 'Handoff moved the dog or reset the clock')
+  assert.equal(await p.evaluate(() => jam.game.input.move().z), 0)
+  await p.keyboard.up('w')
+  await step(25)
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const g = jam.game
+      return [g.level.s.wait, g.story.beacons, g.presenter.flares, g.presenter.single]
+    }),
+    [false, 1, 1, 'siam']
+  )
+  await key('Escape')
+  await choose('Take control')
+  await skipChapter()
+  await assertId('yaowarat', false)
+  await key('Escape')
+  await choose('Resume demo')
+  await assertId('yaowarat', true)
+  assert.equal(await p.evaluate(() => jam.game.presenter.single), 'yaowarat')
   await key('Escape')
   await choose('Title')
   assert.equal(await check(), save)
-  console.log('✓ Esc, current chapter, Back, Resume, next stop, film skip, manual takeover and save protection')
+  console.log('✓ Manual movement, supplies, held input, single-chapter boundary, pause and safe handoff')
+
+  // Switch during the opening, a clue and the off-screen call. Let the
+  // player use both clues before the presenter makes its identification.
+  await click(p.locator('#showcase'))
+  await choose('Start demo')
+  await assertId('airport', true)
+  await step(28)
+  const line = await p.textContent('#subtitles')
+  const source = (await p.evaluate(() => jam.game.movieData.time)) + showEdits.morning[0][0]
+  await handoff()
+  assert.equal(await p.textContent('#subtitles'), line)
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const m = jam.game.movieData
+      return [m.time, m.length]
+    }),
+    [source, 14.3]
+  )
+  await click(p.locator('#skip'))
+  await key('f')
+  await key('q')
+  await key('h')
+  await step(43)
+  assert.deepEqual(
+    await p.evaluate(() => {
+      const { sniff, listen } = jam.game.level.s
+      return [sniff, listen]
+    }),
+    [true, true]
+  )
+  await key('h')
+  await skipChapter()
+  await assertId('motorway', false)
+  await step(43)
+  assert.equal(await p.evaluate(() => jam.game.mode), 'dark')
+  await key('h')
+  assert.doesNotMatch(await p.textContent('#answer'), /^E\s*·/)
+  await step(39)
+  assert.equal(await p.evaluate(() => jam.game.mode), 'movie')
+  await key('Enter')
+  await key('h')
+  await step(2)
+  assert(await p.locator('#actions').isVisible())
+  await key('h')
+  await step(8)
+  await assertId('motorway', true)
+  await key('Escape')
+  await choose('Title')
+  assert.equal(await check(), save)
+  console.log('✓ Story cutscene, skip film, clues, skip chapter, dark call and repeated switching')
+
+  await click(p.locator('#showcase'))
+  await choose('Play demo yourself')
+  await assertId('airport', false)
+  await handoff()
+  await assertId('airport', true)
+  await key('Escape')
+  await choose('Title')
+  assert.equal(await check(), save)
+  assert(await p.locator('#demoBar').isHidden())
 
   async function watch(id) {
     const full = id === 'story',
       trail = [],
       contacts = new Set(),
       seen = new Set()
+    // MIXED=1 rehearses the live pitch with mouse/touch handoffs in
+    // three different mechanics. The default measures uninterrupted Auto.
+    const mixed = full && !!process.env.MIXED
+    const swaps = new Set()
     let elapsed = 0,
       done = false
     for (let i = 0; i < 315 && elapsed < (full ? 305 : 110); i++) {
       await ready()
+      if (mixed) {
+        const part = await p.evaluate(() => {
+          const { id, mode, level } = jam.game
+          if (mode !== 'play') return
+          if (id === 'cloud' && level.s.phase === 'start') return id
+          if (id === 'memory' && level.s.phase === 'watch') return id
+          if (id === 'river' && level.s.pilot) return id
+        })
+        if (part && !swaps.has(part)) {
+          swaps.add(part)
+          await handoff()
+          await assertId(part, false)
+          if (part === 'memory') {
+            // Watch the entire key transfer by hand, then hand back.
+            await step(139)
+            assert.equal(await p.evaluate(() => jam.game.level.s.phase), 'search')
+            await key('f')
+          } else {
+            if (part === 'river') assert.equal(await p.evaluate(() => jam.game.level.s.pilot), false)
+            await p.keyboard.down('d')
+            await step(6)
+            await p.keyboard.up('d')
+          }
+          await handoff()
+          await assertId(part, true)
+          await step(1)
+        }
+      }
       const result = await p.evaluate((dt) => {
         const g = jam.game
         const initial = g.id
@@ -168,6 +296,7 @@ try {
       assert.deepEqual(errors, [])
     }
     assert(done, id + ' exceeded time budget')
+    if (mixed) assert.deepEqual([...swaps], ['cloud', 'memory', 'river'])
     assert.equal(await check(), save, id + ' altered the campaign')
     if (!full) {
       const [m, s] = estimates[id].split(':').map(Number)

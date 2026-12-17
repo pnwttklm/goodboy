@@ -13,13 +13,19 @@ Open **dist/index.html** in a recent WebGL 2 browser, or extract **release/Good-
 | From the title | What happens |
 | --- | --- |
 | **Start story** or **Continue story** | Play from the airport or return to the last local checkpoint. |
-| **Demo** | **Start demo** plays the shorter route automatically from the airport. H takes over. Choose **Play demo yourself** for manual control from the start. Enter skips a film. N or the clock advances one stop. |
+| **Demo** | **Start demo** lets Mochi lead. **Play demo yourself** starts with you in control. Switch either way with **H** or the **Take control / Resume demo** button. |
 | **K9 Patrol** | Play three observation cases in Bangkok. Choose the fixed pitch run, a shuffled endless shift or one case to practice. Also available from the hospital photograph. |
 | **Chapters** | Start at a chosen story stop. This replaces the campaign checkpoint. The two optional postscripts leave it alone. |
 | **Scent trials** | Practice one of three K9 searches or play All three in sequence. Times are local. |
 | **Settings** | Sound, music, Thai dialogue subtitles, mouse look, reduced motion, relaxed play and graphics quality. The instructions and menus are in English. |
 
 Desktop Chrome with a keyboard and mouse is the primary playtest target. On a touchscreen, use landscape for more space, drag in the scene to look and use the stick and action buttons. Try **Graphics · low** on slower machines. Browser-local saves stay with that browser and origin. Moving the file, private browsing or clearing site storage can make a save unavailable. Demo, K9 Patrol and Scent trials leave the campaign checkpoint intact.
+
+### Presenting the story
+
+Start **Demo → Start demo** for a roughly 4½-minute run. The gold **Take control** button hands you the controls. The mint **Resume demo** button lets Mochi continue. Both are also in the pause menu. Switch as often as you like, including during a film or a call in the dark. When you take over during a film, the rest of that scene plays in full. **Skip film** goes straight to its end. **Skip chapter** keeps your current control mode.
+
+For a live highlight, take over in the dark on the motorway. Let the room listen for Krit. Press **E** to bark, then **H** to let Mochi handle traffic. Pause with **Esc** for questions. Your story checkpoint is protected throughout.
 
 ## K9 Patrol
 
@@ -61,7 +67,8 @@ Each call starts with 30 seconds to decide. In Yaowarat you also get five second
 | B / T | Send a red beacon or equipped drone / eat the bone treat when hurt. |
 | Click or tap / Tab | Select or cycle a person in a crowd. Confirm with E. |
 | M / Esc or P / V | Map where available / pause / toggle sound. |
-| Enter / N | Skip the current film / jump to the next stop in Demo only. |
+| H in Demo | Switch between automatic and live play from the same spot. The demo clock keeps running. |
+| Enter / N | Skip the film / skip the chapter in Demo. On the last chapter N ends the demo. |
 
 ## Build and verify
 
@@ -80,6 +87,7 @@ npm run preview
 * **npm run build** produces the self-contained HTML and verifies its ZIP. **npm run source** writes a separate source ZIP and SHA256SUMS. **npm run package** runs both. The supplied source ZIP includes optimized assets. Blender and the raw handoff are unnecessary for a normal build.
 * **npm run test:browser** uses an installed Chrome through Playwright Core. It checks the release offline, then exercises a local test build with a controllable clock. The release omits those test controls.
 * **npm run test:patrol** checks both direct entry points, three solves, wrong calls, timeouts, the audience vote, spoken dispatch, WASD, first-person paws, camera changes, zoom and rewind, a seven-case streak, retries, saves and portrait touch play offline. Use **TEST_BROWSER=webkit** with an installed Playwright WebKit to repeat it there.
+* **node tests/chapters.mjs** runs every automatic demo. **MIXED=1 FULL_ONLY=1 node tests/chapters.mjs** checks that Mochi finishes after you take over at Cloud 11, in Yaowarat and on the river.
 * **DEMO=1 npm run test:browser** runs a timed rehearsal of the shorter story using controls, without the N shortcut. **TEST_BROWSER=webkit npm run test:browser** uses Playwright WebKit when installed. **CAPTURE=1** saves selected frames under qa/.
 * **npm run uncut** uses a fresh headless Chrome to record 60 continuous seconds of real-time release gameplay with its own tab audio. It uses normal keys and pointer clicks. No microphone or system audio is requested.
 * **npm run reel** renders the [30-second story teaser](presentation/Good-Boy-Teaser.mp4) in 1080p at 30 fps with spoken English, music and game sounds. **npm run reel -- --thai** renders the [Thai-captioned version](presentation/Good-Boy-Teaser-TH.mp4) with the same voices. Chrome and WebCodecs produce the MP4s and matching SRT files in release/. Use **--proof** for a fast preview, then run **npm run source** after finishing the full renders.

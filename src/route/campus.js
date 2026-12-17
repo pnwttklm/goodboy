@@ -218,7 +218,7 @@ export function campusScene(g) {
   let yaw = 0,
     pitch = 0
   function end() {
-    if (g.presenter) return g.endShow()
+    if (g.demo) return g.endShow()
     g.panel(
       'Team Infinite Corridor    /    Bangkok',
       'Long walk?',

@@ -42,8 +42,8 @@ const allStops = [...stops, 'park']
 // Approximate standalone rehearsal times, in seconds. Continuous mode
 // quickens longer walks and stops at the family portrait.
 const chapterSeconds = {
-  airport: 28, motorway: 17, cloud: 60, siam: 23, yaowarat: 31,
-  field: 46, river: 25, ward: 40, campus: 25, park: 19,
+  airport: 33, motorway: 20, cloud: 66, siam: 23, yaowarat: 31,
+  field: 46, river: 25, ward: 47, campus: 25, park: 19,
 }
 const durationLabel = (seconds) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
@@ -130,6 +130,7 @@ class Journey {
     }
     $('begin').onclick = () => (progress ? this.load(progress) : this.newGame())
     $('showcase').onclick = () => this.pitch()
+    $('toggleAuto').onclick = () => this.toggleAuto()
     $('stageClock').onclick = () => this.advanceDemo()
     $('select').onclick = () => this.chapters()
     $('trials').onclick = () => this.trials()
@@ -161,64 +162,89 @@ class Journey {
       .setAttribute('href', options.muted ? '#off' : '#vol')
     save('options', options)
   }
+  // The session owns the clock, chapter boundary and save guard. Only
+  // expose a presenter to the input and HUD layers while it is driving.
+  get demo() {
+    return !!this.demoDriver
+  }
   setPresenter(driver = null) {
-    this.ahead?.release()
-    this.ahead = driver && !driver.single ? new NextDistrict() : null
     this.presenter = driver
-    if (!driver && this.mode === 'dark' && this.answerTitle) text('answer', this.answerTitle)
     document.body.classList.toggle('presenting', !!driver)
+    text('demoMode', driver ? 'Auto' : 'You')
+    text('handoffLabel', driver ? 'Take control' : 'Resume demo')
+    if (this.mode === 'dark' && this.answerTitle)
+      text('answer', driver ? this.answerTitle.replace(/^E\s*·\s*/, '') : this.answerTitle)
     text('showCue', '')
     hide('showCue')
     this.input.clear()
   }
+  toggleAuto() {
+    if (!this.demo || !['play', 'movie', 'dark'].includes(this.mode)) return
+    $('toggleAuto').blur()
+    if (this.presenter) {
+      this.demoDriver.fullFilms = true
+      if (this.mode === 'movie') this.movieData.expand?.()
+      if (this.id === 'river' && this.level.s) this.level.s.pilot = false
+      this.setPresenter()
+    } else {
+      this.demoDriver.rejoin(this.demoClock)
+      this.setPresenter(this.demoDriver)
+    }
+  }
   clearDemo() {
+    this.ahead?.release()
+    this.ahead = null
+    this.demoDriver = null
     this.setPresenter()
-    this.demo = false
     this.demoClock = 0
-    hide('stageClock')
+    hide('demoBar')
   }
   pitch() {
     this.menuFrom = 'title'
     this.panel(
       'Team Infinite Corridor   /   Pitch mode',
       'Watch the story',
-      '<p>Follow Mochi from the airport to Siriraj in about four minutes. He plays live and your checkpoint stays safe.</p><p><b>Esc</b> Pause or change chapters  ·  <b>H</b> Take control<br><b>N</b> Next chapter  ·  <b>Enter</b> Skip a film</p>',
+      '<p>Mochi plays live from the airport to Siriraj in about 4½ minutes. Your story checkpoint stays intact.</p><p><b>H</b> Take control or resume the demo at any time<br><b>Enter</b> Skip film  ·  <b>N</b> Skip chapter  ·  <b>Esc</b> Pause</p>',
       [
         ['Start demo', () => this.show('airport')],
         ['Start at Cloud 11', () => this.show('cloud')],
         ['Chapters', () => this.chapters(false, () => this.pitch())],
-        ['Play demo yourself', () => this.newGame('airport', true)],
+        ['Play demo yourself', () => this.show('airport', false, false)],
         ['Back', () => this.home()],
       ],
       () => this.home()
     )
   }
-  show(id, single = false) {
-    this.newGame(id === 'ward' ? 'arrival' : id, true, new Presenter(single ? id : null))
+  show(id, single = false, automatic = true) {
+    this.newGame(id === 'ward' ? 'arrival' : id, { single: single ? id : null, automatic })
+  }
+  nextDemo() {
+    const next = allStops[allStops.indexOf(chapterOf(this.id)) + 1]
+    return !this.demoDriver.single && next === 'campus' ? null : next
   }
   advanceDemo() {
     if (!this.demo || !['play', 'movie', 'dark'].includes(this.mode)) return
-    const id = allStops[allStops.indexOf(chapterOf(this.id)) + 1]
+    const id = this.nextDemo()
     if (this.mode === 'dark') sound.hush(false)
-    if (this.presenter?.single) {
-      if (id) this.show(id, true)
-      else this.endShow()
-    } else if (id && id !== 'campus') this.enter(id, id === 'river' ? { saved: 2 } : {})
-    else this.trials()
+    if (!id) return this.endShow()
+    if (this.demoDriver.single) return this.show(id, true, !!this.presenter)
+    this.enter(id === 'ward' ? 'arrival' : id, id === 'river' ? { saved: 2 } : {})
   }
   endShow() {
     const id = chapterOf(this.id)
-    const next = allStops[allStops.indexOf(id) + 1]
+    const next = this.nextDemo()
+    const automatic = !!this.presenter
+    const single = this.demoDriver.single
     const clock = durationLabel(this.demoClock)
     this.clearDemo()
     this.menuFrom = 'title'
     this.panel(
-      'Chapter demo   /   ' + clock,
+      (single ? 'Chapter demo' : 'Story demo') + '   /   ' + clock,
       chapters[id][1],
       '<p>Demo complete. Your story checkpoint is unchanged.</p>',
       [
         ...(next ? [['Next demo · ' + chapters[next][1], () => this.show(next, true)]] : []),
-        ['Replay demo', () => this.show(id, true)],
+        ['Replay demo', () => this.show(single || 'airport', !!single, automatic)],
         ['Play chapter', () => this.newGame(id)],
         ['Chapters', () => this.chapters()],
         ['Title', () => this.home()],
@@ -402,12 +428,12 @@ class Journey {
       ['Chapters', () => this.chapters(true)],
       ['Title', () => this.home()],
     ]
-    if (this.presenter)
+    if (this.demo)
       items.splice(1, 0, [
-        'Take control',
+        this.presenter ? 'Take control' : 'Resume demo',
         () => {
-          this.setPresenter()
           this.resume()
+          this.toggleAuto()
         },
       ])
     if (this.level.map && this.menuFrom === 'play') items.splice(1, 0, ['Map', () => this.map()])
@@ -452,7 +478,7 @@ class Journey {
     this.input.clear()
     document.activeElement?.blur()
     prev = performance.now()
-    if (this.presenter) this.presenter.last = prev
+    if (this.demo) this.demoDriver.last = prev
     sound.unlock()
     sound.pause(false)
   }
@@ -487,11 +513,14 @@ class Journey {
     this.story = structuredClone(p.story)
     this.enter(p.id, structuredClone(p.data), retry)
   }
-  newGame(id = 'airport', demo = false, presenter = null) {
+  newGame(id = 'airport', demo = null) {
     this.trial = null
     this.clearDemo()
-    this.demo = demo
-    this.setPresenter(presenter)
+    if (demo) {
+      this.demoDriver = new Presenter(demo.single)
+      if (!demo.single) this.ahead = new NextDistrict()
+      if (demo.automatic) this.setPresenter(this.demoDriver)
+    }
     this.story = fresh()
     this.enter(id, demo && id === 'river' ? { saved: 2 } : {})
   }
@@ -502,8 +531,8 @@ class Journey {
   }
   async enter(id, data = {}, retry = false) {
     if (this.mode === 'loading') return
-    if (this.presenter?.single && chapterOf(id) !== this.presenter.single) return this.endShow()
-    if (!this.presenter && (id === 'park' || id === 'campus')) this.clearDemo()
+    if (this.demoDriver?.single && chapterOf(id) !== this.demoDriver.single) return this.endShow()
+    if (!this.demoDriver?.single && (id === 'park' || id === 'campus')) this.clearDemo()
     const fromTitle = this.mode === 'title' || (this.menuFrom === 'title' && this.mode === 'menu')
     this.mode = 'loading'
     this.input.clear()
@@ -546,13 +575,14 @@ class Journey {
       this.mode = 'play'
       this.time = 0
       this.remember(id, data)
-      hide('stageClock', !this.demo)
+      hide('demoBar', !this.demo)
+      if (this.demo) text('skipChapterLabel', this.nextDemo() ? 'Skip chapter' : 'End demo')
       sound.hush(false)
       sound.scene(id)
       const prepared = this.ahead?.take(id, this.story)
       this.level = prepared || chapters[id][2](this, data)
       if (!prepared) lightSet(id, this.level.view)
-      this.presenter?.reset(this.level)
+      this.demoDriver?.reset(this.level)
       this.level.start?.()
       this.frame(0)
       prev = performance.now()
@@ -622,9 +652,20 @@ class Journey {
     this.respond()
   }
   sequence(name, length, title, cues, draw, done) {
-    if (!this.demo) return this.film(length, title, cues, draw, done)
+    if (!this.demo || (!this.presenter && this.demoDriver.fullFilms))
+      return this.film(length, title, cues, draw, done)
     const edit = editFilm(name, length, cues, draw, !!this.presenter)
     this.film(edit.length, title, edit.cues, edit.draw, done)
+    const movie = this.movieData
+    // Taking over mid-shot restores the rest of the original film at
+    // this frame. Never replay a line or jump forward on handing back.
+    if (edit.sourceTime) {
+      movie.expand = () => {
+        const time = edit.sourceTime(movie.time)
+        const pos = cues.findIndex(([at]) => at > time)
+        Object.assign(movie, { time, length, cues, draw, pos: pos < 0 ? cues.length : pos, expand: null })
+      }
+    }
   }
   film(length, title, cues, draw, done) {
     this.input.clear()
@@ -636,12 +677,13 @@ class Journey {
     $('chapterTitle').querySelector('strong').textContent = title?.[1] || ''
     speechCue()
     caption('subtitles', '')
-    this.movieData = { time: 0, length, title, cues, draw, done, pos: 0 }
+    this.movieData = { time: 0, titleTime: 0, length, title, cues, draw, done, pos: 0 }
     this.playFilm(0)
   }
   playFilm(dt) {
     const m = this.movieData
     m.time += dt
+    m.titleTime += dt
     while (m.pos < m.cues.length && m.time >= m.cues[m.pos][0]) {
       const [, line, fx] = m.cues[m.pos++]
       if (line != null) {
@@ -652,7 +694,7 @@ class Journey {
       if (fx) this.fx(fx)
     }
     $('chapterTitle').style.opacity = m.title
-      ? Math.max(0, Math.min(1, m.time * 2, (Math.min(3.68, m.length) - m.time) * 2))
+      ? Math.max(0, Math.min(1, m.titleTime * 2, (3.68 - m.titleTime) * 2, (m.length - m.time) * 2))
       : 0
     m.draw(Math.min(m.time, m.length), dt)
     if (m.time >= m.length) this.skip()
@@ -672,12 +714,12 @@ class Journey {
     if (this.mode === 'patrol') return this.watch.frame(dt)
     if (!['play', 'movie', 'dark'].includes(this.mode)) return
     if (this.demo) {
+      this.demoClock += this.demoDriver.elapsed(dt, manual)
       if (this.presenter) {
         if (!manual && dt) this.ahead?.plan(this)
-        this.demoClock += this.presenter.elapsed(dt, manual)
         dt = this.presenter.pace(dt, this.mode, this.id, this.demoClock)
-      } else this.demoClock += dt
-      text('stageClock', (this.presenter ? 'AUTO   ' : 'DEMO   ') + durationLabel(this.demoClock) + '   N  ›')
+      }
+      text('demoTime', durationLabel(this.demoClock))
     }
     speechTick(dt)
     if (this.mode === 'movie') this.playFilm(dt)
@@ -707,7 +749,7 @@ class Journey {
     // rehearsing. Keep the elapsed time and a demo replay on the photo.
     const rehearsal = this.demo
     const automatic = !!this.presenter
-    const single = this.presenter?.single
+    const single = this.demoDriver?.single
     const total = durationLabel(this.demoClock)
     this.clearDemo()
     if (options.score) this.fx('win')
@@ -739,9 +781,7 @@ class Journey {
       ['Title', () => this.home()],
     ]
     if (rehearsal) {
-      const replay = automatic
-        ? () => this.show(single || 'airport', !!single)
-        : () => this.newGame('airport', true)
+      const replay = () => this.show(single || 'airport', !!single, automatic)
       entries.splice(0, 1, ['Replay demo', replay])
     }
     if (photo) {

@@ -12,8 +12,11 @@ Extract this folder before starting. No server or internet is required.
 1. Open 01 - Good Boy.html in Chrome. Check sound and fullscreen.
    Open Demo. For a 30-second opening, play Good-Boy-Teaser.mp4 or
    Good-Boy-Teaser-TH.mp4 with Thai captions, then return to the game.
-   Select Start demo. Mochi plays live. Esc pauses. H takes control.
-   Enter skips a film. N advances to the next chapter in Demo.
+   Select Start demo. The automatic run takes about 4½ minutes.
+   H or Take control lets you play. H or Resume demo hands back.
+   Enter skips one film. N skips a chapter. Esc pauses.
+   Try taking control in the dark on the motorway. Wait for Krit,
+   press E to bark, then H to hand back. Keep the final biscuit scene.
 
 2. Choose K9 Patrol from the hospital photo, then Three cases.
    To start directly, open 02 - K9 Patrol.html instead.

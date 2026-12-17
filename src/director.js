@@ -21,6 +21,7 @@ function stick(yaw, x, z, look) {
 export class Presenter {
   constructor(single = null) {
     this.single = single
+    this.fullFilms = false
     this.planTime = 0
     this.last = performance.now()
   }
@@ -31,16 +32,15 @@ export class Presenter {
     this.last = now
     return seconds
   }
-  // Aim for four minutes of scenes and movement, leaving a minute of
-  // headroom on the stage computer. Restore lost time on the longer runs.
-  // Dialogue, films, dark calls and individual demos play at normal speed.
+  // Recover stalls on travel. Give the opening clues, the last walk,
+  // films, dark calls and individual demos their natural timing.
   pace(dt, mode, id, time) {
     if (this.single) return dt
-    if (mode !== 'play') {
+    if (mode !== 'play' || id === 'airport' || id === 'ward') {
       this.planTime += dt
       return dt
     }
-    const long = id === 'motorway' || id === 'cloud' || id === 'ward'
+    const long = id === 'motorway' || id === 'cloud'
     const base = long ? 1.32 : id === 'field' ? 1.1 : 1.16
     const behind = Math.max(0, time - this.planTime - 2)
     const extra = Math.min(long ? 0.38 : id === 'field' ? 0.09 : 0.24, behind * 0.027)
@@ -50,10 +50,20 @@ export class Presenter {
   }
   reset(level) {
     this.level = level
+    this.lastSeen = null
+    this.stock = level.s?.story?.beacons ?? 0
+    this.rejoin(this.planTime)
+  }
+  rejoin(elapsed) {
+    // Re-plan from the live position, keeping witnessed clues and spent
+    // supplies. Time spent playing by hand is never a delay to make up.
+    this.planTime = elapsed
     this.phase = ''
     this.darkTime = 0
-    this.lastSeen = null
-    this.sprintAt = this.time = this.flares = 0
+    const s = this.level.s
+    this.flares = Math.max(0, this.stock - (s?.story?.beacons ?? 0))
+    this.sprintAt = s?.beacon ? Math.max(0, 1.8 - s.beacon.age) : 0
+    this.time = 0
     this.marks = new Set()
     this.cue = ''
     this.until = 0
@@ -118,6 +128,10 @@ export class Presenter {
     const p = s.player,
       plan = s.plan,
       near = s.near?.[0]
+    if ((g.id === 'siam' || g.id === 'motorway') && s.wait) {
+      if (!s.cools.wait) this.press('wait', 'Call Krit back')
+      return still
+    }
     switch (g.id) {
       case 'airport':
       case 'memory': {
@@ -131,8 +145,9 @@ export class Presenter {
         }
         if (phase !== 'search') return still
         const memory = s.memory
-        if (this.once('scent', 0.63)) this.press('sense', memory ? 'Trace the handoff' : 'Scent · silver cases')
-        if (!memory && this.once('ears', 1.98)) this.press('listen', 'Listen · two clicks')
+        if (!s.sniff && this.once('scent', 0.63))
+          this.press('sense', memory ? 'Trace the handoff' : 'Scent · silver cases')
+        if (!memory && !s.listen && this.once('ears', 1.98)) this.press('listen', 'Listen · two clicks')
         if (this.once('identify', memory ? 1.58 : 3.45)) {
           const target = s.crowd.findIndex((q) => (memory ? nameOf(q) === this.lastSeen : q.silver && q.double))
           if (target >= 0) s.lock(target)
@@ -184,7 +199,7 @@ export class Presenter {
       }
       case 'siam': {
         if (s.hp < 3 && s.story.treats) this.press('snack', 'Catch your breath')
-        if (this.once('quiet')) this.press('quiet', 'Quiet steps')
+        if (this.once('quiet') && !s.quiet && !this.flares) this.press('quiet', 'Quiet steps')
         const target = flareCues[this.flares]
         if (target && s.story.beacons) {
           if (gap(p, target) < 0.62 || p.z < target.z) {
