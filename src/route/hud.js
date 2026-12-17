@@ -127,7 +127,8 @@ export const controls = {
   cloud:
     '<p>Use <b>R</b> or <b>Space</b> in the 5F food hall to unclip. <b>F</b> follows jasmine up to the jam room and the whistle back. The shop on the right has extra supplies. Use <b>R</b> by the counter, lift doors, guidebook and Krit. A volunteer radio is clipped to the book. Upstairs you can borrow one K9 prototype. Use <b>R</b> by a green stand to equip it or swap before you leave.</p>',
   siam: '<p><b>X</b> toggles quiet steps. <b>Space</b> asks Krit to wait or follow. Calling from far away makes a noise. Return to his side to reclip quietly. <b>B</b> sets off a red flare to one side. Run when the crowd turns. The service lane on the left offers a quiet way through. <b>E</b> draws attention to you and startles anyone close. <b>T</b> uses a treat. Reach the far exit together.</p>',
-  yaowarat: '<p>Follow the lights to Dao. Press <b>R</b> at the tuk-tuk to watch her dashcam clip.</p>',
+  yaowarat:
+    '<p>When the glass breaks, <b>E</b> scares off the thieves. The shopkeeper gives you a treat to restore health in the next fight. Follow the lights to Dao. Press <b>R</b> at the tuk-tuk to watch her dashcam clip.</p>',
   field:
     '<p>Reach a gold bell and <b>E</b> to draw a charge. Move across the red line or <b>Shift</b> to dodge. Use a different bell on the next rush. After the Keepers arrive, dodge and <b>E</b> when the ring turns gold.</p>',
 }
@@ -224,7 +225,8 @@ export function routeHud(g, s, view, cam, fx) {
       highlight = true
     }
     const distance = gap(p, pt)
-    const showGoal = active && near?.[0] !== 'gear' && phase !== 'pack' && !(atBell && s.boss.move === 'brace')
+    const showGoal =
+      active && !s.nearRaid && near?.[0] !== 'gear' && phase !== 'pack' && !(atBell && s.boss.move === 'brace')
     goal(
       showGoal ? view.project(pt, s.height(pt.x, pt.z) + (distance < 2.7 ? 1.43 : field ? 3.42 : 2.28)) : null,
       label,
@@ -257,7 +259,7 @@ export function routeHud(g, s, view, cam, fx) {
     action(
       'bark',
       phase === 'amulet' || home ? '' : phase === 'answer' ? 'Call' : phase === 'pack' ? 'Rally' : 'Bark',
-      atBell || phase === 'answer' || s.open > 0,
+      atBell || phase === 'answer' || s.open > 0 || s.nearRaid,
       false,
       s.cools.bark / cools.bark
     )
@@ -300,6 +302,8 @@ export function routeHud(g, s, view, cam, fx) {
       else if (id === 'siam' && t < 6) info = 'Quiet route   /   Service lane left'
       else if (sound && s.chasing > 0 && s.nearest < 3 && !s.quiet) info = 'They heard you'
       else if (id === 'motorway' && t < 5) info = 'Watch their heads turn'
+      else if (s.nearRaid)
+        info = g.presenter ? 'The gold shop' : touch() ? 'Tap Bark to stop them' : 'E   ·   Bark to stop them'
       else if (field && !active) info = phase === 'amulet' ? 'Bow to the amulet' : 'Let him hear you'
       else if (atBell && s.boss.move !== 'brace')
         info = touch() ? 'Tap Bark by the bell' : 'E  ·  Bark by the bell'

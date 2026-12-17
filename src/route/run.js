@@ -91,6 +91,17 @@ export class Route {
       this.story.treats ??= 0
     }
   }
+  // Approach starts the getaway. Standing at the chapter entry or
+  // letting a caption play cannot use up the chance to intervene.
+  get nearRaid() {
+    return (
+      this.id === 'yaowarat' &&
+      !this.seen.theft &&
+      this.player.z < 15.36 &&
+      !this.story.goldReturned &&
+      (this.raidAt == null || this.time - this.raidAt < 4.35)
+    )
+  }
   get active() {
     return !['amulet', 'answer'].includes(this.phase)
   }
@@ -98,6 +109,8 @@ export class Route {
     return !this.wait && !this.recalling && this.id !== 'field'
   }
   get title() {
+    if (this.nearRaid) return 'Stop the gold shop robbery.'
+    if (this.seen.theft) return 'Find the red key.'
     return stages[this.id][this.phase]
   }
   get goal() {
@@ -339,7 +352,13 @@ export class Route {
       this.bark = 0.52
       this.cools.bark = cools.bark
       if (field) callBoss(this)
-      else if (this.enemies.length) shout(this)
+      else if (this.nearRaid) {
+        this.story.goldReturned = true
+        this.scareAt = this.time
+        this.story.treats = (this.story.treats || 0) + 1
+        this.rumble = 0.52
+        this.info('He dropped it!', 0.68)
+      } else if (this.enemies.length) shout(this)
       else if (this.id === 'cloud' && this.wait) {
         this.nextWhistle = this.time + 0.36
       }
@@ -472,7 +491,23 @@ export class Route {
       }
       if (!this.story.shop && gap(p, plan.shop) < 5.7 && this.wait) this.once('shop', () => this.fx('door'))
     }
-    if (id === 'yaowarat' && p.z < 6.2) this.once('theft', () => this.emit('theft'))
+    if (id === 'yaowarat') {
+      if (this.nearRaid && this.raidAt == null) {
+        this.raidAt = this.time
+        this.fx('glass', point(-7.5, 6.3))
+      }
+      if (this.scareAt != null && this.time - this.scareAt > 0.51)
+        this.once('gold', () => {
+          this.fx('pickup', point(-4.6, 8))
+          this.info('Gold recovered   /   Treat +1', 2.16)
+          this.emit('rescueGold')
+        })
+      if (p.z < 3.1)
+        this.once('theft', () => {
+          this.cutAt = this.time
+          this.emit('theft')
+        })
+    }
     if ((id === 'motorway' || id === 'siam') && gap(p, plan.end) < 3.72) {
       if (this.linked && gap(k, plan.end) < 5.73) this.finish('exit')
       else this.info('Call Krit to you', 0.66)

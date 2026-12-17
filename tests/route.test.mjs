@@ -384,6 +384,36 @@ test('The centre of Siam is viable with supplies and reaches the red-key recordi
   assert.deepEqual(night.events, ['theft', 'footage'])
 })
 
+test('The gold shop alarm waits for Mochi. One bark recovers the case, with at most one treat.', () => {
+  const story = { treats: 0 }
+  const { s, advance, go, act, events } = district('yaowarat', story)
+  advance(28)
+  assert(!s.nearRaid)
+  assert.equal(s.raidAt, undefined)
+  go(point(-0.65, 12))
+  assert(s.nearRaid)
+  act('bark')
+  assert.equal(story.treats, 1)
+  assert(story.goldReturned)
+  assert(!story.robbery)
+  advance(3)
+  act('bark')
+  assert.equal(story.treats, 1)
+  go(s.plan.end, 1.53)
+  act('paw')
+  assert.deepEqual(events, ['rescueGold', 'theft', 'footage'])
+  const pass = district('yaowarat', { treats: 0 })
+  pass.go(point(-0.65, 11))
+  pass.advance(5)
+  assert(!pass.s.nearRaid)
+  pass.act('bark')
+  assert(!pass.s.story.goldReturned)
+  assert.equal(pass.s.story.treats, 0)
+  pass.go(pass.s.plan.end, 1.5)
+  pass.act('paw')
+  assert.deepEqual(pass.events, ['theft', 'footage'])
+})
+
 test('The palace requires a bow and answering call, then timed openings, in story and demo', () => {
   for (const demo of [false, true]) {
     const { s, go, advance, act, events } = district('field', {}, demo)

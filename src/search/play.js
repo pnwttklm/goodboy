@@ -1,7 +1,7 @@
 import { halfBiscuit } from '../biscuit.js'
 import { nightStreet, keyFob } from '../route/chinatown.js'
 import { rideOut } from '../route/ride.js'
-import { light } from '../route/air.js'
+import { light, wet } from '../route/air.js'
 import { evacuation } from './pull.js'
 import { Search, gap, nameOf } from './rules.js'
 import { crowdArt, backgroundCrowd, extras } from './crowd.js'
@@ -70,6 +70,7 @@ export function searchScene(g, data = {}) {
   const back = cam ? airport(scene) : memory ? (street ? nightStreet(scene, true) : market(scene)) : pier(scene)
   const crowd = crowdArt(scene),
     group = backgroundCrowd(cam ? 35 : 13)
+  const mirror = street ? wet(scene, 21, 47, 0, 0.49) : null
   const motes = dust(scene, 290, 14, -3, 9, cam ? 0xffffe5 : 0xffda99, dock)
   const bag = cam ? suitcase(scene) : null,
     fog = cam ? vapor(scene) : null
@@ -250,6 +251,7 @@ export function searchScene(g, data = {}) {
     )
     crowd.finish()
     transfer(send, receive, w)
+    if (w === 1 && g.presenter) g.presenter.lastSeen = nameOf(b)
     mochi.hide()
     krit.hide()
     fx.visible = false
@@ -331,7 +333,7 @@ export function searchScene(g, data = {}) {
     scene.fog.density = 0.029
     document.body.classList.remove('search')
     if (street) {
-      rideOut(g, view, crowd, radio)
+      rideOut(g, view, crowd, radio, mirror)
       return
     }
     rupture()
@@ -645,6 +647,7 @@ export function searchScene(g, data = {}) {
     if (g.trial && s.relaxed) g.trial.relaxed = true
     s.tick(dt, move.x, move.z)
     motes(s.clock)
+    mirror?.(s.clock)
     // One close-up per approach. Return to the crowd after a cold trace.
     const focus =
       dock &&

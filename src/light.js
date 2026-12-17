@@ -99,7 +99,9 @@ export function lightSet(id, view) {
     const detail = (m.vertexColors || m.userData.pavement) && !o.isSkinnedMesh && !m.transparent
     const car = !!(m.userData.coachwork && city)
     const tint = m.userData.uniformTint
+    const costume = m.userData.stageCostume && m.onBeforeCompile
     m.onBeforeCompile = (shader) => {
+      if (costume) costume(shader)
       Object.assign(shader.uniforms, bindings)
       if (detail)
         shader.fragmentShader =
@@ -138,13 +140,15 @@ export function lightSet(id, view) {
         uniforms + shader.fragmentShader.replace('#include <lights_fragment_maps>', sample)
     }
     m.customProgramCacheKey = () =>
-      tint
-        ? 'bangkok-hunter'
-        : car
-          ? 'bangkok-gloss'
-          : detail
-            ? 'bangkok-radiance-masonry'
-            : 'bangkok-radiance-actor'
+      costume
+        ? 'bangkok-silk'
+        : tint
+          ? 'bangkok-hunter'
+          : car
+            ? 'bangkok-gloss'
+            : detail
+              ? 'bangkok-radiance-masonry'
+              : 'bangkok-radiance-actor'
     m.needsUpdate = true
   })
 }

@@ -1,4 +1,5 @@
 import { angleTo } from './lanes.js'
+import { nameOf } from './search/rules.js'
 import { bed } from './last-mile.js'
 import { gap, point, unit } from './route/paths.js'
 import { canAnswer, grabRange } from './flood.js'
@@ -7,6 +8,7 @@ import { canAnswer, grabRange } from './flood.js'
 // are no recorded transforms. It waits for the game to acknowledge an action
 // before moving on, even with a cold asset cache or uneven frame times.
 const still = { x: 0, z: 0, turn: 0, guide: false }
+const raid = point(-0.87, 11.94)
 const flareCues = [point(0.2, 24), point(1.1, -4)]
 export const chapterOf = (id) => (id === 'memory' ? 'yaowarat' : id === 'arrival' ? 'ward' : id)
 
@@ -24,6 +26,7 @@ export class Presenter {
     this.level = level
     this.phase = ''
     this.darkTime = 0
+    this.lastSeen = null
     this.sprintAt = this.time = this.flares = 0
     this.marks = new Set()
     this.cue = ''
@@ -105,7 +108,7 @@ export class Presenter {
         if (this.once('scent', 0.63)) this.press('sense', memory ? 'Trace the handoff' : 'Scent · silver cases')
         if (!memory && this.once('ears', 1.98)) this.press('listen', 'Listen · two clicks')
         if (this.once('identify', memory ? 1.58 : 3.45)) {
-          const target = memory ? s.answer : s.crowd.findIndex((q) => q.silver && q.double)
+          const target = s.crowd.findIndex((q) => (memory ? nameOf(q) === this.lastSeen : q.silver && q.double))
           if (target >= 0) s.lock(target)
           this.note(memory ? 'Last holder' : 'Both clues match')
         }
@@ -173,7 +176,13 @@ export class Presenter {
       }
       case 'yaowarat':
         if (near === 'footage') return this.press('paw', 'Watch the footage')
-        return this.walk(plan.end, p.z > 2 && p.z < 12 ? 0.52 : 1)
+        if (s.nearRaid && p.z < 12.35 && !s.cools.bark) {
+          this.sprintAt = this.time + 1.49
+          return this.press('bark', 'Stop the thieves')
+        }
+        if (this.time < this.sprintAt) return still
+        if (!s.story.goldReturned && p.z > 12.35) return this.walk(raid, 0.63)
+        return this.walk(plan.end, p.z > 0.5 && p.z < 12 ? 0.61 : 1)
       case 'field':
         return this.field(s)
       case 'river':

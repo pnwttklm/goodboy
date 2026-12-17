@@ -227,15 +227,20 @@ export function planFor(id) {
       spots: [['Dao', P(2.4, -12)]],
     })
     car(5.39, -12.38, 'tuktuk', 0)
-    car(-5.91, 8.9, 'pickup', 2, true)
-    car(5.75, 8, 'scooter', 1)
-    car(-4.6, -6, 'taxi', 0)
+    car(-5.87, 0.33, 'pickup', 2, true)
+    car(6.29, 12.5, 'scooter', 1)
+    car(-5.61, -7.62, 'taxi', 0)
+    car(6.27, -4.12, 'scooter', 2)
+    car(5.96, 18.3, 'taxi', 2)
     for (const side of [-1, 1])
-      for (let z of [-15.5, -3.3, 3, 14.6]) {
+      for (let z of [-15.5, -3.3, 1.44, 14.6]) {
         if (side === 1 && z === -15.5) continue
         add(8.66 * side, z, 2.25, 3.87, 2.36, 'food')
       }
-    add(-0.62, -17.65, 8, 1, 0.8, 'barrier')
+    add(0, -16.5, 11.6, 1.1, 6.9, 'edge')
+    add(0, -13.22, 9.28, 1.51, 1.2, 'edge')
+    add(-9.34, 6.18, 2.1, 5.91, 2.5, 'edge')
+    add(9.34, 6.18, 2.1, 5.91, 2.5, 'edge')
     add(2.8, 2, 1.76, 1.19, 1.34, 'boxes')
     add(-2.67, -0.47, 1.69, 1.73, 1.09, 'boxes')
   } else if (id === 'field') {

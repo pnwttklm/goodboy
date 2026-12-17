@@ -193,6 +193,32 @@ export class Score {
     o.start(t)
     o.stop(t + 0.45)
   }
+  // Short filtered bursts for the dancing scene and the arena. Reuse
+  // one noise buffer, then automate each strike on the music clock.
+  accent(t, centre, length, level, pan = 1) {
+    const c = this.c
+    if (!this.noise) {
+      this.noise = c.createBuffer(1, Math.ceil(c.sampleRate * 0.45), c.sampleRate)
+      const a = this.noise.getChannelData(0)
+      for (let i = 0; i < a.length; i++) a[i] = 2 * Math.random() - 1
+    }
+    const clip = c.createBufferSource()
+    clip.buffer = this.noise
+    const band = c.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.setValueAtTime(centre, t)
+    band.frequency.exponentialRampToValueAtTime(centre * 0.69, t + length)
+    band.Q.value = 1.06
+    const weight = c.createGain()
+    weight.gain.setValueAtTime(0.00001, t)
+    weight.gain.linearRampToValueAtTime(level, t + 0.0024)
+    weight.gain.exponentialRampToValueAtTime(0.00001, t + length)
+    clip.connect(band)
+    band.connect(weight)
+    weight.connect(this.paths[pan])
+    clip.start(t)
+    clip.stop(t + length)
+  }
   play(danger = 0, duck = false) {
     const a = this.audio
     if (!a.ready || a.paused || a.muted || a.ctx.state !== 'running') return
@@ -255,11 +281,20 @@ export class Score {
         continue
       }
       if (style === 'neon') {
-        if (beat % 2 === 0) this.drum(t, 0.105, false)
+        if (beat % 2 === 0) this.drum(t, 0.141, false)
         if (beat % 4 === 2) {
           this.drum(t + 0.018, 0.064, true)
           this.drum(t + 0.036, 0.031, true)
+          this.accent(t, 1930, 0.23, 0.16)
+          this.accent(t + 0.029, 2490, 0.16, 0.089, 0)
         }
+        if (beat % 2 === 1) this.accent(t, 8170, 0.137, 0.058, beat === 5 ? 2 : 0)
+        if (beat === 7 || (bar === 3 && beat === 3)) {
+          this.drum(t + step * 0.5, 0.079, false)
+          this.accent(t + step * 0.51, 5100, 0.068, 0.052, 2)
+        }
+        if (beat === 0 || beat === 3 || beat === 6)
+          this.note(t, chord[0], 0.081, step * 1.5, 'wood', 1)
         if (beat % 2 === 1)
           this.note(t + 0.016, chord[0] + (beat === 5 ? 12 : 0), 0.082, step * 1.69, 'felt', 0)
         if (beat === 1 || beat === 4 || beat === 7) {

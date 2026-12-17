@@ -130,6 +130,14 @@ export function lens(view, s, g) {
       center.x += clamp((b.x - p.x) * focusLight, -1.84, 1.84)
       center.y += focusLight * (1.14 + 0.46 * sin(PI * clamp(b.age / 0.7)))
     }
+    // Briefly follow the falling gold without changing the walking direction.
+    if (s.scareAt != null && !g.options.reduced && (g.presenter || manual <= s.time) && c > 0.59 && p.z > 8) {
+      const dt = s.time - s.scareAt
+      const wide = g.presenter || narrow
+      const look = clamp(dt * 2.43) * clamp((2.04 - dt) * 1.64)
+      center.x += clamp((-5.1 - p.x) * (wide ? 0.44 : 0.26), -1.95, 1.95) * look
+      center.y -= 0.076 * look
+    }
     previous = point(p.x, p.z)
     const shake = g.options.reduced ? 0 : s.rumble ** 2 * 0.11
     view.frame(

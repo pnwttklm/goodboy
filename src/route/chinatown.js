@@ -8,21 +8,18 @@ import {
   bake,
   beam,
   node,
-  actor,
   PI,
-  sin,
-  cos,
   random,
   flat,
   glow,
   sign,
   pavement,
-  dust,
   canvasMap,
-  ramp,
 } from '../stage.js'
 import { master } from './master.js'
-import { surface, disposeScene } from '../surface.js'
+import { stampede, goldShop } from './gold.js'
+import { setPiece } from './take.js'
+import { streetLight, shower } from './street.js'
 import { wet, pool } from './air.js'
 import { vehicle } from '../vehicles.js'
 
@@ -76,11 +73,12 @@ export function nightStreet(scene, clip = false) {
   for (let side of [-1, 1]) {
     for (let i = 0; i < 9; i++) {
       const z = 25 - i * 6.3,
-        idx = (i + (side > 0 ? 3 : 0)) % hangs.length
+        idx = i === 3 ? (side < 0 ? 0 : 4) : (i + (side > 0 ? 3 : 0)) % hangs.length
       const [cn, name, fg, bg] = hangs[idx]
       const shop = node(g, side * 10.72, 0, z)
       shop.rotation.y = (-side * PI) / 2
-      box(shop, 0x433239, 0, 1.32, 0.79, 6.33, 0.056, 0.091)
+      if (i === 3) goldShop(shop, side)
+      else box(shop, 0x433239, 0, 1.32, 0.79, 6.33, 0.056, 0.091)
       sign(shop, name + '     ' + cn, bg, fg, 0, 3.19, 0.69, 6.04, 1.02)
       box(shop, sc, 0, 2.62, 0.73, 6.06, 0.053, 0.067)
       if (i !== 0 && (!clip || Math.abs(z) > 6)) {
@@ -167,94 +165,22 @@ export function keyFob(node3d) {
   bake(key)
   return key
 }
-export function performer(scene) {
-  return actor(scene, 'dao')
-}
-function dance(a, t) {
-  const beat = t * PI * 2,
-    arm = cos(beat),
-    turn = sin(0.5 * beat),
-    sway = cos(0.5 * beat)
-  const lift = Math.max(0, cos(2 * beat))
-  a.place(t, sway * 0.253, 0, turn * 0.46, 'idle')
-  a.torso.rotation.set(0.06 + 0.16 * arm, turn * 0.72, 0.15 * sway)
-  a.head.rotation.set(0.06 + 0.16 * sin(beat), -0.61 * turn, -0.09 * sway)
-  a.main.position.y = -0.013 - 0.037 * lift
-  for (const { side, arm: joint, fore } of a.arms) {
-    const swing = 0.5 + 0.5 * cos(0.5 * beat + side * 1.37)
-    joint.rotation.set(-0.42 - 0.43 * arm, 0.15 * turn, side * (0.66 + 1.88 * swing))
-    fore.rotation.set(-0.34 - 1.09 * (1 - swing), 0.4 * arm, -side * 0.18)
-  }
-  for (const { side, thigh, calf, foot } of a.legs) {
-    const balance = Math.max(0, side * turn)
-    thigh.rotation.set(-0.21 - 0.38 * balance - 0.14 * lift, 0.05 * side, 0.29 * side + 0.21 * sway)
-    calf.rotation.x = 0.31 + 0.74 * balance
-    foot.rotation.x = -0.13 - 0.31 * balance
-  }
-}
-// The same rig appears on both sides of the screen. A small second camera
-// renders the looping take into the actual LED wall in the street.
-function videoWall(scene) {
-  const set = new T.Scene(),
-    cam = new T.PerspectiveCamera(33, 1.79, 0.02, 25),
-    renderer = surface()
-  const target = new T.WebGLRenderTarget(480, 268)
-  const material = new T.MeshBasicMaterial({ map: target.texture, toneMapped: false })
-  const screen = add(scene, new T.Mesh(new T.PlaneGeometry(10.75, 6.02), material), -0.64, 4.76, -18.41)
-  screen.userData.renderSurface = true
-  screen.dispose = () => {
-    disposeScene(set)
-    target.dispose()
-  }
-  const frame = node(scene, -0.64, 4.76, -18.7)
-  box(frame, 0x24232d, 0, 0, 0, 11.46, 6.57, 0.51)
-  for (let i of [-1, 1]) post(frame, 0x4d3934, i * 4.71, -2.48, 0, 0.167, 4.92)
-  sign(frame, 'D A O      /      Y A O W A R A T', '#221726', '#fcbb7a', 0, -3.76, 0.33, 7.14, 0.77)
-  bake(frame)
-  const a = performer(set)
-  const light = add(set, new T.DirectionalLight(0xffdfc3, 3.23), -1, 4, 2)
-  light.target = a.torso
-  add(set, new T.HemisphereLight(0xff6341, 0x627cff, 2.7))
-  const wall = node(set, 0, 0, -1.06)
-  box(wall, flat(0x311838), 0, 1.44, 0, 9, 5, 0.18)
-  sign(wall, 'DAO', '#311838', '#fa6759', 0, 1.02, 0.18, 5.31, 2.54)
-  for (let i = -4; i <= 4; i++) {
-    box(wall, flat(i % 2 ? 0xff578b : 0xffc178), i * 0.59, 1.34, 0.23, 0.025, 3.91, 0.03).rotation.z = -0.44
-  }
-  bake(wall)
-  let previous = -10
-  return (t) => {
-    if (t >= previous && t - previous < (globalThis.LOW ? 0.082 : 0.036)) return
-    previous = t
-    dance(a, t)
-    cam.position.set(0.41 * sin(t * 1.57), 0.78, 3.32 + 0.32 * cos(t * PI))
-    cam.lookAt(0, 0.91, 0)
-    const before = renderer.getRenderTarget()
-    renderer.setRenderTarget(target)
-    renderer.render(set, cam)
-    renderer.setRenderTarget(before)
-  }
-}
 export function yaowarat(view, s) {
   const { scene } = view
   nightStreet(scene)
-  const mirror = wet(scene, 21, 45, 0, 0.59)
-  const wall = videoWall(scene)
-  const air = dust(scene, 500, 12, 0, 22, 0xf9c8ad, true)
-  const dao = performer(scene)
-  const escapees = [actor(scene, 'thief'), actor(scene, 'survivor')]
+  const mirror = wet(scene, 21, 46, 0, 0.64)
+  const updateLights = streetLight(view, [0.15, 1.4, 1.7])
+  const air = shower(scene, s.plan, 16, 49, { count: 1710, top: 9.36, slope: 0.037 })
+  const shoot = setPiece(scene, s)
+  const drama = stampede(scene, s)
   return {
-    dao,
-    animate(t) {
-      wall(t)
+    dao: shoot.dao,
+    animate(t, movie) {
+      drama(t, movie)
+      shoot.run(t, movie)
       mirror(t)
       air(t)
-      dao.place(t, s.plan.dao.x, s.plan.dao.z, -0.73, 'wave')
-      for (const [i, a] of escapees.entries()) {
-        const phase = ramp(1 + i * 0.7, 7.34 + i * 0.7, t)
-        if (phase === 1 || s.story.robbery) a.hide()
-        else a.place(t, (-1 + 2 * i) * (7 - 1.57 * phase), -2.8 - 19.75 * phase, PI, 'stumble', 3.76)
-      }
+      updateLights()
     },
   }
 }

@@ -455,25 +455,17 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       [
         [0.2, '', 'glass'],
         [2.38, 'Krit|I know that song. My sister plays it in the car.'],
-        [5.27, 'Dao|Somebody took the key! I can’t move the tuk-tuk.', 'grip'],
+        [4.92, '', 'horn'],
+        [5.27, 'Krit|They think it’s part of the video!', 'sirens'],
       ],
       (t) => {
-        if (t < 4.9)
-          shot(
-            t,
-            0,
-            4.9,
-            [0.42, 1.87, 6.73, 0, 5.39, -16.31, 58],
-            [-1.91, 2.01, -6.81, -0.69, 4.02, -17.67, 48]
-          )
-        else
-          shot(
-            t,
-            4.9,
-            8.56,
-            [1.21, 1.1, -8.11, 3.19, 1.06, -12.24, 50],
-            [1.59, 1.24, -10.1, 3.42, 1.41, -12.5, 36]
-          )
+        if (t < 2.16)
+          shot(t, 0, 2.16, [-2.1, 1.42, 10.44, -6.08, 1.3, 6.28, 57], [-0.34, 1.18, 11.39, -5.1, 1.25, 6.1, 53])
+        else if (t < 4.88)
+          shot(t, 2.16, 4.88, [-0.86, 1.41, 0.8, 0, 1.66, -8.22, 62], [1.09, 0.78, -4.74, 0, 0.94, -8.32, 46])
+        else if (t < 7.42)
+          shot(t, 4.88, 7.42, [1.56, 0.48, -5.87, 0, 0.91, -8.32, 46], [-0.92, 1.22, -6.32, 0, 1.16, -8.32, 43])
+        else shot(t, 7.42, 8.56, [1.38, 1.2, 11.9, 3.45, 1.3, 8, 46], [0.19, 1.76, 13.6, 3.56, 1.17, 7.51, 54])
       }
     )
   }
@@ -794,8 +786,11 @@ export function films({ g, id, s, view, world, cam, fx, objects, pose, ambience 
       case 'link':
         link()
         break
+      case 'rescueGold':
+        g.say('Vendor|He dropped the gold! Good boy!', 2.58)
+        break
       case 'theft':
-        g.say('Dao|The dashcam caught it. Look for the red key.', 4.47)
+        g.say('Dao|My key! Check the dashcam. It’s the red one!', 4.27)
         break
       case 'footage':
         g.enter('memory', { yaowarat: true })

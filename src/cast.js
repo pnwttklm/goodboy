@@ -19,7 +19,7 @@ const cast = {
   motorway: ['worker'],
   cloud: ['treat', 'medicine', ...Object.keys(gadgets)],
   siam: ['worker', 'decoy-drone', 'rocket-harness', 'silent-pads'],
-  yaowarat: ['tuk', 'dao', 'decoy-drone', 'rocket-harness', 'silent-pads'],
+  yaowarat: ['tuk', 'dao', 'worker', 'decoy-drone', 'rocket-harness', 'silent-pads'],
   memory: ['tuk', 'dao'],
   river: ['tuk'],
   pier: ['tuk'],

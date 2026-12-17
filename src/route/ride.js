@@ -1,12 +1,12 @@
 import { V, sin, ramp, glow, shadow } from '../stage.js'
-import { performer, motorCab } from './chinatown.js'
-import { pool, wet } from './air.js'
+import { motorCab } from './chinatown.js'
+import { performer } from './take.js'
+import { pool } from './air.js'
 
-export function rideOut(g, view, crowd, key) {
+export function rideOut(g, view, crowd, key, mirror) {
   const { scene, mochi, krit, shot, render } = view
   const taxi = motorCab(scene),
     dao = performer(scene)
-  const mirror = wet(scene, 21, 47, 0, 0.48)
   const a = new V(),
     b = new V()
   g.story.robbery = true

@@ -301,3 +301,45 @@ The first flare sometimes landed behind a pickup. I changed how the game picks a
 Codex
 
 I played the Paragon crossing with the keyboard and checked the hands-free route. The first flare drew ten pursuers, the second drew five, and Mochi got Krit through with all three hearts. I’ll run the offline build before pushing this chapter.
+
+----------------------------------------------------
+
+Codex
+
+Paragon is on GitHub in [76d4efd](https://github.com/pnwttklm/goodboy/commit/76d4efda65b3f5c317cc5465abe1f98f16167844). All 50 tests and the offline Chrome playthrough passed. In Yaowarat, the giant screen currently gets all the attention. I’ll bring Dao’s performance into the road and give Mochi a reason to react to the trouble on both sides.
+
+----------------------------------------------------
+
+Codex
+
+I found a staging problem in the old Chinatown cut. Dao waved beside the tuk-tuk while a second version danced on screen, and the fleeing figures disappeared before Mochi reached them. I’m tying the street action to Mochi’s position so it’s still there if you stop to look around.
+
+----------------------------------------------------
+
+Codex
+
+Dao now has a sixteen-count routine with planted steps, a moving camera operator, and a live close-up on the LED wall. I’ll check the choreography from Mochi’s height and make sure the stage lights leave the route readable.
+
+----------------------------------------------------
+
+Codex
+
+The first camera test caught an awkward overlap. In close-ups, the LED wall put a second body directly behind Dao. I’ll switch the wall to an animated graphic for those shots and keep the live feed for the approach down the street.
+
+----------------------------------------------------
+
+Codex
+
+Mochi can now bark to interrupt the gold shop robbery. The shopkeeper rewards him with a treat he can use in the next fight. The opportunity starts when you approach, and walking past still lets you continue to the tuk-tuk. I’ll test both choices.
+
+----------------------------------------------------
+
+Codex
+
+Both routes passed. The hands-free demo recovered the gold, followed the key handoff, and reached the tuk-tuk ride in about 26 seconds of game time. The dropped case was close to the left edge of the frame, so I’ll adjust the camera for that moment and check it on a smaller screen.
+
+----------------------------------------------------
+
+Codex
+
+I checked Yaowarat at 623 pixels wide and played it with a keyboard and mouse at 1366×768. The camera now follows the dropped case, and the demo identifies the key holder from the outfit shown in the footage. I’ll verify the offline build and push this iteration.
