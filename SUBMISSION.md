@@ -9,10 +9,16 @@ Team Infinite Corridor · Bangkok Bank × MIT Media Lab · Save the World
 | Item | File or location | Use |
 | --- | --- | --- |
 | Browser build | **release/Good-Boy.zip** | The playable build. One index.html at ZIP root. Choose browser play and allow fullscreen on itch.io. |
+| Onstage laptop | **release/Good-Boy-Pitch-Kit.zip** | Extract locally. Open **01 - Good Boy.html**. Keep **02 - K9 Patrol.html** and the landscape trailer ready. The Driver directory contains answers. |
 | Required gameplay recording | **release/Good-Boy-Gameplay-60s.mp4** | Continuous, real-time capture from the release, starting on the title screen. 1280 × 720 with the game’s live tab audio. |
 | Team repository | [pnwttklm/goodboy](https://github.com/pnwttklm/goodboy) | Include the reviewed source changes and AI coding logs. Check the public revision before handing over the link. |
 | Rebuild backup | **release/Good-Boy-Source.zip** | Source, optimized art, package lock, tests, import scripts and design notes. The public repository is the record for development history. |
 | Optional pitch films | **release/Good-Boy-Teaser.mp4** and **release/Good-Boy-Teaser-TH.mp4** | Edited in-game montages in English and with Thai dialogue subtitles. Reserve these for presentation backup. |
+| Live K9 shortcut | **release/Good-Boy-K9-Patrol.html** | Opens directly at the patrol menu. Keep a second tab ready here in case the story handoff gets interrupted. |
+| K9 pitch backup | **release/Good-Boy-K9-Trailer.mp4** | 1:47 landscape at 1080p, with spoken English, the three fixed answers and a matching SRT file. |
+| K9 social cuts | **release/Good-Boy-K9-Reel.mp4** and **release/K9-Challenges/** | The 1:00 portrait reel reveals the pitch answers. The three individual videos use different crowds and answers. |
+| Social handoff | **release/Good-Boy-K9-Social.zip** | All four portrait videos, matching 1080 × 1920 covers, English SRT files, suggested posts and checksums. |
+| Presenter card | **output/pdf/Good-Boy-Pitch-Card.pdf** | Print one copy for the driver. Keep the answers off the projector. |
 | File check | **release/SHA256SUMS** | In release, run `shasum -a 256 -c SHA256SUMS`. |
 
 The continuous capture uses a fresh offline Chrome tab and Playwright keyboard and pointer inputs. The driver reads visible clues and uses the game’s own Enter control to skip portions of films. It applies no test hooks, speed change, replacement audio, graphic overlays or post-production cuts. The edited films use a separate timeline with staged camera and action cues.
@@ -39,44 +45,53 @@ Open **index.html** locally in Chrome, enter fullscreen and check the whistle th
 
 ## Ten-minute pitch
 
-**Before the timer.** Launch the local release, open it fullscreen, and verify the room can hear the two-note whistle. Keep the local ZIP and one-minute recording on the laptop. Choose Thai captions if useful. Have one person drive and another person tell the story. The presenter calls time. The driver can press Enter to leave a film, or N to move to the next stop only in Demo. The automatic timer includes loading and excludes pauses. Keep a separate stage timer.
+**Before the timer.** Open the local build fullscreen. Check the whistle on the room speakers. Have one person drive and another narrate. Keep the direct K9 menu and landscape trailer ready as backups. Use a separate stage timer. The automatic timer includes loading and excludes pauses. The edited films are for the pitch. Use the separate continuous 60-second gameplay recording for the competition upload.
 
 ### 0:00–0:30 · Team and theme
 
-> We’re Team Infinite Corridor. When we heard “Save the World,” we wondered how big a world is to a dog. For Mochi, it’s the police officer who shares his biscuit before every shift. Today an ordinary airport alert costs Krit his sight. You’re holding the other end of the leash. Get him across Bangkok.
+> When we heard “Save the World,” we pictured a planet under attack. Then we asked, how big is the world to a dog? For Mochi, it’s one person. Krit shares his biscuit, holds his leash and whistles him home. Today, at Bangkok’s airport, Krit loses his sight. You’re Mochi. Can you get your whole world to the hospital?
 
 ### 0:30–6:30 · Live story
 
-For the automatic route, use the five-minute cues above. For the longer hands-on walkthrough below, choose **Demo → Play demo yourself**. This route keeps all five challenges, shortens the films, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. Hold **Q** while walking with **W** to keep the next turn in view. Release Q to look around.
+Choose **Demo → Start demo** to let Mochi play live while you speak. The shortened route keeps the encounters, uses one bell and one pack rally, and starts the river at Krit’s rescue. The campaign checkpoint stays saved. **H takes over the controls during the story.** To pause, use Esc. Let the airport reversal, the whistle on the river and the last biscuit land before speaking again.
+
+For a hands-on run choose **Demo → Play demo yourself** instead. The driver column below is for manual play. The times are a guide for that route. Follow the scene cues if the automatic demo runs ahead. Hold Q while walking with W to keep the next turn in view.
 
 | Stage time | Driver | Presenter cue |
 | --- | --- | --- |
 | 0:30–1:05 | Watch the biscuit and whistle. F then Q. Click the one person with a gold diamond and two mint dots. E. After the case opens, R and E at each crossing. | “Mochi combines smell and hearing. That last alert changes who leads.” |
 | 1:05–1:30 | In the dark, give the room a beat. E. Walk down between the vehicles. Optional R at the puppy on the left. | “When he calls, the game waits for you.” |
-| 1:30–2:45 | At the fifth-floor food hall press R to unclip. Shop on the right if time allows. F for the trail. Optional R at the middle green stand for a drone. R for the lift, the guidebook, the lift down and the clip. | “This is the building we’re playing in. A volunteer clipped the radio to a guidebook in the jam room.” |
+| 1:30–2:45 | At the food hall press R to unclip. Shop on the right if time allows. F for the trail. Optional R at the middle green stand for a drone. R for the lift, the guidebook, the lift down and the clip. | “This is the building we’re playing in. A volunteer clipped a radio to a guidebook in the jam room.” |
 | 2:45–3:15 | X to demonstrate soft steps. Choose the service lane or B and the short crossing. Point out the mint markers when the crowd turns away. B again if stocked. Keep Krit near the exit. | “Listen to the footsteps. Leaving him behind is easy. Calling him back tells everyone where we are.” |
 | 3:15–4:00 | Approach the tuk-tuk. R for the recording. Remember the last recipient. F narrows the crowd. Select and E. Use R for one replay if needed. | “Who ends up with the key? Dao can get us all the way to the old city.” |
 | 4:00–4:55 | Move to a bell. E and dash sideways with A or D and Shift. After Krit steps in, R to bow and E to call. Dodge, then E on gold. R beside Krit. | “Krit steps in front of us. Remember the little tap on Mochi’s collar?” Let the palace doors and the pack have the room. |
 | 4:55–5:30 | E in darkness. R for assisted swimming and R close to Krit. E on green to free him. Swim back and keep answering the whistles. | “The people we rescued have the other end of the rope now.” Let the two notes play. |
 | 5:30–6:30 | Follow F or hold Q while walking in the ward. R to nuzzle. Wait for Krit to name the color. R takes the leash. Hold on the photograph. | “At the airport, Krit promised him the other half.” Leave the reveal quiet. |
 
-**If time slips** use Enter on the approach films and save the bow, gate, whistle and leash choice. N is the emergency jump between stops. For an interrupted start choose **Demo → Start at Cloud 11**. The end screen offers two optional postscripts. If time permits, show **Next · Infinite Corridor** for the Great Dome, walk into the corridor and bark. Sunday walk is a calm free-play alternative.
+**If time slips** use Enter on the approach films and save the bow, gate, whistle and leash choice. N jumps between stops in Demo. For an interrupted start choose **Demo → Start at Cloud 11**. At the photograph, say “Krit used to guide Mochi. Now look who brought him home.” Go straight to K9 Patrol. Save the optional postscripts for questions.
 
-The six-minute window above allows for audience choices and manual movement. If the photograph appears early, move straight to the trials.
+An offline Chrome rehearsal reached the photograph in **4:07 of wall time**. Solving all three patrol cases with brief votes took another **1:20**. In a separate rehearsal using manual controls, the story took **5:16 of game time** in both Chrome and WebKit. These times exclude narration. Loading and choices vary. If you reach the photo early, invite the audience to play early. Keep the close before 10:00.
 
-### 6:30–9:30 · Pass the controls
+### 6:30–9:30 · K9 Patrol
 
-From the photo choose **Scent trials**. These are independent replayable searches. The driver can hand over the keyboard here. If the team brings a separately developed observation game, this slot can be used for that game.
+From the photograph choose **K9 Patrol → Three cases**. The title and the direct shortcut also offer K9 Patrol. Say “That was Mochi saving his world. Now he and Krit are back on patrol. You get one bark. Where would you send him?”
 
-1. **Terminal Watch** · Invite someone to spot the only passenger with both marks in a larger crowd. F and Q reveal the two clues.
-2. **Save My World** · Ask the room to remember the last holder of the red radio through two handoffs. Replay once with R. F narrows the lineup.
-3. **One Bark** · A crowd of 24. F for amber tracks. Follow a person until the readout says Fever scent, then E once. Show the result and local best time.
+| Time budget | Ask the room | Driver only · fixed pitch answers |
+| --- | --- | --- |
+| 6:30–7:20 · Suvarnabhumi | “Who walked away without the red case?” | 30 seconds. Watch the teal shirt, ponytail and brown strap. They enter from the left, leave the case near the middle and walk right. Select them and press E. |
+| 7:20–8:20 · Siam Paragon | “Who led Min away? Who stepped in?” | 30 seconds. Follow the star balloon. Click the adult in purple with a red hat. E tags. Click the helper in yellow with white shoes. E barks. |
+| 8:20–9:10 · Yaowarat | “You have five seconds. Which number took Krit’s camera?” | Let the five seconds play. During the 30-second lineup look for the red beanie, no glasses, white zipper and black shoes. Press 4 then E. |
+| 9:10–9:30 · Results | “Would you trust the same answer next time?” | Point out **Endless shift**. New crowds, different evidence and shorter clocks after each set of three wins. Start one only if time permits. |
 
-Use **All three** for a timed relay. If the presentation is running late, start with **One Bark** alone. Return the controls before the last 30 seconds.
+**Show the switch.** Start overhead. As the red suitcase stops, tap **C** and walk into the crowd with **W**. Press **F** to pick up the trail. **Z** gives the view from Mochi’s eyes. **C** returns to CCTV without losing time on a reload. Repeat the switch at Siam if the room wants another look. In Yaowarat, stay wide until everyone sees the five numbers.
+
+**Hold a vote.** In Three cases, H or Vote freezes the live picture, radio and countdown. You can select someone while people vote. Press H again to resume, then E to confirm. F narrows the search by scent. R rewinds once while the clock runs. The game shows the evidence even after an incorrect answer and moves on. At 1920 × 1080, a timed run with three ten-second holds, three timeouts and every replay took **2:42.65** on the test Mac. That leaves about 17 seconds for the menu, handoff and results. Keep each vote to ten seconds.
+
+**Backup.** With only a minute left before the close, choose **K9 Patrol → Case files → Five seconds** for one crowd vote. This version randomizes the answer. For hands-free playback use **Good-Boy-K9-Trailer.mp4** if you have 1:48 or **Good-Boy-K9-Reel.mp4** if you have a minute. Both reveal the fixed solutions. The separate Suvarnabhumi, Siam and Yaowarat clips use alternate cases and can be shown before the live run.
 
 ### 9:30–10:00 · AI workflow and close
 
-> Our team chose the relationship, the Bangkok route and what each challenge should feel like. We tried individual mechanics in small prototypes, played them, then brought the strongest parts together. AI helped us turn those decisions into code, adapt our Blender and Tripo work for the browser and build repeatable tests. We reused the same search, camera and sound systems across scenes. One whistle taught you how to save his world.
+> We used AI to build and test a Bangkok you can explore from a dog’s height. When the view changed, the clues had to stay true. You had one bark to get it right. In the story, one whistle tells Mochi the person he loves is still there. That’s his whole world.
 
 Use measured usage from the team’s actual session records if asked about tokens. A smaller ZIP measures delivery size. It does not measure token spend.
 
@@ -86,7 +101,7 @@ Use measured usage from the team’s actual session records if asked about token
 | --- | --- |
 | What does saving the world mean here? | The player leads the person who used to lead them. Their small acts of care leave people aboard the boat who can help Krit. |
 | Is the city explorable? | Open M. Walk the plaza and the service lane. Districts are drawn from the Blender master and joined by directed travel. The fictional interiors and distances serve the game. |
-| What can change on replay? | Mali, the shop, a choice of three K9 prototypes, the crossing strategy, the use of remaining items, shuffled clues, local trial records and the photograph. Krit’s recovery is guaranteed once the rescue is complete. |
+| What can change on replay? | In the story, Mali, the shop, the three prototypes, crossing strategy and the photograph. In K9 Patrol, the order, crowd routes, clues, stolen item and suspects change. Three wins shorten the clocks and add a sixth lineup choice. |
 | Where did AI help? | Compare the original two prototypes and team briefs with the current route. Show a focused prompt, a test that failed, the resulting change, then the passing test. The car obstruction and camera-turn checks make good examples. |
 | How did the team save tokens? | Narrow tasks by scene, reuse earlier systems, export the Blender master once and reprocess selected districts, inspect small contact sheets and run deterministic tests before requesting another broad pass. Use logs for numbers. |
 | What is in the browser? | JavaScript, WebGL 2 through Three.js, original movement and game rules, Web Audio and an offline copy of the optimized art. The browser never invokes Blender, a hosted AI model or an API key. |
@@ -110,21 +125,28 @@ Direct dependencies are pinned in package.json. The full development dependency 
 | typescript | 7.0.2 | Lab type checks | Apache-2.0 |
 | vite | 8.4.4 | Separate equipment test scene | MIT |
 | playwright | 1.66.0 | Lab browser checks | Apache-2.0 |
+| kokoro-js | 1.2.1 | Optional offline speech generation during production | Apache-2.0 |
 
-* **Art and writing.** The team supplied the briefs, two jam prototypes, Blender map, eight Blender gadgets and seven Tripo exports. The original static title illustration was adapted using OpenAI image generation. Active scenes use real-time 3D geometry, original choreography and procedural animation. Dao is fictional. See [art sources and locations](INTEGRATION.md).
+* **Art and writing.** The team supplied the briefs, two jam prototypes, Blender map, eight Blender gadgets and seven Tripo exports. The original static title illustration was adapted using OpenAI image generation. Five new material atlases for K9 Patrol supply fabric, faces, interiors and building details. The [art log](src/assets/k9/production.txt) records their prompts. All characters and moving objects are 3D. Active scenes use real-time 3D geometry, original choreography and procedural animation. Dao is fictional. See [art sources and locations](INTEGRATION.md).
 * **Development.** Codex assisted with code, dialogue, Thai captions, art preparation, verification and recording tools. Node and npm drive the build. Blender 5.3.1 with its native API and bundled NumPy was used for offline art extraction only. ESLint and Prettier were used for local checks and formatting. The game and engine layer are JavaScript. No full game engine is used.
-* **Sound.** The score, footsteps, whistles, barks, splashes, traffic and other cues are synthesized with Web Audio. No sampled commercial tracks or real-person voices are included.
+* **Sound.** The score, footsteps, whistles, barks, splashes, traffic and other cues are synthesized with Web Audio. Krit, dispatch and the trailer narrator have synthetic English voices. The team generated 60 lines locally using [Kokoro 82M](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), an Apache-2.0 model. The score and radio mix are original. The playable build carries compressed dialogue and works without a speech service.
 * **Fonts.** Local WOFF2 subsets of Barlow, Barlow Condensed, IBM Plex Mono and Noto Sans Thai use the SIL Open Font License. Three.js, fflate and font notices are in src/assets and embedded in the shipped HTML. Dust and grit textures came from the supplied city prototype.
+
+### Recreating the voice tracks
+
+Normal builds already contain both voice banks. To record new lines, first install the optional studio dependencies with `npm install --prefix qa/field/voice kokoro-js@1.2.1`. Place the model’s config.json, tokenizer.json, tokenizer_config.json and onnx/model.onnx in qa/field/voice/model, preserving that directory layout. Run `node scripts/record-dispatch.mjs` from the project root. The script reads local files and caches the takes. Rebuild the game and rerender the cuts after changing dialogue. The original settings use af_sarah for dispatch, am_fenrir for Krit and am_michael for the narrator. The narrator bank stays out of the playable build.
 
 ## Local checks
 
 The story checks use Chrome and Playwright WebKit on one Mac. A terminal search, actual inputs through the main route, both street choices, a jam-room upgrade, the river, recovery, saving a photograph, Sunday fetch and all three optional trials have test coverage. The timed Demo test keeps the regular beacon. The separate Vite test scene loads eight models. Its test output and the raw art stay outside the playable ZIP.
 
-A draft of this project’s visible Codex conversation is in **ai-logs/codex-personal-1216-01.txt** in the working checkout. Review and finalize the complete session exports in the team repo. The playable and source ZIPs exclude project conversations.
+The K9 checks in both browsers cover direct and title entry, a clean story checkpoint, spoken dispatch, radio pause and resume, audience votes, pointer and touch choices, walk and sprint, the shoulder and eye-level cameras, moving paws, rewind and zoom, a wrong answer, a timeout, practice retries, a seven-case endless streak and phone rotations. A separate Chrome run solved 60 consecutive randomized calls while alternating desktop and phone layouts, then recorded the streak after a timeout. All five K9 MP4s decoded offline with stereo audio in both browsers. The K9 videos use the game’s 3D scenes, deterministic runs and original sound, with edited titles, timing and replay cuts.
+
+The working checkout keeps the story session exports in **ai-logs/codex-personal-1216-01.txt** and **ai-logs/codex-personal-1217-01.txt**. The K9 Patrol exports are **ai-logs/codex-personal-1217-02.txt** and **ai-logs/codex-personal-1217-03.txt**. Review the session exports in the team repo. The playable, pitch, social and source ZIPs exclude project conversations.
 
 ## Team release gate
 
 - [ ] On a second physical laptop, extract Good-Boy.zip. Start the story, identify the case, answer the whistle, check sound and test a restart. Confirm the projection and fullscreen setup.
 - [ ] Confirm that every contributor’s art and code was made during the permitted window and that each coding session has its own reviewed export in ai-logs/. Keep credentials and unrelated private material out of the public repo.
-- [ ] Confirm the intended Git revision and review `git log --oneline --fixed-strings --grep='[MANUAL]'`. There were no matches in main through 0564b0e. Refresh the summary after any further work. Keep any manual changes in separately tagged commits as specified by the team.
+- [ ] Confirm the intended Git revision and review `git log --oneline --fixed-strings --grep='[MANUAL]'`. There were no matches through d7c95a0. Refresh the summary after any further work. Keep any manual changes in separately tagged commits as specified by the team.
 - [ ] Publish the team-approved revision and browser ZIP, test the actual embedded page and supply the live link, repository link, reviewed logs, manual-change summary and continuous one-minute MP4 to the organizers before the deadline.

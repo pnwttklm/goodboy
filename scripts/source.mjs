@@ -27,6 +27,7 @@ const files = [
   'game-mechanic.md',
   'storyline.md',
   'preview.png',
+  'output/pdf/Good-Boy-Pitch-Card.pdf',
 ]
 async function add(dir) {
   const entries = await readdir(dir, { withFileTypes: true })
@@ -60,12 +61,26 @@ for (const file of [
   'Good-Boy-K9-Patrol.html',
   'Good-Boy-K9-Trailer.mp4',
   'Good-Boy-K9-Reel.mp4',
+  'K9-Challenges/01-Suvarnabhumi.mp4',
+  'K9-Challenges/02-Siam.mp4',
+  'K9-Challenges/03-Yaowarat.mp4',
+  'Good-Boy-K9-Trailer.srt',
+  'Good-Boy-K9-Reel.srt',
+  'K9-Challenges/01-Suvarnabhumi.srt',
+  'K9-Challenges/02-Siam.srt',
+  'K9-Challenges/03-Yaowarat.srt',
+  'Good-Boy-Pitch-Kit.zip',
+  'Good-Boy-K9-Social.zip',
 ]) {
   try {
     const bytes = await readFile('release/' + file)
     hashes.push(createHash('sha256').update(bytes).digest('hex') + '  ' + file)
   } catch (err) {
-    if (err.code !== 'ENOENT' || !file.endsWith('.mp4')) throw err
+    const optional =
+      file.endsWith('.mp4') ||
+      file.endsWith('.srt') ||
+      ['Good-Boy-Pitch-Kit.zip', 'Good-Boy-K9-Social.zip'].includes(file)
+    if (err.code !== 'ENOENT' || !optional) throw err
   }
 }
 await writeFile('release/SHA256SUMS', hashes.join('\n') + '\n')

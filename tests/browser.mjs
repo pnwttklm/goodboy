@@ -541,10 +541,25 @@ async function hospital() {
   if (rehearsal) {
     await key('r')
     await film()
-    await stamp('Photograph')
+    // The demo clock is reset on completion. The photograph keeps the
+    // final elapsed time visible to the presenter.
+    const completed = await p.locator('#kicker').innerText()
+    assert.match(completed, /Demo complete\s*\/\s*\d+:\d\d/i)
+    console.log('Demo · Photograph · ' + completed)
+    assert.ok(await p.locator('#options').getByText('Replay demo', { exact: true }).isVisible())
     assert.equal((await p.locator('#heading').innerText()).toLowerCase(), 'good boy.')
     assert.equal(await run(() => localStorage.getItem('gb.k9.2.save')), campaign)
     console.log(Math.round(clips) + ' seconds of film · full demo played through without Enter or N')
+    await p.locator('#options').getByText('K9 Patrol', { exact: true }).click()
+    await p.waitForSelector('#watch[data-screen=menu]')
+    await p.locator('#watchPanel .choices button').first().click()
+    await step(0.65)
+    assert.equal(await run(() => jam.game.watch.session.mode), 'pitch')
+    assert.equal(await run(() => localStorage.getItem('gb.k9.2.save')), campaign)
+    await key('Escape')
+    await p.locator('#watchPanel').getByText('Story menu', { exact: true }).click()
+    assert.equal(await run(() => localStorage.getItem('gb.k9.2.save')), campaign)
+    console.log('✓ Hospital photo to K9 Patrol, checkpoint unchanged')
     await p.getByText('Scent trials', { exact: true }).filter({ visible: true }).click()
     assert.equal((await p.locator('#heading').innerText()).toLowerCase(), 'scent trials')
     return

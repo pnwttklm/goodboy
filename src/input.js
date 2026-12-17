@@ -123,7 +123,10 @@ export function inputs(g) {
     keys.add(k)
     if (actions[k]) act(actions[k])
   })
-  addEventListener('keyup', (e) => keys.delete(e.code))
+  addEventListener('keyup', (e) => {
+    keys.delete(e.code)
+    if(g.mode==='patrol') g.watch?.releaseKey(e.code)
+  })
   for (let [id, key] of Object.entries({
     softwalk: 'quiet',
     beacon: 'beacon',

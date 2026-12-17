@@ -30,6 +30,66 @@ function render(ctx, length, fn) {
   for (let i = 0; i < out.length; i++) out[i] /= peak
   return b
 }
+// Compact, reusable percussion made for the observation clock. A detuned
+// membrane and its wooden shell share a strike, with a short room tail.
+// Keeping these in buffers also avoids a large graph in the final seconds.
+function patrolSound(ctx,kind){
+  if(kind==='clock')return render(ctx,.296,rate=>{
+    const click=band(rate,2763,861),spring=band(rate,1210,185)
+    return t=>{
+      const x=rand(-1,1)
+      const stick=click(x)*env(t,.0008,.0091)
+      const gear=spring(x)*env(t,.0012,.0068)*.16
+      const wood=1.79*Math.sin(t*TAU*(775+231*Math.exp(-t*62)))*env(t,.001,.016)
+      const metal=(.45*Math.sin(1521*TAU*t)+.28*Math.sin(2343*TAU*t))*env(t,.004,.061)
+      return Math.tanh((stick+gear+wood)*.46)+metal
+    }
+  })
+  if(kind==='impact')return render(ctx,1.872,rate=>{
+    const air=band(rate,125,113),frame=band(rate,725,350),top=band(rate,3602,1940)
+    let freq=0,v=.01
+    return t=>{
+      const n=rand(-1,1)
+      const boom=air(n),wood=frame(n),click=top(n)
+      v=.973*v+.027*n
+      freq+=TAU*(57.3+180*Math.exp(-91*t)+10*Math.exp(-8*t)+v*3.2)/rate
+      const attack=env(t,.005,.098)
+      const body=(Math.sin(freq)+.31*Math.sin(freq*2.12)+.25*Math.sin(freq*3.42))*env(t,.005,.229)
+      const skin=wood*.016*env(t,.008,.091)+click*.221*env(t,.001,.018)
+      const reflection=Math.sin(freq*1.021)*env(t,.071,.451)+Math.sin(freq*2.837)*env(t,.034,.194)
+      return Math.tanh(1.36*body+skin+boom*.00235*attack)+.36*reflection+boom*.00041*env(t,.023,.433)
+    }
+  })
+  if(kind==='swell')return render(ctx,1.34,rate=>{
+    const blade=band(rate,832,305),air=band(rate,2989,1610)
+    let phase=0,sub=0
+    return t=>{
+      const n=rand(-1,1)
+      const h=blade(n)*.035+air(n)*.34
+      const a=Math.min(1,t/.916)
+      phase+=TAU*(113+238*a*a)/rate
+      sub+=TAU*(49+41*a)/rate
+      const envelope=a*a*Math.exp(-Math.max(0,t-.916)*17)
+      return envelope*(h+.57*Math.sin(phase)+.38*Math.sin(phase*1.493)+.77*Math.sin(sub))
+    }
+  })
+  // Distorted brass, low strings and a bright steel overtone. The slow
+  // beating between the two notes makes the alarm audible on laptop speakers.
+  return render(ctx,2.66,rate=>{
+    const breath=band(rate,594,624)
+    let a=0,b=0,c=0
+    return t=>{
+      const air=breath(rand(-1,1))
+      const hit=7*Math.exp(-t*24)
+      const f=73.42+hit-3.87*t+.38*Math.sin(t*32)
+      a+=TAU*f/rate
+      b+=TAU*(f*1.013+.47)/rate
+      c+=TAU*f*1.486/rate
+      const brass=(x,y)=>Math.tanh(1.41*Math.sin(x)+.59*Math.sin(x*2+y)+.41*Math.sin(x*3.01)+.26*Math.sin(x*6-.76))
+      return (brass(a,1)+brass(b,-.5)+.77*brass(c,.31)+.004*air)*env(t,.042,.681)
+    }
+  })
+}
 // A short voiced attack, a breathy vowel and a gravelly, falling tail.
 function barkClip(ctx, v) {
   return render(ctx, 0.34, (rate) => {
@@ -533,6 +593,11 @@ export class Sound {
     this.note(hz * 4.18, hz * 4.12, level * 0.19, 0.48, delay, 'sine', 0.003, pan)
     this.note(hz * 0.502, hz * 0.5, level * 0.34, 0.61, delay, 'triangle', 0.012, pan)
   }
+  cueSample(kind,level,rate=1,delay=0,pan=0) {
+    this.patrolSamples??={}
+    const buffer=this.patrolSamples[kind]??=patrolSound(this.ctx,kind)
+    this.clip(buffer,level,rate,delay,pan)
+  }
   play(name, pan = 0) {
     const ending = name === 'win' || name === 'fail'
     if (!this.ready || this.muted || (this.paused && !ending)) return
@@ -582,7 +647,62 @@ export class Sound {
     const p = Math.max(-1, Math.min(1, +pan || 0))
     if (['splash', 'paddle', 'ring', 'haul', 'rescue', 'boat'].includes(name)) this.waterClips()
     switch (name) {
+      case 'evacuate':
+        for(let j=0;j<3;j++) {
+          this.note(641,782,.084,.49,j*.57,'triangle',.103,-.36)
+          this.note(984,1167,.059,.49,j*.57+.038,'sine',.069,.49)
+        }
+        this.burst(419,285,.241,1.87,0,.22)
+        break
+      case 'tyres':
+        this.note(121,229,.124,1.69,.049,'triangle',.33,.43)
+        this.note(74,112,.171,1.82,0,'sine',.11,.32)
+        this.burst(2937,1427,.144,1.21,.26,.24,.43)
+        this.note(1250,628,.067,.677,.27,'triangle',.12,.4)
+        break
+      case 'sirenUp':
+        this.cueSample('swell',.165,1.01,.012,.23)
+        this.cueSample('swell',.078,.948,.01,-.34)
+        break
+      case 'countIn':
+        this.cueSample('impact',.348,1)
+        this.cueSample('brass',.219,1.02,.011)
+        this.cueSample('clock',.243,.84,.021,-.25)
+        break
+      case 'squelch':
+        this.cueSample('clock',.139,1.68,.001,.26)
+        this.burst(1758,1260,.137,.071,0,.002,.18)
+        this.burst(4320,1850,.063,.066,.011,.002)
+        this.note(1300,995,.029,.06,.008,'sine',.003)
+        break
+      case 'fieldCut':
+        this.cueSample('impact',.189,.88,.057,-.16)
+        this.burst(316,208,.235,.491,0,.057,-.42)
+        this.burst(1308,620,.121,.33,.095,.054,.46)
+        this.note(182,38,.134,.542,.04,'triangle',.051)
+        this.clip(this.pads[0],.104,.84,.086,.34)
+        break
+      case 'deadline':
+        this.cueSample('brass',.194,1.014,.02)
+        this.cueSample('impact',.347,1)
+        // A short two-tone klaxon rides on a rising bowed harmonic.
+        this.note(554,553,.049,.5,0,'triangle',.018,-.32)
+        this.note(829,832,.045,.432,.316,'triangle',.018,.26)
+        this.note(38,82,.082,2.61,.3,'sine',.41)
+        this.note(204,641,.018,3.12,0,'sawtooth',.51,-.16)
+        this.burst(152,96,.391,1.54,.156,.026)
+        break
+      case 'lastBeat':
+        this.cueSample('impact',.19,1.43,.012,-.13)
+        this.cueSample('clock',.132,1.12,.14,.33)
+        this.note(158,42,.228,.346,0,'sine',.006)
+        this.note(92,47,.14,.321,.114,'triangle',.006,.08)
+        this.burst(846,156,.127,.131,.07,.005)
+        this.burst(3291,675,.056,.08,.143,.002,.39)
+        break
       case 'dispatch':
+        this.cueSample('brass',.145,1.052)
+        this.cueSample('impact',.345,.918,.004)
         this.burst(1650,420,.24,.36,0,.012,-.13)
         this.note(732,732,.084,.139,.08,'sine',.004)
         this.note(976,976,.085,.22,.256,'sine',.003)
@@ -597,11 +717,16 @@ export class Sound {
         break
       case 'patrolTick':
       case 'urgent':
-        this.burst(2345,910,.092,.079,0,.001)
+        this.cueSample('clock',name==='urgent'?.24:.105,name==='urgent'?1.04:.87,.005,-.17)
+        this.burst(2345,910,.128,.086,0,.001)
+        this.burst(691,176,.089,.105,.017,.003,-.193)
         this.note(741,636,.032,.074,.005,'sine',.002)
         if(name==='urgent'){
+          this.cueSample('clock',.178,1.19,.498,.16)
           this.note(1175,1175,.059,.137,.045,'sine',.008)
-          this.note(126,56,.123,.29,.021,'sine',.016)
+          this.note(126,56,.158,.29,.021,'sine',.016)
+          this.burst(3850,1120,.083,.044,.5,.001,.4)
+          this.note(881,881,.038,.11,.505,'sine',.005,.33)
         }
         break
       case 'clack':

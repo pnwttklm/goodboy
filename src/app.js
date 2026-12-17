@@ -703,7 +703,10 @@ class Journey {
       save('save', null)
       progress = null
     }
-    const showing = !!this.presenter
+    // Taking over with H ends automatic movement, but the player is still
+    // rehearsing. Keep the elapsed time and a demo replay on the photo.
+    const rehearsal = this.demo
+    const automatic = !!this.presenter
     const single = this.presenter?.single
     const total = durationLabel(this.demoClock)
     this.clearDemo()
@@ -735,7 +738,12 @@ class Journey {
       ['Credits', () => this.credits()],
       ['Title', () => this.home()],
     ]
-    if (showing) entries.splice(0, 1, ['Replay demo', () => this.show(single || 'airport', !!single)])
+    if (rehearsal) {
+      const replay = automatic
+        ? () => this.show(single || 'airport', !!single)
+        : () => this.newGame('airport', true)
+      entries.splice(0, 1, ['Replay demo', replay])
+    }
     if (photo) {
       photo.setAttribute('role', 'img')
       photo.setAttribute(
@@ -754,7 +762,7 @@ class Journey {
       ['Scent trials', () => this.trials()]
     )
     this.panel(
-      showing ? 'Demo complete   /   ' + total : 'Bangkok   /   The other end of the leash',
+      rehearsal ? 'Demo complete   /   ' + total : 'Bangkok   /   The other end of the leash',
       'Good boy.',
       ending +
         (details ? '<p lang="' + (options.thai ? 'th' : 'en') + '"><small>' + details + '</small></p>' : ''),

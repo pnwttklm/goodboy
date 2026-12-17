@@ -15,7 +15,7 @@ const fail = (e) => {
   console.error(e.message)
 }
 
-function init({ width, height, frequency }) {
+function init({ width, height, frequency, bitrate }) {
   fps = frequency
   mp4 = new Muxer({
     target: new ArrayBufferTarget(),
@@ -24,12 +24,15 @@ function init({ width, height, frequency }) {
     fastStart: 'in-memory',
     firstTimestampBehavior: 'offset',
   })
-  video = new globalThis.VideoEncoder({ output: (chunk, meta) => mp4.addVideoChunk(chunk, meta), error: fail })
+  video = new globalThis.VideoEncoder({
+    output: (chunk, meta) => mp4.addVideoChunk(chunk, meta),
+    error: fail,
+  })
   video.configure({
     width,
     height,
     codec: 'avc1.4d0028',
-    bitrate: Math.round(3650000 * Math.min(1, fps / 18)),
+    bitrate: bitrate || Math.round(3650000 * Math.min(1, fps / 18)),
     framerate: fps,
     latencyMode: 'realtime',
     avc: { format: 'avc' },
@@ -43,17 +46,21 @@ function init({ width, height, frequency }) {
 function cue(type, key, pan = 0) {
   events.push([frames / fps, type, key, pan])
 }
-async function frame(data) {
+async function frame(data, cut = false) {
   if (failure) throw failure
-  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
-  const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+  // Canvas cuts preserve the native render and avoid JPEG round trips.
+  let bitmap = data
+  if (typeof data === 'string') {
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+    bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+  }
   const stamp = (i) => Math.round((1e6 * i) / fps)
   const image = new globalThis.VideoFrame(bitmap, {
     timestamp: stamp(frames),
     duration: stamp(frames + 1) - stamp(frames),
   })
-  video.encode(image, { keyFrame: frames % (fps * 2) === 0 })
-  bitmap.close()
+  video.encode(image, { keyFrame: cut || frames % (fps * 2) === 0 })
+  if (bitmap !== data) bitmap.close()
   image.close()
   frames++
   if (video.encodeQueueSize > 10) await video.flush()
@@ -73,21 +80,31 @@ async function soundtrack(duration) {
   })
   dry.unlock()
   if (!dry.ready) throw Error('Audio could not be rendered')
+  // Only the K9 cut supplies a radio. Keep the story encoder independent
+  // of both voice packs and fail the cut if a line is clipped by another.
+  const radio = window.reel.radio?.(dry)
   const score = new Score(dry)
   score.init()
   const mix = real.createGain()
-  mix.gain.value = 1.76
+  mix.gain.value = radio ? 1.43 : 1.76
   score.out.disconnect()
   score.out.connect(mix)
   mix.connect(dry.mix)
+  let drive = null
   let cursor = 0,
     muted = false
   for (let beat = 0; beat < duration * 100; beat++) {
     time = beat / 100
     while (cursor < events.length && events[cursor][0] <= time) {
       const [, type, key, pan] = events[cursor++]
+      if (type === 'voice') {
+        if (radio?.speaking) throw Error('Interrupted '+radio.voice.key+' with '+key+' at '+time)
+        if (!radio?.take(key)) throw Error('No voice for '+key)
+        if (radio.voice.end>duration) throw Error('Last voice would be cut short')
+      }
       if (type === 'music') score.set(key)
       if (type === 'fx') dry.play(key, pan)
+      if (type === 'play') drive = { speed: pan, danger: key }
       if (type === 'ambience') {
         dry.scene(key)
         muted = false
@@ -97,7 +114,8 @@ async function soundtrack(duration) {
         muted = key
       }
     }
-    score.schedule(time)
+    score.schedule(time, drive?.danger ?? 0, !!radio?.speaking)
+    if (drive && !muted) dry.update(0.01, drive.speed, drive.danger, 0.16, false)
     if (!muted && dry.canal) dry.canalMix(time, 0.2)
   }
   const audio = await real.startRendering()
@@ -107,7 +125,7 @@ async function soundtrack(duration) {
   for (let ch = 0; ch < channels; ch++) {
     const data = audio.getChannelData(ch)
     for (let i = 0; i < data.length; i++) {
-      const fade = Math.max(0, Math.min(1, i / (rate * 0.4), (duration - i / rate) / 1.44))
+      const fade = Math.max(0, Math.min(1, i / (rate * (radio?.09:.4)), (duration - i / rate) / 1.44))
       const s = data[i] * fade
       output[ch * audio.length + i] = s
       max = Math.max(max, Math.abs(s))
@@ -119,7 +137,12 @@ async function soundtrack(duration) {
   // AAC-LC emits a packet every 1,024 samples. Build timestamps from the
   // sample count so platforms with rounding in their AAC encoder stay in sync.
   const music = new globalThis.AudioEncoder({
-    output: (chunk, meta) => mp4.addAudioChunk(chunk, meta, Math.round((packets++ * 1024e6) / rate)),
+    output: (chunk, meta) => {
+      // End the social edit on the last video frame. AAC adds padding on
+      // flush, beyond the fade to silence and the 60-second cut.
+      if (radio && (packets + 1) * 1024 > audio.length) return
+      mp4.addAudioChunk(chunk, meta, Math.round((packets++ * 1024e6) / rate))
+    },
     error: fail,
   })
   music.configure({ codec: 'mp4a.40.2', sampleRate: rate, numberOfChannels: channels, bitrate: 160000 })
@@ -156,7 +179,8 @@ async function done() {
   for (let i = 0; i < data.length; i += 786432) {
     const slice = data.subarray(i, i + 786432)
     let block = ''
-    for (let j = 0; j < slice.length; j += 32768) block += String.fromCharCode(...slice.subarray(j, j + 32768))
+    for (let j = 0; j < slice.length; j += 32768)
+      block += String.fromCharCode(...slice.subarray(j, j + 32768))
     await window.saveBlock(btoa(block))
   }
   return { duration: frames / fps, bytes: data.length, mix }

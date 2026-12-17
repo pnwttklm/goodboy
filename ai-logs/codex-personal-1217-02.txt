@@ -1,0 +1,277 @@
+Good Boy · Team Infinite Corridor · Project conversation
+17 Dec 2026 · Bangkok · K9 Patrol and the ten-minute pitch
+
+Snapshot of the user-visible messages in this coding session through local verification. The original request and the progress messages are included. Local file links use project-relative paths. Tool output and private context are excluded.
+
+====================================================
+
+Team
+
+So for our pitch competition, which will be it will be a presentation of up to 10 minutes max so in this 10 minutes you know I will probably spend like the very short first 30 seconds to just introduce sort of the way we interpret the theme of the of the save the world where you know I open and say that the theme is about, save the world, and for most people save the world with me like saving the planet, saving the country or saving their city of town from eminent threats whether it's alien whether it's natural disasters or all sorts of you know bad things that are out there, but we sort of wanted to apprentice in team in a more unique way where instead of looking for a people perspective we're looking at a perspective of an animal that has the closest bond to us, which is dogs for Dogs. The owner is their entire world that is their entire role that is that all they got right so in this game, we're not playing as human. We're not playing as any people with heroes characters or not we are the dogs. The dog is our main character and the dog goes to save their human from their owners. I mean from all the battles and follow the storyline that we have in the other hand that we been working and discussing on very hard so I mean that main storyline open where it gets the owner from the airport and then finishes at the hospital that could be like you know. And so this is where like the main team will have you know maybe we'll try to keep it at like 5 to 7 minutes max. So we are basically I talk about it in the chat the main storyline and we probably at least take like five minutes to showcase the start to finish. This one will be like a side quest game. That a player can keep on playing forever even after that main storyline finish you can think of this cyclist game as the observation game that we talked about the CCTV one it should have that feeling of suspense or like you are the canine dog and you are really sort of you know your job is Sagittarius at the airport to catch a thief on the street to do everything that you can think of as a smart canine dog to catch a bad people in all sorts of different settings it should have that filling of suspense you should have that filling off you know that player feeling like drilling thriller where they have to find a bad guy and under the time limit 30 seconds of 60/62 or one minute for example example you should look back at the sort of the references I gave you before from online references if you need more feel free to ask me but if you really have that feeling it shouldn't feel like slow whatever it should feel fast paced suspense truly it should show like you know the trend is eminent and you are in control as the doubt we have the power to save everyone and if you don't they're disaster coming so it is your job to make it happen so for this game I mean we have to do three minutes to show maybe you know like make sure that are really fun and create a feeing for some suspense and then you can create like difference in our rules of it like whether it's like voluntary at the airport the thief who are stealing certain things from your owners for example you have to identify who the thieves are from different thief's version.
+
+
+
+the overall suspense and experience feeling should feel like the game in this instagram obsu.global [https://www.instagram.com/obsu.global/](https://www.instagram.com/obsu.global/) at least maybe 3 games I can think of. 
+
+1. airport bombing [https://www.instagram.com/p/DfvrKHcgKSW/](https://www.instagram.com/p/DfvrKHcgKSW/)
+2. kidapper in public spaces [https://www.instagram.com/p/DfTWdTCAkD4/](https://www.instagram.com/p/DfTWdTCAkD4/)
+3. detective recognize the thief who stole valuable goods from the owner [https://www.instagram.com/p/DgiBaY2A1uB/](https://www.instagram.com/p/DgiBaY2A1uB/)
+
+
+
+across all 3 games, we'll use the realistic local bangkok 3D scene we have already created. also can u make a like a demo video trailer gameplay type exactly like the obsu.global instagram reference i gave you, achieve the same level of gameplay, suspense feeling
+
+====================================================
+
+Codex
+
+I’ll inspect the existing Bangkok scene and the three references, then build and test the K9 missions and capture a trailer from the playable game. I’ll use the video-understanding skill to check the reference footage and the finished cut.
+
+====================================================
+
+Codex
+
+I found your earlier CCTV prototype and the current Mochi and Krit campaign. I’ll keep the campaign and its saves intact, and give the new patrol its own entry so you can launch it directly during the pitch. The Instagram links didn’t open in web search, so I’ll check them in a browser.
+
+====================================================
+
+Codex
+
+I could view all three reels in the browser. The airport gives you a packed frame and a ticking clock, the square hides a second person who helps, and the theft gives you five seconds to memorize details. I’ll build three original Bangkok cases around those beats, with Mochi’s senses, one bark to commit, and a replay that shows what you missed.
+
+====================================================
+
+Codex
+
+The existing game has all three locations I need. I’m using Suvarnabhumi for the abandoned-case search, Siam for the two-person rescue, and Yaowarat for the thief lineup. The pitch run will move on after a miss so one wrong answer can’t stall the presentation.
+
+====================================================
+
+Codex
+
+The first playable rules are in place. Each case has a repeatable crowd, so the replay can show the same movement you saw live. The thief lineup changes one visible detail per lookalike, and the Siam case asks you to distinguish the person who led Min away from the one who stepped in.
+
+====================================================
+
+Codex
+
+I’m building the clues into the 3D action. You can watch a passenger let go of a suitcase, follow a child’s star balloon through the plaza, and compare the thief’s hat, glasses, strap and shoes. Scent will narrow the field while leaving the final call to the player.
+
+====================================================
+
+Codex
+
+The three cases now use the team’s existing districts. I’ve added departure queues, a Siam station forecourt and traffic, and a wet neon street for the lineup. Next I’ll check the camera angles in motion, especially whether a passer-by can hide a decisive clue.
+
+====================================================
+
+Codex
+
+The first camera test caught two issues. A shadow appeared in the middle of the lineup, and a passer-by could obscure Min during the rescue replay. I’ll fix those and check the same moments in both widescreen and portrait.
+
+====================================================
+
+Codex
+
+K9 Patrol is now connected to the title screen and the hospital photo. I’m adding the sound cues and a rising score, then I’ll play through all three cases with the actual controls, including a wrong bark and a timeout.
+
+====================================================
+
+Codex
+
+All three pitch cases accepted the correct picks in the first browser run. The airport crowd and thief lineup read clearly. At Siam, the balloon can hide the adult leading Min away, so I’ll adjust their positions and make the helper’s intervention easier to spot.
+
+====================================================
+
+Codex
+
+I found two issues that could affect a live demo. Resizing the window could briefly clear the countdown, and an early rewind could show movement the player hadn’t seen yet. I’ve fixed both and will check them in the next browser pass.
+
+====================================================
+
+Codex
+
+The second pass kept the timer visible at all seven screen sizes, and the Siam replay now shows the helper stepping between Min and the adult. I’m testing the rules next, including how much time a full three-case run takes if nobody answers.
+
+====================================================
+
+Codex
+
+Even with three timeouts and every replay, the pitch run took about 2 minutes 1 second in simulation. That leaves roughly a minute for audience guesses and narration in your three-minute slot. All 47 automated game tests passed. I’ll now check the full story handoff and real browser controls.
+
+====================================================
+
+Codex
+
+The story rehearsal stopped on a mouse-look check just after the airport. I’m tracing that separately while I test the patrol controls, so I can tell whether it affects the onstage route.
+
+====================================================
+
+Codex
+
+The route marker was intercepting mouse movement when the cursor crossed it. I fixed that, then played through to the hospital photo and launched K9 Patrol from there. The saved story stayed intact. I’ll also time the automatic demo, since that’s the easiest version to run while you speak.
+
+====================================================
+
+Codex
+
+The automatic story reached the hospital photo in 4 minutes 21 seconds on the game clock. I’ll build the pitch notes around that measured time, with room for you to pause at the story beats and let the audience call out suspects.
+
+====================================================
+
+Codex
+
+Chrome and WebKit both passed the offline patrol tests, including a wrong bark, a timeout, seven consecutive Endless Shift cases, and a full touch playthrough. I’m now recording two versions from the game, a widescreen cut for the projector and a vertical cut framed for a phone.
+
+====================================================
+
+Codex
+
+The two cuts will give viewers different amounts of time to solve the cases. The projector version leaves room for guesses and rewinds. The vertical version moves faster, with a larger question and timer above the crowd. Both keep the full five-second glimpse of the thief.
+
+====================================================
+
+Codex
+
+Here’s the live airport view. Four passengers carry red cases, and only one walks away without theirs. The trailer uses this same crowd, so you can rehearse the solution you’ll show on stage.
+
+![K9 Patrol airport challenge](qa/patrol/p1280-0.jpg)
+
+====================================================
+
+Codex
+
+The first cuts are through. In the vertical preview, the countdown touched the thief’s hat and the selection ring ran across the lineup number. Both are clues, so I’m moving those graphics and checking the close-ups again before the full-resolution export.
+
+====================================================
+
+Codex
+
+The revised vertical cut is just under a minute. I checked that all five suspects’ numbers stay clear and that the hat, glasses, strap and shoes can be compared. I’ll check the audio next, especially whether Mochi’s bark comes through over the score.
+
+====================================================
+
+Codex
+
+Both previews played back with stereo sound, and the checks found no silent sections, clipping or blank frames. The bark is clear. The music underneath it feels too calm for the last few seconds, so I’m adding a faster string rhythm and a stronger countdown cue.
+
+====================================================
+
+Codex
+
+The story build changed while I was working, including new lighting for the Bangkok scenes. I’ve connected the patrol to that lighting too. I’ll rerun the hospital handoff and timing checks against the latest shared build before packaging.
+
+====================================================
+
+Codex
+
+I found a crowd issue in the randomized cases. Some passers-by could change direction sharply or overlap the person you needed to track. I’m smoothing their paths and checking that the clues stay visible across different runs.
+
+====================================================
+
+Codex
+
+The revised crowd paths passed 50 airport and plaza simulations. In those runs, bystanders stayed clear of the key people, and the sharp direction changes dropped substantially. I’m starting the full-resolution renders with the revised movement and score.
+
+====================================================
+
+Codex
+
+I’m using the PDF skill to make a one-page presenter card. It’ll put the 30-second opening, the case answers and the video fallback on one sheet, so the person driving can glance down without leaving the game.
+
+====================================================
+
+Codex
+
+Both full-HD videos are ready to preview. The [projector cut](release/Good-Boy-K9-Trailer.mp4) runs 1:40 and the [vertical reel](release/Good-Boy-K9-Reel.mp4) runs 1:00. Both passed playback and audio checks. I’m adding a pitch-only way to freeze the crowd for audience votes without covering the scene with a pause menu.
+
+====================================================
+
+Codex
+
+The vote hold works with both the keyboard and touch. In **Three cases**, press **H** or tap **Vote**, pick someone while the crowd is frozen, then resume and bark. I’ll also make one short vertical challenge per location using different answers, so you can share a preview without giving away the live run.
+
+====================================================
+
+Codex
+
+The alternate clips use the hardest Endless Shift settings. The airport and plaza give viewers 22 seconds each. The theft clip gives them five seconds to watch, then 12 seconds to choose from six people. The pitch run keeps its longer timers.
+
+====================================================
+
+Codex
+
+All three alternate challenge clips have rendered. I’ll check playback and sound in Chrome and WebKit, then rehearse the hospital-to-patrol handoff against the latest story build.
+
+====================================================
+
+Codex
+
+All five videos played in both browsers. The checks found no blank shots, clipped audio or silent seconds. The latest automated story also reached the hospital photo in 4:20 of game time and opened K9 Patrol from there. I’ll time the packaged game at normal speed too, since loading and live votes affect the stage schedule.
+
+====================================================
+
+Codex
+
+The control tests passed in Chrome and WebKit, including phone-sized touch play and a seven-case Endless Shift. I also fixed two issues that could throw off a live vote. The highlight follows whoever is under the cursor, and rewind shows the whole scene before restoring your zoom.
+
+====================================================
+
+Codex
+
+The pitch guide now takes you straight from the hospital photo into the three cases. I’ve separated the driver’s answer key from the audience prompts and marked which videos reveal the live answers. Even if every case times out, the run and its replays take about 2:01 of game time, leaving room for votes.
+
+====================================================
+
+Codex
+
+The release build passed all 48 automated tests. I’m now rebuilding from the source ZIP in a fresh folder with networking off. That checks whether the team can reproduce the game without any files from my working directory.
+
+====================================================
+
+Codex
+
+The normal-speed story reached the hospital photo in 4:24 on this Mac. The clean rebuild also reproduced both game files and the source ZIP byte for byte. I’m packing the game, a direct patrol shortcut, the projector trailer and the private cue card into one ZIP for the presentation laptop.
+
+====================================================
+
+Codex
+
+The full rehearsal solved all three cases, including both Siam picks, in 1:20 with brief votes. I found one issue in the manual story demo. The hospital photo dropped the elapsed time and offered a regular story restart. I’ve corrected that and will replay the manual route to verify it.
+
+====================================================
+
+Codex
+
+The manual route now shows 5:16 at the photo in both browsers. I also ran 60 randomized cases in a row, alternating desktop and phone layouts. All 60 were solvable, the streak saved correctly, and the graphics resource counts stayed stable across repeated visits to each district.
+
+====================================================
+
+Codex
+
+Both launchers, the story and the patrol tests passed from the rebuilt package. I’m timing one last scenario at projector resolution, with a ten-second vote on every case and all three timers running out. That gives you a realistic upper bound for the audience segment.
+
+====================================================
+
+Codex
+
+The [portrait video pack](release/Good-Boy-K9-Social.zip) includes the one-minute reel, three individual challenges, matching covers and suggested captions. The individual challenges use different answers, so you can show them before the pitch without giving away the audience round.
+
+====================================================
+
+Codex
+
+The full-timeout rehearsal finished in **2:31.5**, including three ten-second votes and every replay. That leaves about 28 seconds in your three-minute slot. I’ll keep the pitch kit on this tested build while the separate story edits continue.
+
+====================================================
+
+Local handoff · K9 Patrol
+
+Code and art
+The three original observation cases use the project’s Bangkok scenes, Mochi, Krit, Three.js and Web Audio. The linked public videos informed pacing, camera choices and the observation prompts. Footage, render effects, gameplay, sound and music were made inside this project. The airport call is a fictional left-luggage challenge. A deterministic run, randomized case practice and an endless shuffle share the same case rules. The story photo, title and direct offline file reach the patrol menu.
+
+Verification
+The source package reproduced the game and direct launcher in a clean folder. All 48 unit tests passed. Offline Chrome and WebKit exercised the campaign, the manual Demo, K9 controls, seeded solves, misses, replay, touch, checkpoint isolation and a seven-call streak. Additional local tests covered 60 consecutive randomized calls, desktop and phone layouts, and playback of all five edited videos. The automatic story took 4:24 to reach the hospital photo. A solved run took 1:20. With three ten-second holds, three timeouts and all replays, the audience segment took 151.49 seconds on this computer. Manual Demo reached the photo at 5:16 on the game clock in both engines.
+
+Deliverables
+The presentation kit contains two offline launchers, a landscape trailer and a presenter card. The social kit contains four portrait videos, matching cover frames and proposed captions. The separate continuous one-minute competition recording was preserved. The packages are local. No upload, organizer submission or second physical device test was performed in this session.

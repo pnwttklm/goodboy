@@ -2,7 +2,7 @@
 
 **Team Infinite Corridor · Bangkok · Save the World**
 
-Play Mochi, a police dog trying to get his partner Krit across Bangkok after an outbreak costs Krit his sight. Their only lead is a radio somewhere above an empty clinic. Their destination is Siriraj Hospital, on the far side of the Chao Phraya.
+Play Mochi, a police dog trying to get his partner Krit across Bangkok after an outbreak costs Krit his sight. Their first lead is an emergency guidebook at Cloud 11. Their destination is Siriraj Hospital, on the far side of the Chao Phraya.
 
 ![Good Boy title screen](preview.png)
 
@@ -13,14 +13,38 @@ Open **dist/index.html** in a recent WebGL 2 browser, or extract **release/Good-
 | From the title | What happens |
 | --- | --- |
 | **Start story** or **Continue story** | Play from the airport or return to the last local checkpoint. |
-| **Demo** | A shorter live route for the jam. Start at the airport or Cloud 11. Enter skips a film. N or the demo clock advances one stop. |
+| **Demo** | **Start demo** plays the shorter route automatically from the airport. H takes over. Choose **Play demo yourself** for manual control from the start. Enter skips a film. N or the clock advances one stop. |
+| **K9 Patrol** | Play three observation cases in Bangkok. Choose the fixed pitch run, a shuffled endless shift or one case to practice. Also available from the hospital photograph. |
 | **Chapters** | Start at a chosen story stop. This replaces the campaign checkpoint. The two optional postscripts leave it alone. |
 | **Scent trials** | Practice one of three K9 searches or play All three in sequence. Times are local. |
 | **Settings** | Sound, music, Thai dialogue subtitles, mouse look, reduced motion, relaxed play and graphics quality. The instructions and menus are in English. |
 
-Desktop Chrome with a keyboard and mouse is the primary playtest target. On a touchscreen, use landscape for more space, drag in the scene to look and use the stick and action buttons. Try **Graphics · low** on slower machines. Browser-local saves stay with that browser and origin. Moving the file, private browsing or clearing site storage can make a save unavailable. The Demo and Scent trials leave the campaign checkpoint intact.
+Desktop Chrome with a keyboard and mouse is the primary playtest target. On a touchscreen, use landscape for more space, drag in the scene to look and use the stick and action buttons. Try **Graphics · low** on slower machines. Browser-local saves stay with that browser and origin. Moving the file, private browsing or clearing site storage can make a save unavailable. Demo, K9 Patrol and Scent trials leave the campaign checkpoint intact.
 
-## Controls
+## K9 Patrol
+
+Launch **release/Good-Boy-K9-Patrol.html** for a direct start, or open **index.html#patrol** in the regular build. Each call gives Mochi one bark. At Suvarnabhumi, track the passenger who leaves a suitcase behind. At Siam, tag the adult who leads Min away, then the person who steps in. In Yaowarat, watch a theft for five seconds and match the thief to the lineup.
+
+| Choose | How to play |
+| --- | --- |
+| **Three cases** | The same three challenges each time. A miss still gets an evidence replay and the next case. Press **H** or **Vote** to hold the picture and timer for the audience. Select a person, resume with H, then confirm. |
+| **Endless shift** | The order, outfits, crowds and clues change. Win three calls to shorten the timers. One miss ends the shift. Try the missed case again in practice. |
+| **Case files** | Choose a case for a fresh crowd or replay the same one after the result. Settings → Relaxed removes the decision timer in practice. |
+
+Each call starts with 30 seconds to decide. In Yaowarat you also get five seconds to see the theft. Turn up the sound for Krit and dispatch. When ten seconds remain, watch the exits and listen for the countdown.
+
+| Control | Action |
+| --- | --- |
+| **C** or **Dog cam** | Switch between CCTV and a camera just behind Mochi. Both views follow the same people, time and dog position. |
+| **WASD**, **Shift** | Enter the crowd, move and sprint. Drag to look around or turn with **J** and **L**. On touchscreens, use the stick. |
+| **Z** | In dog cam, look through Mochi’s eyes. Drag down to see his paws. Press Z again to return to his shoulder. In CCTV, use Z or the wheel to zoom, drag to pan and **0** to reset. |
+| **Click**, **tap**, **Tab** or **arrows** | Select a person. In dog cam **Q** locks the person at the centre. In a lineup, you can also choose a number. |
+| **E** | Confirm a tag or bark. In dog cam with nobody selected, the first press locks the person in your sights. **X** clears a pick. |
+| **F** and **R** | Show likely scent trails or replay once. The decision clock keeps running during the replay. |
+| **H** | Hold the picture, radio and countdown for a vote during Three cases. H resumes. |
+| **Esc** and **Enter** | Pause or skip a briefing or evidence replay. |
+
+## Story controls
 
 | Input | Action |
 | --- | --- |
@@ -46,15 +70,20 @@ npm ci
 npm test
 npm run package
 npm run test:browser
+npm run test:patrol
 npm run preview
 ```
 
 * Open [the release preview](http://127.0.0.1:4173/). For development, **npm run dev** rebuilds on refresh at [port 4188](http://127.0.0.1:4188/).
 * **npm run build** produces the self-contained HTML and verifies its ZIP. **npm run source** writes a separate source ZIP and SHA256SUMS. **npm run package** runs both. The supplied source ZIP includes optimized assets. Blender and the raw handoff are unnecessary for a normal build.
 * **npm run test:browser** uses an installed Chrome through Playwright Core. It checks the release offline, then exercises a local test build with a controllable clock. The release omits those test controls.
+* **npm run test:patrol** checks both direct entry points, three solves, wrong calls, timeouts, the audience vote, spoken dispatch, WASD, first-person paws, camera changes, zoom and rewind, a seven-case streak, retries, saves and portrait touch play offline. Use **TEST_BROWSER=webkit** with an installed Playwright WebKit to repeat it there.
 * **DEMO=1 npm run test:browser** runs a timed rehearsal of the shorter story using controls, without the N shortcut. **TEST_BROWSER=webkit npm run test:browser** uses Playwright WebKit when installed. **CAPTURE=1** saves selected frames under qa/.
 * **npm run uncut** uses a fresh headless Chrome to record 60 continuous seconds of real-time release gameplay with its own tab audio. It uses normal keys and pointer clicks. No microphone or system audio is requested.
 * **npm run reel** and **npm run reel -- --thai** are optional. They render edited in-game pitch videos with local Chrome, WebCodecs and the game's own score. After rendering, run **npm run source** again to update the release hashes.
+* **npm run patrol:film** renders the narrated 1080p landscape K9 trailer and English SRT. Add **-- --vertical** for the one-minute reel. Use **-- --case=1**, **-- --case=2** or **-- --case=3** for individual portrait challenges with different answers. **-- --proof** makes a low-resolution preview in qa/patrol/. Run **npm run source** to refresh hashes after final renders.
+* **npm run patrol:check** checks the five local renders for playback, frame content, audio and caption timing. Set **TEST_BROWSER=webkit** for the second browser. **npm run patrol:social** packages the four portrait cuts, covers, English caption files and suggested posts.
+* **npm run pitch:kit** prepares the projector laptop ZIP once the game and landscape K9 trailer are built. It includes both launchers, the trailer and a private Driver folder with printed cues and answers. Keep this pack separate from the browser upload. Refresh its checksum with **npm run source**.
 * **npm run lab** opens the team’s separate Vite equipment test at [port 5173](http://localhost:5173/). Run **npm run lab:smoke** while it is serving. **npm run lab:build** writes to qa/lab-dist and leaves the competition build alone. Use **npm run preview** for the actual game.
 * See [the asset pipeline](INTEGRATION.md) only when changing a Blender district or a Tripo export.
 
@@ -62,7 +91,7 @@ npm run preview
 
 1. **Gate C12** · Use F and Q. Select the traveller with both the gold diamond and two mint dots. E alerts Krit. After the case opens, R takes the lead. Steer between obstacles and bark to clear a path. Answer the darkness with E.
 2. **Motorway** · Look left for Mali. Pass behind parked cars and wait out crossing traffic. Get Krit through the junction too.
-3. **Cloud 11** · R at the clinic bench. F shows the route. The shop is a detour before or after the lift. R to ride, fetch the radio and ride back. R at a green stand borrows one optional upgrade for quiet steps, beacons or dashes. You can swap it upstairs. Follow the whistle to reconnect.
+3. **Cloud 11** · R in the food hall. F shows the route. The shop is a detour before or after the lift. R to ride, fetch the guidebook and ride back. R at a green stand borrows one optional upgrade for quiet steps, beacons or dashes. You can swap it upstairs. Follow the whistle to reconnect.
 4. **Siam Paragon** · X for quiet steps. The service lane is left of the bus. Try a beacon before cutting across the plaza. If Krit waits, R nearby rejoins quietly.
 5. **Yaowarat** · Reach Dao and watch the handoff. Follow the **last** holder of the red key. Use R for a replay and F to narrow the crowd.
 6. **Sanam Luang** · E near a bell, then move across the red line and out of the rush. Use a different bell next. R bows, E calls. Dodge again and bark on gold. After the pack leaves, walk back to Krit.

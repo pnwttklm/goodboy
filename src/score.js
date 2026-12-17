@@ -1,6 +1,7 @@
 // "Here" — original score. A rising fifth from the recall becomes the melody.
 // The dates of the beats live on the audio clock. The animation loop only
 // supplies a short lookahead, so notes stay in time when a frame takes longer.
+import { suspense } from './patrol/underscore.js'
 const scales = {
   patrol: [
     [38,45,50,53,64],
@@ -89,7 +90,7 @@ const tunes = {
 }
 const hz = (n) => 440 * 2 ** ((n - 69) / 12)
 const seconds = {
-  patrol: 0.219,
+  patrol: 0.213,
   neon: 0.25,
   yak: 0.2295,
   keepers: 0.217,
@@ -156,6 +157,34 @@ export class Score {
     this.felt = wave([0, 1, 0.37, 0.108, 0.08, 0.042, 0.027, 0.018, 0.009])
     this.bow = wave([0, 1, 0.22, 0.21, 0.082, 0.053, 0.022, 0.014])
     this.wood = wave([0, 1, 0.094, 0.012, 0.21, 0.026, 0.015, 0.03, 0.084])
+    this.strings = wave([0,1,.65,.32,.28,.131,.178,.107,.088,.1,.075,.083,.052,.048,.035,.03])
+  }
+  // Short bow strokes retain their upper partials on a phone speaker. The
+  // two desks attack a few milliseconds apart, either side of the listener.
+  section(t, key, volume, length, bright) {
+    const c=this.c
+    for(const side of [-1,1]){
+      const voice=c.createOscillator(),filter=c.createBiquadFilter(),level=c.createGain()
+      const a=t+(side>0?.009:0)
+      voice.setPeriodicWave(this.strings)
+      voice.frequency.value=hz(key)
+      voice.detune.setValueAtTime(side*8-12,a)
+      voice.detune.linearRampToValueAtTime(side*5,a+.035)
+      filter.type='lowpass'
+      filter.Q.value=.69
+      filter.frequency.setValueAtTime(560,a)
+      filter.frequency.exponentialRampToValueAtTime(1950+bright*1830,a+.027)
+      filter.frequency.exponentialRampToValueAtTime(605,a+length)
+      level.gain.setValueAtTime(.00001,a)
+      level.gain.linearRampToValueAtTime(volume,a+.019)
+      level.gain.linearRampToValueAtTime(volume*.58,a+length*.54)
+      level.gain.exponentialRampToValueAtTime(.00001,a+length)
+      voice.connect(filter)
+      filter.connect(level)
+      level.connect(this.paths[side+1])
+      voice.start(a)
+      voice.stop(a+length+.02)
+    }
   }
   note(t, n, vol, dur, kind = 'felt', pan = 1, detune = 0) {
     const c = this.c,
@@ -239,7 +268,7 @@ export class Score {
     }
     if (!level) return
     if (this.next < now - 0.12) this.next = now + 0.025
-    const step = style==='patrol'?seconds[style]-.046*danger:seconds[style],
+    const step = style==='patrol'?seconds[style]-.062*danger:seconds[style],
       tune = tunes[style]
     while (this.next < now + 0.212) {
       const k = this.index++,
@@ -259,23 +288,51 @@ export class Score {
           this.note(t + 0.034, chord[4], last ? 0.019 : 0.012, step * 12, 'bow', 0, 6)
       }
       if (style === 'patrol') {
+        this.ensemble??=suspense(this.c,this.out)
+        this.ensemble(t,step,danger,bar,beat)
         // A low pedal, a 3+3+2 accent and a rising half-step under the clock.
         // Keep the top octave open for the handler's whistle and the bark.
-        const drive = Math.min(1, .29 + danger)
-        if (beat===0 || beat===3 || beat===6) {
-          this.drum(t,beat===0?.157:.092,false)
+        const drive = Math.min(1, .38 + danger*.88)
+        const accent=beat===0||beat===3||beat===6
+        // The upper string section chases the low one by a sixteenth.
+        // Cut the sustained notes in the last bar for a hard, exposed pulse.
+        if(danger>.25){
+          const root=chord[0]-12
+          if(beat===0||beat===4){
+            this.note(t,root,.106,step*3.68,'felt')
+            this.drum(t,.176*drive,false)
+          }
+          if(beat===2||beat===6){
+            this.accent(t,1610,.127,.13)
+            this.drum(t+.014,.095*drive,true)
+          }
+          if(danger>.51){
+            this.section(t+step*.51,chord[1]+(beat%4===2?7:0),.047*drive,step*.78,.9)
+            this.note(t+step*.52,root+12,.043*drive,step*.67,'wood',1)
+          }
+          if(danger>.83&&beat%2===1){
+            this.drum(t+step*.61,.079,true)
+            this.section(t+.005,chord[2]+(bar%2?13:12),.052,step*1.6,1)
+          }
+        }
+        const voice=chord[[1,1,2,1,1,2,3,2][beat]]
+        this.section(t,voice,(accent?.067:.048)*(.69+.48*drive),step*(accent?1.41:1.08),drive)
+        if (accent) {
+          this.drum(t,beat===0?.174:.109,false)
           this.note(t,chord[0],.103,step*2.8,'felt',1)
           this.note(t+.007,chord[0]+12,.032,step*1.76,'bow',0,3)
+          if (bar%2 || danger>.35) this.section(t+.012,voice+12,.028*drive,step*1.57,drive)
         }
-        this.note(t,chord[[2,1,2,3,1,2,4,3][beat]],.039*drive,step*1.49,'wood',beat%2?2:0)
+        this.note(t,voice,.018*drive,step*1.49,'wood',beat%2?2:0)
         if(beat===2||beat===7) this.drum(t+.013,.073*drive,true)
         if (beat===1||beat===5) {
           this.note(t,chord[1],.048,step*1.7,'felt',1)
           this.note(t,chord[3]+12,.013*drive,step*2.78,'bow',2,6)
         }
-        if(beat===0&&bar%2===1)this.note(t,chord[4]+12,.019,step*7.3,'bow',0,-6)
+        if(beat===0&&bar%2===1)this.note(t,chord[4]+12,.026,step*7.3,'bow',0,-6)
+        if(beat===7||danger>.64)this.section(t+step*.52,chord[2]+12,.029*drive,step*.85,1)
         if(danger>.42) {
-          this.note(t+step*.5,chord[beat%2?2:1],.022*drive,step*.74,'wood',2)
+          this.note(t+step*.5,chord[beat%2?2:1],.009*drive,step*.74,'wood',2)
           if(danger>.76&&beat%2===1)this.drum(t+step*.5,.062,false)
         }
         continue

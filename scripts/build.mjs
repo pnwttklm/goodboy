@@ -18,7 +18,7 @@ export async function build(dev = false) {
       ...config,
       entryPoints: ['src/app.js'],
       format: 'iife',
-      loader: { '.bin': 'base64' },
+      loader: { '.bin': 'base64', '.webp': 'dataurl' },
       define: { __DEV__: String(dev) },
     }),
     bundle({

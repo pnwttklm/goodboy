@@ -35,9 +35,9 @@ The whimper is a choice. Approach the carrier by the left taxi. Press R once and
 
 ## 1 · Cloud 11
 
-1. Follow the clinic marker. R by the bench unclips the lead. Krit stays in the sheltered courtyard while Mochi searches.
-2. F reveals a trail of jasmine balm. R at the lift moves between ground level and the seventh-floor jam room. The floors have distinct navigation spaces.
-3. Upstairs, follow the scent around the tables. R takes the volunteer radio. Bring it back to the lift.
+1. Follow the marker into the fifth-floor food hall. R by the bench unclips the lead. Krit stays behind while Mochi searches.
+2. F reveals a trail of jasmine balm. R at the lift moves between the food hall and the seventh-floor jam room. The floors have distinct navigation spaces.
+3. Upstairs, follow the scent around the tables. R takes the emergency guidebook with a volunteer radio clipped to it. Bring it back to the lift.
 4. Downstairs, listen for Krit or press E for a reply. R at his side clips the lead. Dr. Fah’s message names Siriraj and the sample.
 5. Before reconnecting, visit the 7-Eleven counter if desired. One visit fills the kit to **two red beacons and one bone treat**. Taking only the radio provides one beacon. The shop can be visited on either leg.
 
@@ -97,6 +97,22 @@ At Siriraj, F is the wayfinder in the corridor. R nuzzles Krit at the bed. Weeks
 * **Sunday walk** uses the Blender park and the same camera. Explore, E to ask for a throw, F to track the bouncing ball, R to pick up, R near Krit to return. After three returns, keep walking or leave. No damage or time limit.
 * **Infinite Corridor** opens on Killian Court. Answer Krit’s whistle inside the corridor. Both postscripts are also in Chapters and preserve a saved story.
 
+## K9 Patrol
+
+The [case rules](src/patrol/cases.js) generate one set of paths, outfits and decisions per call. Live play, rewind and the final evidence replay share those paths. Switch with C between CCTV and Mochi’s shoulder. WASD enters that view and moves the dog, Shift sprints, and J/L or dragging turns. Z toggles eye level. On touchscreens use the stick and drag to look. Select the person at the centre with Q. You can also click or tap a person or use the arrows and Tab. E confirms a tag or spends the one bark. X clears the selection, then the first tag. F narrows the field by scent. R rewinds once while the decision clock runs. In CCTV, Z or the wheel zooms in a crowd, dragging pans and 0 resets the camera. Movement, the final sprint and scent tracking all use Mochi’s last position. Dispatch follows the evidence, announces time pressure and reacts to the call.
+
+| Call | Opening clock | Decision |
+| --- | --- | --- |
+| Suvarnabhumi · Left behind | 30 s | Several passengers have matching cases. Select the person who walks away without one. |
+| Siam Paragon · The little star | 30 s | Track Min’s star balloon. Tag the adult who leads her away, then identify the person who stops them. Both calls must be right, in order. |
+| Yaowarat · Five seconds | 5 s to watch, 30 s to choose | Compare hat, glasses, jacket strap and shoes. Press the number of the match, then E. |
+
+**Three cases** uses fixed crowds and shows all three replays even after a miss. H holds the live image, radio and timer for a vote. The presenter may select someone while the room votes, then resumes with H to confirm. This mode has no records.
+
+**Endless shift** shuffles all three calls into each block and avoids immediate repeats. All three cases start at 30 seconds. Three wins reduce the decision time to 26 seconds and six wins reduce it to 22. The lineup expands to six after three wins. Outfits, routes, luggage colours and stolen items change. One miss ends the streak. The player can practice the exact call that ended it.
+
+**Case files** offers fresh crowds and same-crowd retries. Personal best times count only fresh, timed practice solves without scent or rewind. Relaxed removes the decision clock in practice. The five-second witness clip remains timed. A correct call earns 100 points, four per remaining second rounded up, 40 for leaving scent off and 25 for saving the rewind. Patrol records and the story checkpoint have separate local storage entries.
+
 ## Scent trials
 
 | Trial | Searchable people | Standard clock | Skill |
@@ -109,6 +125,6 @@ Each trial can be played alone or as part of All three. The score uses active se
 
 ## Demo and accessibility
 
-Demo increases ordinary travel speed to about 5.6 m/s, uses shorter edits of the original films, asks for one bell and one pack call and starts the river at Krit’s rescue. Enter skips the current film. N or the on-screen demo clock jumps a stop, including during a difficult encounter. Regular story progression remains independent. The timer pauses with the game.
+Demo → Start demo plays the story automatically. H hands control to the player. Play demo yourself gives manual control from the first shot. Demo increases ordinary travel speed to about 5.6 m/s, uses shorter edits of the original films, asks for one bell and one pack call and starts the river at Krit’s rescue. Enter skips the current film. N or the on-screen demo clock jumps a stop, including during a difficult encounter. Regular story progression remains independent. The timer pauses with the game.
 
 Settings include Thai dialogue captions, independent music and sound toggles, reduced camera motion, graphics quality and Relaxed. Esc or P pauses, shows recent lines and gives access to the current controls. Street maps also pause the action. The game pauses on lost focus. Settings, trial records and the story checkpoint use separate browser storage entries.
