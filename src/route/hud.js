@@ -291,7 +291,7 @@ export function routeHud(g, s, view, cam, fx) {
         info = touch() ? 'Tap Scent for the trail' : 'F  ·  Follow the trail'
       else if (id === 'siam' && s.beacon && s.beacon.age > 0.7 && s.diverted)
         info =
-          (s.beacon.drone ? 'Flare drone' : 'Red flare') +
+          (s.beacon.drone ? 'Flare rover' : 'Red flare') +
           '   ·   ' +
           Math.ceil(s.beacon.life - s.beacon.age) +
           's'

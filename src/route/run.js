@@ -323,7 +323,7 @@ export class Route {
       this.story.beacons--
       this.fx(drone ? 'rotors' : 'flareCast', this.beacon)
       this.cools.beacon = life + 0.1
-      this.info(drone ? 'Flare drone away' : 'Red flare away', 0.79)
+      this.info(drone ? 'Rover deployed' : 'Red flare away', 0.79)
     }
     if (key === 'snack' && this.story.treats > 0 && this.hp < 3) {
       this.story.treats--

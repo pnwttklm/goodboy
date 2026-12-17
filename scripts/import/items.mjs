@@ -1,29 +1,26 @@
-// Keep the Blender pieces and their materials. The story uses the same named
-// assets as the team's test lab, without shipping a native mesh decoder.
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { deflateSync } from 'fflate'
+// Generate the story's portable, self-contained edition from the same
+// source as the gear lab. Mesh simplification only runs during this import.
+import { writeFile, mkdir } from 'node:fs/promises'
+import { packTripo } from './tripo.mjs'
 import { ITEMS } from '../../src/items/defs.ts'
 const folder = 'src/assets/gadgets'
 await mkdir(folder, { recursive: true })
 const imports = [],
   entries = []
 for (const [i, { id }] of ITEMS.entries()) {
-  const glb = await readFile('incoming/items/' + id + '.glb')
-  const json = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)))
-  if (
-    glb.toString('ascii', 0, 4) !== 'glTF' ||
-    glb.readUint32LE(8) !== glb.length ||
-    !json.meshes?.length ||
-    json.buffers.some((b) => b.uri) ||
-    json.images?.some((t) => t.uri) ||
-    json.extensionsRequired?.some((e) => /meshopt|draco/i.test(e))
+  const demo = ['decoy-drone', 'rocket-harness', 'silent-pads', 'transistor-radio'].includes(id)
+  const steel = ['decoy-drone', 'tesla-coil', 'smoke-canister'].includes(id)
+  await packTripo(
+    'incoming/items/' + id + '.glb',
+    folder,
+    id,
+    demo ? 4200 : 2150,
+    demo ? 512 : 320,
+    steel ? 0.55 : 0.74,
+    steel ? 0.27 : 0.05
   )
-    throw Error('Expected an embedded, uncompressed Blender export for ' + id)
-  const bytes = deflateSync(glb, { level: 9 })
-  await writeFile(folder + '/' + id + '.bin', bytes)
   imports.push('import item' + i + " from './" + id + ".bin'")
   entries.push("  '" + id + "': item" + i)
-  console.log(id, json.meshes.length + ' parts, ' + Math.ceil(bytes.length / 1024) + ' KiB')
 }
 await writeFile(
   folder + '/index.js',

@@ -15,18 +15,56 @@ export function effects(view, s) {
   const buddy = ring(marks, 0x6cfdea, 0.85, 0.052, 0.79)
   const bonus = ring(marks, 0x9affd4, 0.65, 0.055, 0.81)
   const flare = ['siam', 'field'].includes(s.id) ? signal(marks, s) : null
-  const carried = new Map()
-  function equip(key) {
-    for (const piece of carried.values()) piece.visible = false
-    if (!key || !['cloud', 'siam', 'yaowarat', 'field'].includes(s.id)) return
-    const item = booth(key)
-    if (!item) return
-    if (!carried.has(key)) {
-      const gear = gadget(mochi.harness, item.id, key === 'dash' ? 0.35 : 0.246)
-      gear.position.set(0.012, -0.043, -0.118)
-      carried.set(key, gear)
+  const carried = new Map(),
+    nozzles = []
+  function fitGear(item) {
+    if (item.key === 'pads') {
+      // Individual boots share model data and follow the same articulated
+      // toes as the animated paw contacts, including when sniffing.
+      return mochi.limbs.map(({ paw, front, side }) => {
+        const boot = gadget(paw, item.id, 0.188)
+        boot.scale.set(1, 0.96, 1.43)
+        boot.position.set(0.006 * side, front ? -0.071 : -0.069, front ? 0.041 : 0.04)
+        boot.rotation.y = PI * 0.5
+        return boot
+      })
     }
-    carried.get(key).visible = true
+    if (item.key === 'dash') {
+      const vest = node(mochi.harness, 0.008, -0.118, -0.162)
+      const suit = gadget(vest, item.id, 0.466)
+      suit.position.y = -0.219
+      vest.rotation.x = -0.77
+      // Twin lights under the ends of the tubes follow shoulder roll.
+      for (const d of [-1, 1]) {
+        const outlet = node(mochi.harness, d * 0.185 + 0.008, -0.081, -0.372)
+        glow(outlet, 0x3da9ff, 0, 0, -0.02, 0.32, 0.29, 0.81)
+        ball(outlet, flat(0xbcfaff), 0, 0, -0.012, 0.022, 0.022, 0.063)
+        for (let i = 0; i < 4; i++)
+          glow(
+            outlet,
+            i ? 0xff854d : 0x58ccff,
+            0,
+            0,
+            -0.071 - i * 0.068,
+            0.18 - i * 0.024,
+            0.13,
+            0.77 - i * 0.156
+          )
+        nozzles.push(outlet)
+      }
+      return [vest]
+    }
+    const rover = gadget(mochi.harness, item.id, 0.248)
+    rover.position.set(0.012, -0.032, -0.129)
+    rover.rotation.y = PI
+    return [rover]
+  }
+  function equip(key) {
+    if (key && !carried.has(key) && ['cloud', 'siam', 'yaowarat', 'field'].includes(s.id)) {
+      const item = booth(key)
+      if (item) carried.set(key, fitGear(item))
+    }
+    for (const [slot, pieces] of carried) for (const p of pieces) p.visible = slot === key
   }
   const radio = s.id === 'cloud' ? rescueGuide(mochi.mouth) : node(mochi.mouth)
   radio.scale.setScalar(1.04)
@@ -54,6 +92,10 @@ export function effects(view, s) {
       k = s.krit,
       b = s.beacon
     equip(s.story.gear === 'drone' && b ? null : s.story.gear)
+    for (const m of nozzles) {
+      m.visible = s.story.gear === 'dash' && s.dash > 0 && !cinematic
+      m.scale.z = clamp(s.dash * 6) * (0.83 + 0.22 * sin(t * 42))
+    }
     radio.rotation.z = 0.063 + 0.11 * sin(t * 7.1) * clamp(p.speed / 2)
     radio.visible = !!(s.id === 'cloud' && s.story.radio && s.wait)
     pendant.visible = s.phase === 'amulet' || s.phase === 'answer' || s.phase === 'pack'

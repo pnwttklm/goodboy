@@ -124,6 +124,7 @@ export function mochiRig(parent, badge) {
   const tail = control('Tail'),
     tip = control('TailTip')
   const legs = [leg(control, 1, true), leg(control, -1, true), leg(control, 1, false), leg(control, -1, false)]
+  for (const limb of legs) limb.paw = socket(limb.toe, size, 0, 0, 0)
   const harness = socket(spine, size, -0.008, 0.158, 0.097)
   const head = socket(skull, size, 0.012, 0.008, 0.046)
   const mouth = group(head, 0.024, -0.047, 0.175)

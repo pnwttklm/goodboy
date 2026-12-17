@@ -180,7 +180,7 @@ test('Cloud 11 takes Mochi from retail to the jam guidebook and back with or wit
   }
 })
 
-test('Every booth prop comes from an embedded Blender export, with no external resources', async () => {
+test('Every booth prop comes from a textured Tripo mesh, without external resources or a decoder', async () => {
   const ids = prototypes.map((p) => p.id).concat(exhibition, 'transistor-radio')
   assert.equal(new Set(ids).size, 8)
   for (const id of ids) {
@@ -189,6 +189,9 @@ test('Every booth prop comes from an embedded Blender export, with no external r
     assert.equal(bytes.readUInt32LE(8), bytes.length)
     const file = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
     assert.ok(file.meshes.length > 0 && file.materials.length > 0)
+    assert.equal(file.materials[0].name, id)
+    assert.ok(file.images[0].bufferView >= 0 && file.meshes[0].primitives[0].attributes.TEXCOORD_0 != null)
+    assert.ok(!file.extensionsRequired?.some((ext) => /meshopt|draco/i.test(ext)))
     assert.ok(!file.buffers.some((b) => b.uri) && !file.images?.some((i) => i.uri))
   }
 })
@@ -261,6 +264,18 @@ test('Each prototype modifies one familiar control without stacking bonuses or s
   assert.equal(s.beacon, null)
   s.action('beacon')
   assert.equal(s.story.beacons, 0)
+})
+
+test('The wheeled decoy fits the route from either pitch mark and never goes through parked cars', () => {
+  const s = new Route('siam', { gear: 'drone', beacons: 2 })
+  for (const z of [24, -4]) {
+    s.player = agent(z === 24 ? 0.2 : 1.1, z)
+    s.cools.beacon = 0
+    s.action('beacon')
+    assert.ok(gap(s.player, s.beacon) > 3.5)
+    assert(visible(s.player, s.beacon, s.blocks, 0.26))
+    assert(!s.blocks.some((b) => overlaps(s.beacon, b, 0.45)))
+  }
 })
 
 test('Hearing distinguishes footsteps, soft steps, a bark and the stronger red flare', () => {

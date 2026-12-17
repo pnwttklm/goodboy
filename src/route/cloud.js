@@ -191,6 +191,13 @@ function jamPrototypes(scene, g, s) {
       0.67
     )
     const display = gadget(scene, item.id, 0.58)
+    display.traverse((o) => {
+      if (o.isMesh) {
+        o.material.emissiveMap = o.material.map
+        o.material.emissive?.setHex(0xffedc6)
+        o.material.emissiveIntensity = 0.39
+      }
+    })
     display.position.set(x, 23.975, z)
     const pulse = glow(scene, 0x70efc6, x, 24.168, z + 0.19, 1.12, 1.17, 0.32)
     const picked = sign(scene, 'EQUIPPED', '#a6f9cf', '#142825', x, 24.207, z + 0.088, 1.03, 0.274)

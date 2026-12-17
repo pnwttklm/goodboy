@@ -73,7 +73,7 @@ export function decoy(s) {
     ? [-0.37, 0.37, -0.42, 0.42, -0.57, 0.57, -0.68, 0.68, -0.78, 0.78, -0.94, 0.94, -1.23, 1.23]
     : [-1.2, 1.2, -1.62, 1.62, -0.86, 0.86, -2, 2]
   for (const off of angles) {
-    for (const d of [13, 10, 7.5, 5]) {
+    for (const d of s.story.gear === 'drone' ? [10, 7.5, 5, 3.6] : [13, 10, 7.5, 5]) {
       const q = forward(p, yaw + off, d)
       const [x0, z0, x1, z1] = s.plan.bounds
       if (
@@ -93,6 +93,9 @@ export function decoy(s) {
         )
       )
         continue
+      // A wheeled decoy needs a clear strip of pavement all the way
+      // from Mochi. A hand-cast signal can travel above low cover.
+      if (s.story.gear === 'drone' && !visible(p, q, s.blocks, 0.268)) continue
       let score = gap(q, s.krit) * 0.43 + d * 0.28
       for (const h of weights) score += clamp((23 - gap(h.p, q)) * 0.16, 0, 2)
       if (s.id === 'field') score -= gap(q, s.boss) * 0.26

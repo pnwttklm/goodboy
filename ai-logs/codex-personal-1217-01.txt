@@ -343,3 +343,27 @@ Both routes passed. The hands-free demo recovered the gold, followed the key han
 Codex
 
 I checked Yaowarat at 623 pixels wide and played it with a keyboard and mouse at 1366×768. The camera now follows the dropped case, and the demo identifies the key holder from the outfit shown in the footage. I’ll verify the offline build and push this iteration.
+
+----------------------------------------------------
+
+Codex
+
+Your teammate pushed eight new Tripo gadget models while I was testing Yaowarat. GitHub stopped the push because `main` had moved. I’ll merge their changes, then check that the game actually loads the new models and that they fit Mochi and the Cloud 11 displays.
+
+----------------------------------------------------
+
+Codex
+
+Yaowarat and the team’s files are together on [GitHub at ba45541](https://github.com/pnwttklm/goodboy/commit/ba45541cd90fe3c830d93fcf2911290f08868705). The 51 tests and offline playthrough passed. I confirmed the standalone game embeds its own gadget copies, so I’ll rebuild those too. The new decoy has wheels and the silent pad is a boot, which changes how they should move.
+
+----------------------------------------------------
+
+Codex
+
+The first fitting showed a boot sitting on Mochi’s back. The new boots now follow all four paws, the sprint rig wraps around his torso, and the decoy drives along a clear strip of pavement. I’m checking for clipping as he runs and making sure the rover can get around parked cars.
+
+----------------------------------------------------
+
+Codex
+
+All eight Tripo models are now embedded for offline play. The rover passed collision checks at both Paragon crossings, and I verified that rebuilding the shared model importer left the existing cast unchanged. I’ll run the browser tests while I review Muay Kai’s fight.

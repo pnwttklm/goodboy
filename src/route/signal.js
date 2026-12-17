@@ -154,7 +154,7 @@ export function signal(scene, s) {
     ground = node(group),
     lamp = node(group)
   group.userData.dynamic = true
-  const drone = gadget(group, 'decoy-drone', 0.86),
+  const drone = gadget(group, 'decoy-drone', 0.55),
     beacon = beaconModel(group)
   const light = add(scene, new T.PointLight(0xff1a0d, 0, 12.6, 1.67))
   const haze = glow(lamp, 0xff1606, 0, 0.42, 0, 6.31, 6.07, 0.93)
@@ -181,7 +181,9 @@ export function signal(scene, s) {
   function flight(b, u, pos) {
     const x = mix(b.from.x, b.x, u),
       z = mix(b.from.z, b.z, u)
-    const h = b.drone ? mix(0.61, 1.62, u) + 1.12 * sin(u * PI) : 0.026 + 0.581 * (1 - u) + 11.9 * u * (1 - u)
+    const h = b.drone
+      ? 0.017 + 0.52 * clamp(1 - u * 4.27) ** 2 + 0.017 * sin(u * PI) ** 2
+      : 0.026 + 0.581 * (1 - u) + 11.9 * u * (1 - u)
     pos.set(x, s.height(x, z) + h, z)
   }
   return (t, b) => {
@@ -202,19 +204,18 @@ export function signal(scene, s) {
     const prop = b.drone ? drone : beacon
     flight(b, progress, prop.position)
     if (b.drone) {
-      prop.position.y += 0.09 * sin(t * 5)
       prop.rotation.set(
-        0.16 * sin(t * 6),
-        Math.atan2(b.from.x - b.x, b.from.z - b.z) + sin(t * 2.34) * 0.54,
-        0.06 * cos(t * 3)
+        0.024 * sin(t * 19) * clamp(1 - progress),
+        Math.atan2(b.x - b.from.x, b.z - b.from.z),
+        0
       )
     } else prop.rotation.z = 2 * PI * progress
     lamp.position.copy(prop.position)
-    lamp.position.y += b.drone ? -0.156 : 0.28
+    lamp.position.y += b.drone ? 0.331 : 0.28
     ground.position.set(b.x, s.height(b.x, b.z), b.z)
     ground.visible = age >= 0
     light.position.copy(lamp.position)
-    light.position.y += b.drone ? 0 : 0.97
+    light.position.y += 0.97
     // Keep the light count constant on the first and last active frames.
     light.intensity = (age > 0 ? 106 : 31) * power
     haze.material.opacity = 0.93 * power
@@ -232,7 +233,7 @@ export function signal(scene, s) {
       e.visible = a > 0 && a < 0.7
       if (!e.visible) continue
       flight(b, a / 0.7, e.position)
-      e.position.y += b.drone ? -0.151 : 0.27
+      e.position.y += b.drone ? 0.305 : 0.27
       e.material.opacity = 0.88 * (1 - i / 13)
     }
   }
